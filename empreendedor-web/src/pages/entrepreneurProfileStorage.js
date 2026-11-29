@@ -66,6 +66,10 @@ export function readEntrepreneurProfile(storage = globalThis.localStorage) {
   return buildEntrepreneurProfilePayload(parsed);
 }
 
+export function getEntrepreneurName(profile = readEntrepreneurProfile()) {
+  return profile.entrepreneur.name || 'empreendedor';
+}
+
 export function saveEntrepreneurProfile(updates, storage = globalThis.localStorage) {
   const current = readEntrepreneurProfile(storage);
   const updateEntrepreneur = isRecord(updates?.entrepreneur) ? updates.entrepreneur : {};

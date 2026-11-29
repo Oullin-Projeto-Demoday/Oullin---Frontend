@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   buildEntrepreneurProfilePayload,
   entrepreneurProfileStorageKey,
+  getEntrepreneurName,
   readEntrepreneurProfile,
   saveEntrepreneurProfile,
 } from './entrepreneurProfileStorage.js';
@@ -45,6 +46,7 @@ test('merges signup steps into a backend-ready entrepreneur profile', () => {
 
   const profile = readEntrepreneurProfile(storage);
   assert.equal(profile.entrepreneur.name, 'Ana Silva');
+  assert.equal(getEntrepreneurName(profile), 'Ana Silva');
   assert.equal(profile.entrepreneur.email, 'ana@example.com');
   assert.equal(profile.business.displayName, 'Marmitas da Ana');
   assert.equal(profile.business.imageDataUrl, 'data:image/jpeg;base64,abc123');
@@ -58,7 +60,9 @@ test('merges signup steps into a backend-ready entrepreneur profile', () => {
 
 test('keeps empty profiles serializable and rejects malformed stored data', () => {
   const storage = createStorage();
-  assert.equal(readEntrepreneurProfile(storage).business.displayName, '');
+  const emptyProfile = readEntrepreneurProfile(storage);
+  assert.equal(emptyProfile.business.displayName, '');
+  assert.equal(getEntrepreneurName(emptyProfile), 'empreendedor');
   storage.setItem(entrepreneurProfileStorageKey, '{');
   const originalConsoleError = console.error;
   console.error = () => {};

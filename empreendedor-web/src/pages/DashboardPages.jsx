@@ -15,6 +15,7 @@ import {
   getDietaryFilterStyle,
 } from './dietaryFilters.js';
 import {
+  getEntrepreneurName,
   readEntrepreneurProfile,
   saveEntrepreneurProfile,
 } from './entrepreneurProfileStorage.js';
@@ -137,7 +138,7 @@ function DashboardHome() {
     <main className="main dashboard-page">
       <header className="greeting dashboard-greeting">
         <div>
-          <h1>Olá, Saudavel Life</h1>
+          <h1>Olá, {getEntrepreneurName()}</h1>
           <p>Resumo de hoje</p>
         </div>
         <button
@@ -311,7 +312,7 @@ function FinancePage() {
     <main className="main finance-page">
       <header className="finance-page-header">
         <div className="greeting">
-          <h1>Olá, Saudavel Life</h1>
+          <h1>Olá, {getEntrepreneurName()}</h1>
           <p>Controle receitas, repasses e despesas</p>
         </div>
         <a className="finance-menu-button" href="./cardapio.html">Cardápio</a>
@@ -486,7 +487,7 @@ function DeliveryPage() {
     <main className="main delivery-page">
       <header className="delivery-page-header">
         <div className="greeting">
-          <h1>Olá, Saudavel Life</h1>
+          <h1>Olá, {getEntrepreneurName()}</h1>
           <p>Configure regiões, taxas e prazos</p>
         </div>
         <a className="delivery-menu-button" href="./cardapio.html">Cardápio</a>
@@ -659,7 +660,7 @@ function ProfilePage() {
     <main className="main profile-page">
       <header className="profile-page-header">
         <div className="greeting">
-          <h1>Olá, {entrepreneur.name || 'empreendedor(a)'}</h1>
+          <h1>Olá, {getEntrepreneurName(profile)}</h1>
           <p>Informações e dados do restaurante</p>
         </div>
         <a className="profile-menu-button" href="./cardapio.html">Cardápio</a>
@@ -802,7 +803,7 @@ function PerformancePage() {
     <main className="main performance-page">
       <header className="performance-page-header">
         <div className="greeting">
-          <h1>Olá, Saudavel Life</h1>
+          <h1>Olá, {getEntrepreneurName()}</h1>
           <p>Resultados e indicadores do restaurante</p>
         </div>
         <a className="performance-menu-button" href="./cardapio.html">Cardápio</a>
@@ -1062,7 +1063,7 @@ function HelpPage() {
     <main className="main help-page">
       <header className="help-page-header">
         <div className="greeting">
-          <h1>Olá, Saudavel Life</h1>
+          <h1>Olá, {getEntrepreneurName()}</h1>
           <p>Central de suporte OULLIN</p>
         </div>
         <a className="help-menu-button" href="./cardapio.html">Cardápio</a>
@@ -1191,7 +1192,7 @@ function ReviewsPage() {
   return (
     <main className="main reviews-page">
       <header className="greeting">
-        <h1>Olá, Saudavel Life</h1>
+        <h1>Olá, {getEntrepreneurName()}</h1>
         <p>Acompanhe a experiência dos clientes</p>
       </header>
 
@@ -1312,7 +1313,7 @@ function OrdersPage() {
   return (
     <main className="main orders-page">
       <header className="greeting">
-        <h1>Olá, Saudavel Life</h1>
+        <h1>Olá, {getEntrepreneurName()}</h1>
         <p>Gerencie pedidos recebidos e entregues</p>
       </header>
       <section className="orders-intro">
@@ -1657,7 +1658,7 @@ function MenuPage() {
     <main className="main menu-page">
       <header className="menu-page-header">
         <div className="greeting">
-          <h1>Olá, Saudavel Life</h1>
+          <h1>Olá, {getEntrepreneurName()}</h1>
           <p>Cardápio da loja</p>
         </div>
         <a className="menu-primary-button" href="./novo-prato.html">

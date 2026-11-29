@@ -5,6 +5,7 @@ import panIcon from '../../assets/pan.png';
 import verifiedCheckIcon from '../../assets/verified-check.png';
 import nutritionSheetIcon from '../../assets/nutrition-sheet.png';
 import { readTechnicalSheetDraft } from './dishFlowStorage.js';
+import { getEntrepreneurName } from './entrepreneurProfileStorage.js';
 import { buildTechnicalSheetPayload } from './nutritionCalculations.js';
 import {
   buildDietaryCompatibility,
@@ -257,7 +258,7 @@ export default function NewDishPage() {
       <main className="main new-dish-page">
         <header className="new-dish-header">
           <div>
-            <h1>Olá, Saudavel Life</h1>
+            <h1>Olá, {getEntrepreneurName()}</h1>
             <p>Cadastro de prato</p>
           </div>
           <a className="new-dish-back" href="./cardapio.html">Voltar ao cardápio</a>

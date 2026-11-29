@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -32,6 +33,10 @@ const FACEBOOK_ICON = require('./assets/facebook-icon.png');
 const GOOGLE_ICON = require('./assets/google-icon.png');
 
 function Splash({ onContinue }) {
+  const { width, height } = useWindowDimensions();
+  const isWide = Platform.OS === 'web' && width >= 768;
+  const isShort = height < 700;
+
   useEffect(() => {
     const screenTimer = setTimeout(onContinue, 3400);
     return () => clearTimeout(screenTimer);
@@ -44,7 +49,11 @@ function Splash({ onContinue }) {
         <Image
           accessibilityLabel="Logo Oullin"
           source={LOGO}
-          style={styles.splashLogo}
+          style={[
+            styles.splashLogo,
+            isWide && styles.splashLogoWide,
+            isShort && styles.splashLogoShort,
+          ]}
           resizeMode="contain"
         />
       </View>
@@ -74,6 +83,9 @@ function formatBrazilianPhone(phone) {
 
 function RegistrationOptions({ onContinue, onPhoneContinue, phone, onChangePhone }) {
   const [notice, setNotice] = useState('');
+  const { width, height } = useWindowDimensions();
+  const isWide = Platform.OS === 'web' && width >= 768;
+  const isShort = height < 700;
 
   function continueWithPhone() {
     const digits = phone.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
@@ -88,14 +100,24 @@ function RegistrationOptions({ onContinue, onPhoneContinue, phone, onChangePhone
   return (
     <ImageBackground
       accessibilityLabel="Pessoas trocando uma entrega da Oullin"
-      imageStyle={styles.welcomeBackgroundImage}
+      imageStyle={[
+        styles.welcomeBackgroundImage,
+        isWide && styles.welcomeBackgroundImageWide,
+      ]}
       resizeMode="cover"
       source={WELCOME_BACKGROUND}
       style={styles.registrationScreen}
     >
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      <View style={styles.registrationContent}>
-        <SafeAreaView edges={['bottom']} style={styles.registrationPanel}>
+      <View style={[styles.registrationContent, isWide && styles.registrationContentWide]}>
+        <SafeAreaView
+          edges={['bottom']}
+          style={[
+            styles.registrationPanel,
+            isWide && styles.registrationPanelWide,
+            isShort && styles.registrationPanelShort,
+          ]}
+        >
           <View style={styles.phoneRow}>
             <Pressable
               accessibilityRole="button"
@@ -149,6 +171,8 @@ function RegistrationOptions({ onContinue, onPhoneContinue, phone, onChangePhone
 
 function EmailScreen({ email, onChangeEmail, onBack, onContinue }) {
   const [error, setError] = useState('');
+  const { width } = useWindowDimensions();
+  const isWide = Platform.OS === 'web' && width >= 768;
 
   function continueToName() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -164,7 +188,7 @@ function EmailScreen({ email, onChangeEmail, onBack, onContinue }) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={styles.formScreen}
     >
-      <SafeAreaView style={styles.emailContent}>
+      <SafeAreaView style={[styles.emailContent, isWide && styles.formContentWide]}>
         <View>
           <Text style={styles.formTitle}>Entre com seu email</Text>
           <Text style={styles.formHint}>Adicione seu e-mail para criar sua conta</Text>
@@ -210,6 +234,8 @@ function NameScreen({ email, phone, onBack, onComplete }) {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [error, setError] = useState('');
+  const { width } = useWindowDimensions();
+  const isWide = Platform.OS === 'web' && width >= 768;
 
   function completeRegistration() {
     if (!firstName.trim() || !lastName.trim()) {
@@ -229,7 +255,7 @@ function NameScreen({ email, phone, onBack, onComplete }) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={styles.formScreen}
     >
-      <SafeAreaView style={styles.nameContent}>
+      <SafeAreaView style={[styles.nameContent, isWide && styles.formContentWide]}>
         <Image source={NAME_MASCOT} style={styles.topMascot} resizeMode="contain" />
         <Text style={styles.formTitle}>Qual é seu nome?</Text>
         <Text style={styles.formHint}>Informe seu nome para concluir o cadastro</Text>
@@ -350,6 +376,14 @@ const styles = StyleSheet.create({
     height: 85,
     width: 250,
   },
+  splashLogoWide: {
+    height: 120,
+    width: 360,
+  },
+  splashLogoShort: {
+    height: 72,
+    width: 220,
+  },
   splashTagline: {
     color: COLORS.text,
     fontSize: 15,
@@ -368,9 +402,17 @@ const styles = StyleSheet.create({
     height: '62%',
     width: '100%',
   },
+  welcomeBackgroundImageWide: {
+    height: '100%',
+  },
   registrationContent: {
     flex: 1,
     justifyContent: 'flex-end',
+  },
+  registrationContentWide: {
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    paddingHorizontal: 48,
   },
   registrationPanel: {
     alignSelf: 'center',
@@ -382,6 +424,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 27,
     paddingTop: 14,
     width: '96%',
+  },
+  registrationPanelWide: {
+    alignSelf: 'flex-end',
+    borderRadius: 24,
+    maxWidth: 520,
+    paddingHorizontal: 32,
+    paddingVertical: 24,
+    width: 520,
+  },
+  registrationPanelShort: {
+    paddingBottom: 4,
+    paddingTop: 8,
   },
   phoneRow: {
     alignItems: 'center',
@@ -496,6 +550,12 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 20,
     paddingTop: 30,
+  },
+  formContentWide: {
+    alignSelf: 'center',
+    maxWidth: 620,
+    paddingHorizontal: 32,
+    width: '100%',
   },
   topMascot: {
     alignSelf: 'flex-end',

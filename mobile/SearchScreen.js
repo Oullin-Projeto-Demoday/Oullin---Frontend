@@ -488,6 +488,154 @@ const CHICKEN_UTENSILS = [
   },
 ];
 
+const UTENSIL_ASSETS = {
+  bottleOpener: require('./assets/utensils/bottle-opener.png'),
+  bowl: require('./assets/utensils/serving-bowl.png'),
+  chefKnife: require('./assets/utensils/chef-knife.png'),
+  chopsticks: require('./assets/utensils/chopsticks.png'),
+  colander: require('./assets/utensils/colander.png'),
+  cookingPot: require('./assets/utensils/cooking-pot.png'),
+  colaPackage: require('./assets/drink-cola-card.png'),
+  colaZeroPackage: require('./assets/drink-cola-zero-card.png'),
+  drinkingGlass: require('./assets/utensils/drinking-glass.png'),
+  fryerBasket: require('./assets/utensils/fryer-basket.png'),
+  griddle: require('./assets/utensils/griddle.png'),
+  oven: require('./assets/utensils/countertop-oven.png'),
+  pizzaCutter: require('./assets/utensils/pizza-cutter.png'),
+  pizzaPeel: require('./assets/utensils/pizza-peel.png'),
+  ricePaddle: require('./assets/utensils/rice-paddle.png'),
+  servingTongs: require('./assets/utensils/serving-tongs.png'),
+  skimmer: require('./assets/utensils/spider-skimmer.png'),
+  storageContainer: require('./assets/utensils/food-storage-container.png'),
+  sushiMat: require('./assets/utensils/sushi-mat.png'),
+  tray: require('./assets/utensils/baking-tray.png'),
+};
+
+const DEMONSTRATION_UTENSIL_CATALOG = {
+  'marmita de frango': {
+    utensils: CHICKEN_UTENSILS,
+    careTips: [
+      'Separar o frango cru dos outros ingredientes.',
+      'Higienizar tábua, faca e superfícies após o uso.',
+      'Usar utensílios limpos para retirar e servir o frango.',
+    ],
+  },
+  'marmita vegana de legumes': {
+    utensils: [
+      { title: 'Panela', description: 'Usada para cozinhar arroz e legumes.', image: UTENSIL_ASSETS.cookingPot },
+      { title: 'Escorredor', description: 'Usado para escorrer e higienizar os legumes.', image: UTENSIL_ASSETS.colander },
+      { title: 'Faca de cozinha', description: 'Usada para cortar os vegetais.', image: require('./assets/chicken-kitchen-knife.png') },
+      { title: 'Tábua de corte', description: 'Usada para preparar os legumes.', image: require('./assets/chicken-cutting-board.png') },
+    ],
+    careTips: [
+      'Lavar bem os legumes antes do preparo.',
+      'Higienizar utensílios e superfícies antes de montar a marmita.',
+      'Separar utensílios de produtos com ingredientes de origem animal.',
+    ],
+  },
+  'marmita de legumes': {
+    utensils: [
+      { title: 'Panela', description: 'Usada para cozinhar arroz e legumes.', image: UTENSIL_ASSETS.cookingPot },
+      { title: 'Escorredor', description: 'Usado para escorrer e higienizar os legumes.', image: UTENSIL_ASSETS.colander },
+      { title: 'Faca de cozinha', description: 'Usada para cortar os vegetais.', image: require('./assets/chicken-kitchen-knife.png') },
+      { title: 'Tábua de corte', description: 'Usada para preparar os legumes.', image: require('./assets/chicken-cutting-board.png') },
+    ],
+  },
+  'marmita caseira de frango': {
+    utensils: [
+      { title: 'Panela', description: 'Usada para preparar o frango e os acompanhamentos.', image: UTENSIL_ASSETS.cookingPot },
+      { title: 'Faca de cozinha', description: 'Usada para cortar o frango e os legumes.', image: require('./assets/chicken-kitchen-knife.png') },
+      { title: 'Tábua de corte', description: 'Usada para preparar os ingredientes.', image: require('./assets/chicken-cutting-board.png') },
+      { title: 'Pegadores', description: 'Usados para montar e servir a marmita.', image: UTENSIL_ASSETS.servingTongs },
+    ],
+    careTips: [
+      'Separar alimentos crus dos alimentos já preparados.',
+      'Higienizar tábuas, facas e superfícies após o preparo.',
+      'Usar utensílios limpos para porcionar e fechar a marmita.',
+    ],
+  },
+  'batata frita': {
+    utensils: [
+      { title: 'Cesto de fritura', description: 'Usado para fritar e retirar as batatas.', image: UTENSIL_ASSETS.fryerBasket },
+      { title: 'Escumadeira', description: 'Usada para retirar as batatas da fritura.', image: UTENSIL_ASSETS.skimmer },
+      { title: 'Faca de cozinha', description: 'Usada para cortar ou conferir as porções.', image: require('./assets/chicken-kitchen-knife.png') },
+      { title: 'Recipiente', description: 'Usado para servir a porção com segurança.', image: UTENSIL_ASSETS.storageContainer },
+    ],
+  },
+  'pastel': {
+    utensils: [
+      { title: 'Cesto de fritura', description: 'Usado para fritar o pastel.', image: UTENSIL_ASSETS.fryerBasket },
+      { title: 'Escumadeira', description: 'Usada para retirar o pastel da fritura.', image: UTENSIL_ASSETS.skimmer },
+      { title: 'Pegador', description: 'Usado para separar e porcionar o pedido.', image: UTENSIL_ASSETS.servingTongs },
+      { title: 'Recipiente', description: 'Usado para embalar e servir o pastel.', image: UTENSIL_ASSETS.storageContainer },
+    ],
+  },
+  'hamburguer vegano': {
+    utensils: [
+      { title: 'Chapa', description: 'Usada para grelhar o hambúrguer vegetal.', image: UTENSIL_ASSETS.griddle },
+      { title: 'Espátula', description: 'Usada para virar e retirar o hambúrguer.', image: require('./assets/chicken-tongs-spatula.png') },
+      { title: 'Faca de cozinha', description: 'Usada para cortar e montar o lanche.', image: require('./assets/chicken-kitchen-knife.png') },
+      { title: 'Tábua de corte', description: 'Usada para apoiar a montagem do pedido.', image: require('./assets/chicken-cutting-board.png') },
+    ],
+  },
+  'pizza grande': {
+    utensils: [
+      { title: 'Forno', description: 'Usado para assar a pizza.', image: UTENSIL_ASSETS.oven },
+      { title: 'Pá de pizza', description: 'Usada para colocar e retirar a pizza do forno.', image: UTENSIL_ASSETS.pizzaPeel },
+      { title: 'Cortador', description: 'Usado para cortar a pizza em fatias.', image: UTENSIL_ASSETS.pizzaCutter },
+      { title: 'Tábua de apoio', description: 'Usada para apoiar e servir as fatias.', image: require('./assets/chicken-cutting-board.png') },
+    ],
+  },
+  'combinado de sushi': {
+    utensils: [
+      { title: 'Faca de sushi', description: 'Usada para cortar e finalizar as peças.', image: UTENSIL_ASSETS.chefKnife },
+      { title: 'Tábua de corte', description: 'Usada para preparar o combinado.', image: require('./assets/chicken-cutting-board.png') },
+      { title: 'Esteira de sushi', description: 'Usada para enrolar e montar algumas peças.', image: UTENSIL_ASSETS.sushiMat },
+      { title: 'Hashi', description: 'Usado para servir o combinado.', image: UTENSIL_ASSETS.chopsticks },
+      { title: 'Espátula de arroz', description: 'Usada para porcionar e montar as peças.', image: UTENSIL_ASSETS.ricePaddle },
+    ],
+  },
+  'salada da horta': {
+    utensils: [
+      { title: 'Faca de cozinha', description: 'Usada para cortar folhas e vegetais.', image: UTENSIL_ASSETS.chefKnife },
+      { title: 'Tábua de corte', description: 'Usada para preparar os ingredientes.', image: require('./assets/chicken-cutting-board.png') },
+      { title: 'Tigela', description: 'Usada para misturar e porcionar a salada.', image: UTENSIL_ASSETS.bowl },
+      { title: 'Recipiente de serviço', description: 'Usado para servir o pedido.', image: UTENSIL_ASSETS.storageContainer },
+    ],
+  },
+  'marmita caseira': {
+    utensils: [
+      { title: 'Panela', description: 'Usada para preparar os acompanhamentos do dia.', image: UTENSIL_ASSETS.cookingPot },
+      { title: 'Pegadores', description: 'Usados para montar e porcionar a marmita.', image: UTENSIL_ASSETS.servingTongs },
+      { title: 'Faca de cozinha', description: 'Usada para cortar os ingredientes.', image: UTENSIL_ASSETS.chefKnife },
+      { title: 'Tábua de corte', description: 'Usada para preparar os alimentos.', image: require('./assets/chicken-cutting-board.png') },
+    ],
+  },
+  'taca de frutas': {
+    utensils: [
+      { title: 'Faca de cozinha', description: 'Usada para preparar e cortar as frutas.', image: UTENSIL_ASSETS.chefKnife },
+      { title: 'Tábua de corte', description: 'Usada para apoiar o preparo das frutas.', image: require('./assets/chicken-cutting-board.png') },
+      { title: 'Tigela', description: 'Usada para misturar e porcionar as frutas.', image: UTENSIL_ASSETS.bowl },
+      { title: 'Taça de serviço', description: 'Usada para entregar a sobremesa ao cliente.', image: UTENSIL_ASSETS.drinkingGlass },
+    ],
+  },
+  'coca cola': {
+    utensils: [
+      { title: 'Embalagem original', description: 'Mantém o refrigerante protegido até o consumo.', image: UTENSIL_ASSETS.colaPackage },
+      { title: 'Abridor', description: 'Usado para abrir a garrafa quando necessário.', image: UTENSIL_ASSETS.bottleOpener },
+      { title: 'Copo', description: 'Usado para servir o refrigerante.', image: UTENSIL_ASSETS.drinkingGlass },
+      { title: 'Bandeja', description: 'Usada para transportar o pedido com segurança.', image: UTENSIL_ASSETS.tray },
+    ],
+  },
+  'coca-cola zero': {
+    utensils: [
+      { title: 'Embalagem original', description: 'Mantém o refrigerante protegido até o consumo.', image: UTENSIL_ASSETS.colaZeroPackage },
+      { title: 'Copo', description: 'Usado para servir o refrigerante.', image: UTENSIL_ASSETS.drinkingGlass },
+      { title: 'Bandeja', description: 'Usada para transportar o pedido com segurança.', image: UTENSIL_ASSETS.tray },
+    ],
+  },
+};
+
 const SAUDAVEL_LIFE_CHICKEN_RECOMMENDATIONS = [
   {
     id: 'saudavel-life-chicken-simple-1',
@@ -1265,6 +1413,11 @@ function HomeFoodInfoScreen({ item, infoType, onBack, screenWidth }) {
 
 function getUtensilCards(item) {
   const productName = normalizeSearchTerm(item.detailName || item.name || '');
+  const demonstrationItem = DEMONSTRATION_UTENSIL_CATALOG[productName];
+  if (demonstrationItem?.utensils) {
+    return demonstrationItem.utensils;
+  }
+
   if (/marmita.*frango|frango.*marmita/.test(productName)) {
     return CHICKEN_UTENSILS;
   }
@@ -1380,7 +1533,8 @@ function ChickenUtensilsScreen({ item, onBack, screenWidth }) {
     : CHICKEN_UTENSILS;
   const title = `Utensílios para ${normalizeSearchTerm(productName)}`;
   const subtitle = `Veja os utensílios usados para preparar ${normalizeSearchTerm(productName)}.`;
-  const careTips = isSpecificChicken
+  const demonstrationItem = DEMONSTRATION_UTENSIL_CATALOG[normalizeSearchTerm(productName)];
+  const careTips = demonstrationItem?.careTips || (isSpecificChicken
     ? [
         'Separar o alimento cru dos outros ingredientes.',
         'Higienizar os utensílios e superfícies após o uso.',
@@ -1390,7 +1544,7 @@ function ChickenUtensilsScreen({ item, onBack, screenWidth }) {
         'Higienizar os utensílios antes do preparo.',
         'Evitar misturar utensílios usados em alimentos diferentes.',
         'Usar utensílios limpos para retirar e servir o pedido.',
-      ];
+      ]);
 
   return (
     <View style={styles.chickenUtensilsScreen}>

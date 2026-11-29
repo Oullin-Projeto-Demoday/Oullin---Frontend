@@ -23,7 +23,27 @@ const allergens = [
   'Sulfitos',
   'Tremoço',
 ];
-const dietaryLabels = ['Vegano', 'Vegetariano', 'Halal', 'Baixo carboidrato'];
+const dietaryLabels = [
+  'Intolerância à lactose',
+  'Doença celíaca',
+  'Sensibilidade ao glúten',
+  'Alergia à proteína do leite de vaca',
+  'Alergia a amendoim e castanhas',
+  'Alergia a frutos do mar',
+  'Alergia a ovos',
+  'Alergia à soja',
+  'Diabetes',
+  'Hipertensão',
+  'Vegetarianismo',
+  'Veganismo',
+  'Alimentação Kosher',
+  'Alimentação Halal',
+  'Restrição a sódio',
+  'Restrição a açúcar',
+  'Intolerância a Frutose',
+  'Alergia a corantes artificiais',
+  'Alergia a conservantes',
+];
 const dishDraftStorageKey = 'oullin-new-dish-draft';
 
 function readDishDraft() {

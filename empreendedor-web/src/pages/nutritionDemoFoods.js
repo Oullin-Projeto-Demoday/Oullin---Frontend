@@ -1,6 +1,6 @@
 const demoSource = {
   type: 'demo-simulated',
-  name: 'Base demonstrativa',
+  name: 'Catálogo local',
   reference: 'Valores ilustrativos; não oficiais.',
   verified: false,
   version: '1.0',
@@ -143,7 +143,7 @@ export const demoIngredientFoods = [
   createDemoFood({
     id: 'pure-batata',
     name: 'Purê de batata',
-    description: 'Purê demonstrativo preparado com batata, leite e manteiga.',
+    description: 'Preparação à base de batata, leite e manteiga.',
     category: 'Cereais e tubérculos',
     preparationState: 'other',
     nutritionPer100g: {
@@ -154,7 +154,7 @@ export const demoIngredientFoods = [
   createDemoFood({
     id: 'cebolinha-temperos',
     name: 'Cebolinha e temperos',
-    description: 'Mistura demonstrativa de ervas frescas e temperos.',
+    description: 'Mistura de ervas frescas e temperos.',
     category: 'Óleos e temperos',
     preparationState: 'other',
     nutritionPer100g: {

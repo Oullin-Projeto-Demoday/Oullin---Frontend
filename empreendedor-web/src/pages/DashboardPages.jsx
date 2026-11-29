@@ -193,7 +193,7 @@ function DashboardHome() {
         <div
           className="chart"
           role="img"
-          aria-label="Gráfico demonstrativo de vendas por hora, das 08h às 20h"
+          aria-label="Gráfico ilustrativo de vendas por hora, das 08h às 20h"
         >
           <div className="y-labels" aria-hidden="true">
             <span>150</span>
@@ -345,7 +345,7 @@ function FinancePage() {
           <div
             className="finance-month-chart"
             role="img"
-            aria-label="Gráfico demonstrativo de entradas e saídas nos primeiros 12 dias de novembro"
+            aria-label="Gráfico ilustrativo de entradas e saídas nos primeiros 12 dias de novembro"
           >
             {financeBars.map((height, index) => (
               <div className="finance-chart-column" key={index}>
@@ -636,10 +636,10 @@ function PerformancePage() {
 
       <section className="performance-intro" aria-labelledby="performance-title">
         <h2 id="performance-title">Desempenho</h2>
-        <p>Resumo demonstrativo do período de 1 a 30 de novembro de 2026.</p>
+        <p>Resumo ilustrativo do período de 1 a 30 de novembro de 2026.</p>
       </section>
 
-      <section className="performance-summary" aria-label="Indicadores demonstrativos">
+      <section className="performance-summary" aria-label="Indicadores ilustrativos">
         <article>
           <span>Vendas no período</span>
           <strong>R$ 18.450,00</strong>
@@ -678,7 +678,7 @@ function PerformancePage() {
             <div
               className="finance-month-chart performance-month-chart"
               role="img"
-              aria-label="Gráfico demonstrativo de vendas nos primeiros 12 dias de novembro"
+              aria-label="Gráfico ilustrativo de vendas nos primeiros 12 dias de novembro"
             >
               {performanceBars.map((height, index) => (
                 <div className="finance-chart-column" key={index}>
@@ -1146,7 +1146,7 @@ function OrdersPage() {
         <p>Acompanhe cada etapa do atendimento em um só lugar.</p>
       </section>
 
-      <section className="totals" aria-label="Totais de pedidos demonstrativos">
+      <section className="totals" aria-label="Totais de pedidos ilustrativos">
         <article>Novos<strong>08</strong></article>
         <article>Em preparo<strong>12</strong></article>
         <article>Prontos para sair<strong>05</strong></article>

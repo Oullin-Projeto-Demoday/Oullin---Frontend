@@ -406,22 +406,58 @@ export default function UtensilsPage() {
       {previewOpen && (
         <div className="utensil-preview-backdrop" role="presentation" onClick={() => setPreviewOpen(false)}>
           <section
-            className="utensil-preview-dialog"
+            className="utensil-preview-dialog mobile-preview-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="utensil-preview-title"
             onClick={(event) => event.stopPropagation()}
           >
-            <button type="button" aria-label="Fechar prévia" onClick={() => setPreviewOpen(false)}>×</button>
-            <h2 id="utensil-preview-title">Utensílios para {dishName}</h2>
-            <p>Estes são os utensílios dedicados que o cliente verá no aplicativo.</p>
-            <ul>
-              {utensils.map((utensil) => <li key={utensil.id}>{utensil.name} · {utensil.description}</li>)}
-            </ul>
-            <p>{careSteps.filter(Boolean).length} cuidados durante o preparo</p>
+            <div className="mobile-preview-screen utensil-app-preview">
+              <h2 id="utensil-preview-title">Utensílios para {dishName.toLowerCase()}</h2>
+              <div className="utensil-app-preview-list">
+                {utensils.map((utensil) => (
+                  <article className="utensil-app-preview-card" key={utensil.id}>
+                    <UtensilArtwork utensil={utensil} photo={utensil.photo} />
+                    <div>
+                      <strong>{utensil.name}</strong>
+                      <p>{utensil.description}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <section className="utensil-app-preview-care">
+                <h3>Cuidados durante o preparo</h3>
+                <ol>
+                  {careSteps.filter((step) => step.trim()).map((step, index) => (
+                    <li key={`preview-care-${index}`}>{step}</li>
+                  ))}
+                </ol>
+              </section>
+              <MobilePreviewActions onClose={() => setPreviewOpen(false)} />
+            </div>
           </section>
         </div>
       )}
     </div>
+  );
+}
+
+function MobilePreviewActions({ onClose }) {
+  const [showHelp, setShowHelp] = useState(false);
+
+  return (
+    <>
+      {showHelp && (
+        <p className="mobile-preview-help" role="status">
+          Para dúvidas sobre este prato, fale com o estabelecimento responsável.
+        </p>
+      )}
+      <footer className="mobile-preview-actions">
+        <button type="button" onClick={() => setShowHelp((open) => !open)}>
+          Tenho dúvidas
+        </button>
+        <button type="button" onClick={onClose}>Entendi</button>
+      </footer>
+    </>
   );
 }

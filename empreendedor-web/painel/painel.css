@@ -302,7 +302,12 @@ html, body { margin: 0; min-height: 100%; }
 .help-topic-card details summary::-webkit-details-marker { display: none; }
 .help-topic-card details summary span { margin-left: 2px; }
 .help-topic-card details ul { display: grid; gap: 7px; margin: 10px 0 0; padding-left: 17px; color: #505b68; font-size: 13px; line-height: 1.4; }
-.help-no-results { padding: 18px; border-radius: 10px; background: #fff; color: #718198; font-size: 14px; }
+.help-topic-card details li { list-style: none; }
+.help-topic-card details li button { border: 0; padding: 0; background: transparent; color: #505b68; font: inherit; text-align: left; cursor: pointer; }
+.help-topic-card details li button:hover { color: #ff8500; text-decoration: underline; }
+.help-no-results { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px; border-radius: 10px; background: #fff; color: #718198; font-size: 14px; }
+.help-no-results p { margin: 0; }
+.help-no-results button { min-height: 36px; border: 0; border-radius: 7px; padding: 0 14px; background: #ff8500; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .help-support { display: flex; min-height: 124px; align-items: center; justify-content: space-between; gap: 20px; margin-top: 24px; padding: 22px 32px; border-radius: 12px; background: #fff; }
 .help-support h2 { margin: 0 0 10px; color: #17191c; font-size: 15px; }
 .help-support p { margin: 0; color: #252930; font-size: 14px; }
@@ -314,6 +319,15 @@ html, body { margin: 0; min-height: 100%; }
 .help-contact-dialog > button:first-child { position: absolute; top: 10px; right: 12px; border: 0; background: none; color: #34383e; font: inherit; font-size: 26px; cursor: pointer; }
 .help-contact-dialog h2 { margin: 0 28px 10px 0; color: #30343a; font-size: 20px; }
 .help-contact-dialog p { color: #667386; font-size: 14px; line-height: 1.5; }
+.help-contact-form { display: grid; gap: 14px; }
+.help-contact-form label { display: grid; gap: 7px; color: #34383e; font-size: 13px; font-weight: 700; }
+.help-contact-form select,
+.help-contact-form textarea { width: 100%; border: 1px solid #d7dde5; border-radius: 8px; background: #fff; color: #30343a; font: inherit; font-size: 14px; }
+.help-contact-form select { min-height: 42px; padding: 0 10px; }
+.help-contact-form textarea { resize: vertical; padding: 10px; }
+.help-contact-form button,
+.help-contact-success button,
+.help-article-dialog > button:last-child { min-height: 40px; border: 0; border-radius: 8px; padding: 0 16px; background: #ff8500; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 @media (max-height: 680px) and (min-width: 901px) {
   .profile-details-card { padding-block: 18px; }
   .profile-restaurant-heading { margin-bottom: 18px; }
@@ -546,6 +560,7 @@ html, body { margin: 0; min-height: 100%; }
 .new-dish-allergen:focus-visible, .new-dish-dietary button:focus-visible { outline: 2px solid #155194; outline-offset: 1px; }
 .new-dish-dietary { min-width: 0; margin: 0; padding: 0; border: 0; }
 .new-dish-dietary legend { margin-bottom: 8px; color: #263345; font-size: 14px; font-weight: 700; }
+.new-dish-dietary-help { margin: -2px 0 10px; color: #718198; font-size: 12px; line-height: 1.4; }
 .new-dish-dietary > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .new-dish-dietary button { min-height: 34px; padding: 0 14px; border: 1px solid #e5e8ed; border-radius: 18px; background: #fff; color: #263345; font: inherit; font-size: 12px; cursor: pointer; }
 .new-dish-dietary button.is-selected { border-color: #155194; background: #e8f0fa; color: #155194; }
@@ -566,6 +581,8 @@ html, body { margin: 0; min-height: 100%; }
 .new-dish-preview-content > header b { flex: 0 0 auto; color: #155194; }
 .new-dish-preview-content > p { min-height: 28px; margin: 8px 0; color: #718198; font-size: 13px; line-height: 1.45; }
 .new-dish-preview-allergens { display: grid; gap: 5px; min-height: 38px; align-content: center; padding: 8px 10px; border: 1px solid #ece9dd; border-radius: 8px; background: #faf9f2; color: #155194; font-size: 11px; font-weight: 700; }
+.new-dish-preview-dietary { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.new-dish-preview-dietary span { padding: 4px 7px; border-radius: 12px; font-size: 10px; font-weight: 700; }
 .new-dish-preview-content > footer { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 7px; border-top: 1px solid #edf0f3; color: #718198; font-size: 11px; }
 .new-dish-feature-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0 0; }
 .new-dish-feature-cards article { display: flex; min-height: 82px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px 6px; border: 1px solid #ffc367; border-radius: 8px; background: #fff; color: #263345; text-align: center; }
@@ -679,6 +696,31 @@ html, body { margin: 0; min-height: 100%; }
 .utensil-preview-dialog h2 { margin: 0 24px 8px 0; font-size: 18px; }
 .utensil-preview-dialog p, .utensil-preview-dialog li { color: #667386; font-size: 13px; line-height: 1.5; }
 .utensil-preview-dialog ul { display: grid; gap: 8px; padding-left: 20px; }
+.mobile-preview-dialog { max-height: 90vh; overflow: hidden; padding: 0; border: 1px solid #dedede; border-radius: 7px; background: #fff; box-shadow: 0 16px 48px rgb(0 0 0 / 18%); }
+.mobile-preview-screen { max-height: 90vh; overflow-y: auto; padding: 16px 15px; color: #242424; background: #fff; font-family: inherit; }
+.mobile-preview-screen h2, .mobile-preview-screen h3, .mobile-preview-screen p { margin-top: 0; }
+.mobile-preview-screen h2 { margin-bottom: 4px; color: #252525; font-size: 12px; line-height: 1.25; }
+.mobile-preview-screen h3 { margin-bottom: 7px; color: #303030; font-size: 9px; line-height: 1.3; }
+.mobile-preview-actions { display: flex; gap: 6px; margin-top: 16px; }
+.mobile-preview-actions button { min-width: 0; min-height: 28px; flex: 1; padding: 0 6px; border: 1px solid #ff9500; border-radius: 8px; background: #fff; color: #222; font: inherit; font-size: 8px; cursor: pointer; }
+.mobile-preview-actions button:last-child { border-color: #ffb400; background: #ffb400; font-weight: 700; }
+.mobile-preview-help { margin: 10px 0 0; padding: 7px; border-radius: 6px; background: #fff7e2; color: #604400; font-size: 8px; line-height: 1.4; }
+.utensil-preview-dialog.mobile-preview-dialog { width: min(260px, calc(100vw - 32px)); }
+.utensil-app-preview { padding: 20px 15px 16px; }
+.utensil-app-preview h2 { margin-bottom: 13px; }
+.utensil-app-preview-list { display: grid; gap: 5px; }
+.utensil-app-preview-card { display: grid; min-height: 59px; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 9px; padding: 7px 8px; border: 1px solid #ffad52; border-radius: 8px; }
+.utensil-app-preview-card .utensil-art { width: 42px; height: 32px; aspect-ratio: auto; border-radius: 0; object-fit: contain; }
+.utensil-app-preview-card .utensil-knife-art { background: transparent; }
+.utensil-app-preview-card .utensil-knife-art svg { stroke: #777; stroke-width: 4; }
+.utensil-app-preview-card > div:last-child { min-width: 0; }
+.utensil-app-preview-card strong { display: block; color: #292929; font-size: 8px; line-height: 1.25; }
+.utensil-app-preview-card p { margin: 2px 0 0; color: #7b8189; font-size: 7px; line-height: 1.3; }
+.utensil-app-preview-care { min-height: 105px; margin-top: 6px; padding: 10px 8px; border: 1px solid #ffad52; border-radius: 8px; }
+.utensil-app-preview-care h3 { margin-bottom: 6px; font-size: 8px; }
+.utensil-app-preview-care ol { display: grid; gap: 4px; margin: 0; padding-left: 13px; color: #424242; font-size: 7px; line-height: 1.35; }
+.utensil-app-preview-care li { font-size: 7px; }
+.utensil-app-preview .mobile-preview-actions { margin-top: 16px; }
 @media (max-width: 1250px) {
   .utensil-page { margin-left: 245px; padding: 30px 30px 32px 28px; }
   .utensil-workspace { grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; }
@@ -762,6 +804,29 @@ html, body { margin: 0; min-height: 100%; }
 .ingredients-preview-dialog h2 { margin: 0 28px 8px 0; color: #30343a; font-size: 20px; }
 .ingredients-preview-dialog p, .ingredients-preview-dialog li { color: #667386; font-size: 14px; line-height: 1.5; }
 .ingredients-preview-dialog ul { display: grid; gap: 8px; padding-left: 20px; }
+.ingredients-preview-dialog.mobile-preview-dialog { width: min(260px, calc(100vw - 32px)); overflow: hidden; padding: 0; }
+.ingredients-app-preview { display: grid; gap: 16px; padding: 22px 14px 14px; }
+.ingredients-app-preview-header h2 { margin-bottom: 2px; font-size: 11px; }
+.ingredients-app-preview-header p { margin: 0; color: #5e6267; font-size: 7px; }
+.ingredients-app-preview-card { padding: 10px 9px; border: 1px solid #ffad52; border-radius: 8px; }
+.ingredients-app-preview-card > h3 { font-size: 8px; }
+.ingredients-app-preview-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.ingredients-app-preview-list li { display: grid; grid-template-columns: 7px minmax(0, 1fr); gap: 4px; color: #282828; font-size: 8px; }
+.ingredients-app-preview-list li > span { color: #ff9500; }
+.ingredients-app-preview-list li > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; }
+.ingredients-app-preview-list strong { font-size: 8px; font-weight: 500; }
+.ingredients-app-preview-list button { border: 0; border-radius: 9px; padding: 3px 6px; background: #fff6df; color: #383838; font: inherit; font-size: 6px; cursor: pointer; }
+.ingredients-app-preview-list small { grid-column: 1 / -1; color: #69717a; font-size: 7px; line-height: 1.4; }
+.mobile-preview-screen .ingredients-app-preview-note { margin: 12px 0 0; color: #424242; font-size: 7px; }
+.ingredients-app-preview-card > h3 { margin: 0 0 9px; }
+.allergens-app-preview-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.allergens-app-preview-list li { display: flex; align-items: center; gap: 6px; color: #292929; font-size: 7px; }
+.allergens-app-preview-list strong { padding: 3px 7px; border-radius: 10px; font-size: 6px; font-weight: 500; white-space: nowrap; }
+.allergens-app-preview-list .is-none { background: #d7f8e4; color: #1c5635; }
+.allergens-app-preview-list .is-traces { background: #fff0c8; color: #6a4b00; }
+.allergens-app-preview-list .is-contains { background: #ff9800; color: #222; }
+.mobile-preview-screen .allergens-app-preview-note { margin: 9px 0 0; color: #81868c; font-size: 6px; line-height: 1.35; }
+.ingredients-app-preview .mobile-preview-actions { margin-top: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 @media (max-width: 1250px) {
   .ingredients-page { margin-left: 245px; padding: 30px 30px 32px 28px; }
@@ -856,6 +921,25 @@ html, body { margin: 0; min-height: 100%; }
 .technical-preview-dialog p, .technical-preview-dialog li { color: #667386; font-size: 14px; line-height: 1.5; }
 .technical-preview-dialog > strong { color: #30343a; font-size: 28px; }
 .technical-preview-dialog ul { display: grid; gap: 8px; padding-left: 20px; }
+.technical-preview-dialog.mobile-preview-dialog { width: min(210px, calc(100vw - 32px)); overflow: hidden; padding: 0; }
+.technical-app-preview { display: grid; gap: 7px; padding: 15px 12px 13px; }
+.technical-app-preview header h2 { margin-bottom: 2px; font-size: 11px; }
+.technical-app-preview header p { margin: 0; color: #5d6268; font-size: 7px; }
+.technical-app-energy { display: grid; gap: 3px; padding: 9px 8px; border: 1px solid #ffad52; border-radius: 7px; }
+.technical-app-energy span { color: #444; font-size: 7px; }
+.technical-app-energy strong { color: #303030; font-size: 16px; line-height: 1.15; }
+.technical-app-energy small { font-size: 7px; }
+.technical-app-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.technical-app-macros > div { display: grid; gap: 2px; padding: 6px 5px; border: 1px solid #ffad52; border-radius: 6px; }
+.technical-app-macros strong { font-size: 9px; }
+.technical-app-macros span { color: #62676d; font-size: 6px; }
+.technical-app-nutrients { min-height: 205px; padding: 7px; border: 1px solid #ffad52; border-radius: 7px; }
+.technical-app-nutrients table { width: 100%; border-collapse: collapse; color: #333; font-size: 6px; }
+.technical-app-nutrients th { padding: 3px 0 6px; text-align: left; }
+.technical-app-nutrients th:last-child, .technical-app-nutrients td:last-child { text-align: right; white-space: nowrap; }
+.technical-app-nutrients td { padding: 5px 0; vertical-align: top; }
+.technical-app-nutrients p { margin: 7px 0 0; color: #929292; font-size: 6px; line-height: 1.35; }
+.technical-app-preview .mobile-preview-actions { margin-top: 7px; }
 @media (max-width: 1250px) {
   .technical-page { margin-left: 245px; padding: 30px 30px 32px 28px; }
   .technical-workspace { grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; }
@@ -975,6 +1059,21 @@ html, body { margin: 0; min-height: 100%; }
 .tbca-preview-dialog h2 { margin: 0 28px 8px 0; color: #30343a; font-size: 20px; }
 .tbca-preview-dialog p { color: #667386; font-size: 14px; line-height: 1.5; }
 .tbca-preview-dialog > strong { color: #30343a; font-size: 28px; }
+.tbca-preview-dialog.mobile-preview-dialog { width: min(350px, calc(100vw - 32px)); max-height: 95vh; overflow: hidden; padding: 0; }
+.tbca-app-preview { padding: 0; }
+.tbca-preview-dialog .tbca-app-preview { max-height: 95vh; }
+.tbca-app-preview > header { display: grid; min-height: 50px; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 10px; padding: 0 18px; background: #ffb400; }
+.tbca-app-preview > header span { color: #242424; font-size: 11px; }
+.tbca-app-preview > header h2 { overflow: hidden; margin: 0; color: #242424; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.tbca-app-preview table { width: 100%; border-collapse: collapse; table-layout: fixed; color: #242424; font-size: 11px; }
+.tbca-app-preview thead th { height: 36px; font-size: 10px; font-weight: 700; text-align: left; }
+.tbca-app-preview th:first-child { width: 42%; padding-left: 13px; }
+.tbca-app-preview th:nth-child(2) { width: 24%; text-align: center; }
+.tbca-app-preview th:last-child { width: 34%; padding-right: 10px; text-align: right; }
+.tbca-app-preview tbody th { padding-top: 6px; padding-bottom: 6px; font-weight: 400; line-height: 1.25; text-align: left; }
+.tbca-app-preview tbody td { padding-top: 6px; padding-bottom: 6px; text-align: center; }
+.tbca-app-preview tbody td:last-child { padding-right: 10px; text-align: right; }
+.tbca-app-preview-empty { padding: 20px; color: #717780; font-size: 12px; line-height: 1.5; }
 @media (max-width: 1250px) {
   .tbca-page { margin-left: 245px; padding: 30px 30px 32px 28px; }
   .tbca-workspace { grid-template-columns: minmax(145px, 170px) minmax(0, 1fr) minmax(190px, 220px); gap: 10px; }
@@ -1005,3 +1104,189 @@ html, body { margin: 0; min-height: 100%; }
   .tbca-page-footer { align-items: flex-start; flex-direction: column; }
   .tbca-page-footer > div { width: 100%; justify-content: flex-end; }
 }
+
+  .ingredient-register-link { display: inline-flex; min-height: 40px; align-items: center; margin: 12px 0 16px; padding: 0 14px; border-radius: 7px; background: #20589a; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+  .ingredient-register-link:hover { background: #17487f; }
+  .ingredient-allergen-row button.is-unknown { border-color: #9aa2ac; background: #f0f2f4; color: #59616c; }
+  .allergens-app-preview-list .is-unknown { background: #edf0f3; color: #59616c; }
+
+  .technical-summary-table { margin-bottom: 18px; }
+  .technical-summary-table h2 { margin: 0; color: #30343a; font-size: 17px; }
+  .technical-demo-note { display: inline-flex; margin-top: 5px; padding: 3px 8px; border-radius: 999px; background: #fff; color: #727983; font-size: 10px; }
+  .technical-summary-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+  .technical-summary-cards article { display: flex; min-width: 0; min-height: 78px; flex-direction: column; justify-content: center; gap: 4px; padding: 12px 16px; border-radius: 9px; background: #fff; }
+  .technical-summary-cards article > span, .technical-summary-cards article > small { color: #75808d; font-size: 11px; }
+  .technical-summary-cards article > strong { color: #30343a; font-size: 21px; line-height: 1.15; }
+  .technical-summary-cards article.is-energy { min-height: 88px; }
+  .technical-summary-cards article.is-energy > strong { font-size: 26px; }
+  .technical-full-nutrition { margin-top: 10px; padding: 12px 14px; border-radius: 9px; background: #fff; color: #34383e; }
+  .technical-full-nutrition > summary { color: #20589a; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .technical-full-nutrition > p { margin: 8px 0; color: #727983; font-size: 11px; }
+  .technical-full-nutrition .technical-table { min-width: 470px; }
+  .technical-full-nutrition .technical-table tbody th,
+  .technical-full-nutrition .technical-table tbody td { height: 36px; padding: 0 8px; }
+  .technical-full-nutrition .technical-table tbody th { white-space: nowrap; }
+  .technical-sheet-layout { display: grid; grid-template-columns: minmax(0, 1fr) 238px; align-items: start; gap: 14px; }
+  .technical-sheet-layout > .technical-table-card { grid-column: 1; grid-row: 1 / span 2; }
+  .technical-sheet-sidebar { display: grid; gap: 12px; grid-column: 2; grid-row: 1 / span 2; }
+  .technical-yield-fields { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; margin: 0; padding: 16px; border-radius: 9px; background: #fff; }
+  .technical-yield-fields h2 { margin: 0; color: #30343a; font-size: 15px; }
+  .technical-yield-fields label { display: grid; gap: 7px; color: #34383e; font-size: 13px; }
+  .technical-yield-fields label > span:last-child { display: flex; align-items: center; gap: 8px; }
+  .technical-yield-fields input { width: 100%; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #dfe4ea; border-radius: 7px; color: #34383e; font: inherit; }
+  .technical-yield-fields small { color: #68717d; }
+  .technical-yield-fields > p { margin: 0; color: #727983; font-size: 11px; line-height: 1.45; }
+  .technical-extra-nutrients { padding: 16px; border-radius: 9px; background: #fff; }
+  .technical-extra-nutrients h2 { margin: 0 0 10px; color: #30343a; font-size: 15px; }
+  .technical-extra-nutrients dl { display: grid; gap: 0; margin: 0; }
+  .technical-extra-nutrients dl div { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid #edf0f3; font-size: 12px; }
+  .technical-extra-nutrients dt { color: #59616c; }
+  .technical-extra-nutrients dd { margin: 0; color: #30343a; font-weight: 700; text-align: right; }
+  .technical-ingredient-table { min-width: 720px; }
+  .technical-ingredient-table thead th:first-child { width: 30%; }
+  .technical-ingredient-table tbody th { padding: 8px; }
+  .technical-ingredient-table tbody th strong,
+  .technical-ingredient-table tbody th small { display: block; }
+  .technical-ingredient-table tbody th small { margin-top: 4px; color: #727983; font-size: 11px; line-height: 1.35; }
+  .technical-ingredient-table tbody td { padding: 0 8px; }
+  .technical-ingredient-table tfoot td { padding: 0 8px; }
+  .technical-ingredient-table tfoot td:nth-child(2) { white-space: nowrap; }
+  .technical-ingredient-nutrients > summary { color: #20589a; font-size: 12px; cursor: pointer; }
+  .technical-ingredient-nutrients ul { display: grid; gap: 4px; min-width: 160px; margin: 8px 0; padding-left: 18px; color: #59616c; font-size: 11px; }
+  .technical-payload-details { margin-top: 16px; padding: 14px 16px; border-radius: 9px; background: #fff; color: #34383e; }
+  .technical-payload-details summary { font-size: 13px; font-weight: 700; cursor: pointer; }
+  .technical-payload-details pre { max-height: 360px; overflow: auto; margin: 12px 0 0; padding: 12px; border-radius: 6px; background: #f5f6f8; font-size: 11px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .technical-app-nutrients { max-height: 70vh; overflow-y: auto; }
+  .technical-app-nutrients tbody td { border-top: 1px solid #edf0f3; }
+  .technical-app-nutrients tbody td:last-child { text-align: right; white-space: nowrap; }
+
+  .tbca-search-panel, .tbca-ingredient-form { margin-bottom: 16px; padding: 18px; border-radius: 9px; background: #fff; }
+  .tbca-workspace { display: grid; grid-template-columns: minmax(190px, 0.28fr) minmax(0, 1fr); align-items: start; gap: 12px; }
+  .tbca-workspace > .tbca-search-panel { min-width: 0; margin: 0; padding: 14px; }
+  .tbca-search-panel > p, .tbca-ingredient-form > header p,
+  .tbca-nutrient-inputs > p, .tbca-manual-data-note { margin: 6px 0 0; color: #727983; font-size: 13px; line-height: 1.5; }
+  .tbca-search-panel h2, .tbca-ingredient-form h2 { margin: 0; color: #30343a; font-size: 17px; }
+  .tbca-search-panel form { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 9px; margin-top: 12px; }
+  .tbca-search-panel label, .tbca-ingredient-fields label, .tbca-source-fields label, .tbca-nutrient-inputs label { display: grid; min-width: 0; gap: 6px; color: #34383e; font-size: 12px; }
+  .tbca-search-panel input, .tbca-search-panel select, .tbca-ingredient-fields input, .tbca-ingredient-fields select,
+  .tbca-source-fields input, .tbca-nutrient-inputs input { width: 100%; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #dfe4ea; border-radius: 7px; background: #fff; color: #34383e; font: inherit; font-size: 13px; }
+  .tbca-search-panel form > button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 7px; background: #ff8500; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .tbca-search-panel form > button:disabled { background: #9ca5af; cursor: wait; }
+  .tbca-search-panel [role="status"] { margin: 12px 0 0; color: #775a19; font-size: 13px; line-height: 1.45; }
+  .tbca-search-panel > .tbca-demo-catalog-note { width: fit-content; margin: 8px 0 0; padding: 4px 8px; border-radius: 999px; background: #f3f5f7; color: #727983; font-size: 11px; }
+  .tbca-manual-shortcut { margin: 12px 0 0; color: #727983; font-size: 12px; }
+  .tbca-manual-shortcut a { color: #20589a; font-weight: 700; text-decoration: none; }
+  .tbca-manual-shortcut a:hover { text-decoration: underline; }
+  .tbca-search-filters { margin-top: 12px; }
+  .tbca-search-filters > summary, .tbca-food-details > summary, .tbca-saved-library > summary { color: #20589a; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .tbca-search-filters > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #edf0f3; }
+  .tbca-search-results { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .tbca-search-results button { display: grid; width: 100%; gap: 4px; padding: 10px 12px; border: 1px solid #e1e5eb; border-radius: 7px; background: #fff; color: #34383e; text-align: left; cursor: pointer; }
+  .tbca-search-results button:hover { border-color: #ffcc70; background: #fffaf0; }
+  .tbca-search-results strong { font-size: 13px; }
+  .tbca-search-results span { color: #727983; font-size: 12px; line-height: 1.4; }
+  .tbca-ingredient-form > header { margin-bottom: 14px; }
+  .tbca-ingredient-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tbca-ingredient-fields .tbca-quantity-input { height: 40px; }
+  .tbca-ingredient-fields .tbca-quantity-input input { height: 100%; padding: 0; }
+  .tbca-nutrient-inputs { min-width: 0; margin: 16px 0; padding: 14px; border: 1px solid #e1e5eb; border-radius: 8px; }
+  .tbca-nutrient-inputs legend { padding: 0 6px; color: #30343a; font-size: 14px; font-weight: 700; }
+  .tbca-nutrient-inputs > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .tbca-source-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tbca-manual-data-note { margin-top: 12px; }
+  .tbca-form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+  .tbca-form-actions button { min-width: 150px; padding: 0 14px; }
+  .tbca-ingredient-actions { display: flex; align-items: center; gap: 8px; }
+  .tbca-ingredient-actions > button { min-height: 34px; padding: 0 10px; border: 1px solid #dfe4ea; border-radius: 6px; background: #fff; color: #20589a; font: inherit; font-size: 12px; cursor: pointer; }
+  .tbca-dish-ingredients li { grid-template-columns: minmax(0, 1fr) auto; }
+  .tbca-next-step { display: inline-flex; min-height: 40px; align-items: center; margin-top: 12px; padding: 0 14px; border-radius: 7px; background: #20589a; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+  .tbca-next-step:hover { background: #184a82; }
+  .tbca-dish-ingredient-name { cursor: default; }
+  .tbca-dish-ingredient-name small { color: #727983; font-size: 11px; line-height: 1.45; }
+  .tbca-search-results > li.tbca-food-result { display: block; padding: 0; border: 0; background: transparent; }
+  .tbca-search-results > li > button { width: 100%; min-width: 0; min-height: 54px; align-self: stretch; background: #fff; color: #34383e; text-align: left; }
+  .tbca-search-results > li > button.is-selected { border-color: #ffd168; background: #fff6dd; }
+  .tbca-search-results > li > button:disabled { background: #f3f4f6; color: #747b84; cursor: not-allowed; }
+  .tbca-food-result p { margin: 4px 0; color: #59616c; font-size: 12px; line-height: 1.45; }
+  .tbca-food-result small { display: block; margin-top: 5px; color: #68717d; font-size: 11px; }
+  .tbca-food-result small.is-mismatch { color: #9a4f15; font-weight: 700; }
+  .tbca-food-details { margin-top: 8px; }
+  .tbca-food-details > summary { width: fit-content; }
+  .tbca-food-reference { margin: 8px 0 0; color: #727983; font-size: 11px; }
+  .tbca-result-nutrients { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 8px; color: #59616c; font-size: 11px; }
+  .tbca-result-nutrients span { line-height: 1.4; }
+  .tbca-selection-workflow { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) minmax(190px, 0.38fr); align-items: start; gap: 12px; }
+  .tbca-selection-placeholder { display: grid; min-height: 210px; place-items: center; padding: 24px; border-radius: 9px; background: #fff; color: #727983; text-align: center; font-size: 13px; }
+  .tbca-selection-placeholder p { max-width: 260px; margin: 0; line-height: 1.5; }
+  .tbca-selected-food { min-width: 0; padding: 18px; border: 1px solid #e1e5eb; border-radius: 9px; background: #fff; }
+  .tbca-selected-food { padding: 0; overflow: hidden; }
+  .tbca-selected-food-header { display: flex; min-width: 0; align-items: center; gap: 9px; padding: 11px 14px; background: #ff8500; color: #fff; }
+  .tbca-source-badge { flex: 0 0 auto; padding: 3px 7px; border-radius: 999px; background: #fff; color: #a64e00; font-size: 9px; font-weight: 700; }
+  .tbca-selected-food-header h2 { overflow: hidden; margin: 0; color: #fff; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+  .tbca-selected-food-meta, .tbca-selected-food-description { margin: 9px 12px 0; color: #59616c; font-size: 11px; line-height: 1.4; }
+  .tbca-selected-food-description { margin-top: 4px; }
+  .tbca-food-nutrition-scroll { min-width: 0; max-width: 100%; margin-top: 8px; overflow-x: auto; }
+  .tbca-food-nutrition-table { width: 100%; min-width: 420px; margin: 0; border-collapse: collapse; color: #34383e; font-size: 11px; text-align: left; }
+  .tbca-food-nutrition-table th, .tbca-food-nutrition-table td { padding: 7px 10px; border-top: 1px solid #edf0f3; }
+  .tbca-food-nutrition-table thead th { color: #727983; font-size: 9px; text-transform: uppercase; }
+  .tbca-food-nutrition-table tbody th { font-weight: 400; }
+  .tbca-food-nutrition-table td:last-child { text-align: right; white-space: nowrap; }
+  .tbca-selected-food .tbca-food-details { margin: 0; padding: 10px 12px; border-top: 1px solid #edf0f3; }
+  .tbca-food-details p { margin: 6px 0 0; color: #727983; font-size: 10px; line-height: 1.4; }
+  .tbca-selected-food dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 0; }
+  .tbca-selected-food dl div { min-width: 0; }
+  .tbca-selected-food dt { color: #727983; font-size: 10px; }
+  .tbca-selected-food dd { margin: 2px 0 0; color: #34383e; font-size: 12px; overflow-wrap: anywhere; }
+  .tbca-summary-nutrients { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .tbca-summary-nutrients div { display: flex; justify-content: space-between; gap: 8px; padding: 7px 8px; border-radius: 5px; background: #f6f7f9; color: #59616c; font-size: 11px; }
+  .tbca-summary-nutrients strong { color: #30343a; text-align: right; }
+  .tbca-selected-food-note { margin: 10px 0 0; color: #727983; font-size: 11px; line-height: 1.4; }
+  .tbca-recipe-amount { display: grid; align-content: start; gap: 12px; padding: 16px; border-radius: 9px; background: #fff; }
+  .tbca-recipe-amount h2 { margin: 0; color: #30343a; font-size: 15px; }
+  .tbca-recipe-amount label { display: grid; gap: 7px; color: #34383e; font-size: 12px; }
+  .tbca-amount-input { display: flex; align-items: center; gap: 8px; }
+  .tbca-recipe-amount input { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #dfe4ea; border-radius: 7px; font: inherit; }
+  .tbca-amount-input > span { color: #727983; font-size: 12px; }
+  .tbca-portion-preview { display: grid; gap: 4px; padding: 10px; border-radius: 7px; background: #eef3fa; }
+  .tbca-portion-preview > span { color: #727983; font-size: 10px; }
+  .tbca-portion-preview > strong { color: #20589a; font-size: 18px; }
+  .tbca-portion-preview > small { color: #59616c; font-size: 10px; line-height: 1.4; }
+  .tbca-recipe-amount button { min-height: 38px; padding: 0 12px; border: 0; border-radius: 7px; background: #ff8500; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .tbca-recipe-amount button.tbca-cancel-selection { border: 1px solid #dfe4ea; background: #fff; color: #34383e; }
+  .tbca-recipe-amount button:disabled { background: #9ca5af; cursor: not-allowed; }
+  .tbca-ingredient-actions > button:disabled { opacity: 0.55; cursor: not-allowed; }
+  .tbca-saved-library { margin: 16px 0; padding: 14px 18px; border: 1px solid #e1e5eb; border-radius: 9px; background: #fff; }
+  .tbca-saved-library > summary { color: #30343a; font-size: 14px; }
+  .tbca-saved-library > section { margin: 14px 0 0; padding: 0; }
+  .tbca-manual-entry { margin: 16px 0; padding: 14px 18px; border: 1px solid #e1e5eb; border-radius: 9px; background: #fff; }
+  .tbca-manual-entry > summary { color: #30343a; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .tbca-manual-entry .tbca-ingredient-form { margin: 0; padding: 16px 0 0; }
+  @media (max-width: 900px) {
+    .technical-summary-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .technical-sheet-layout { grid-template-columns: minmax(0, 1fr); }
+    .technical-sheet-layout > .technical-table-card { grid-column: auto; grid-row: auto; }
+    .technical-sheet-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-column: auto; grid-row: auto; }
+    .tbca-workspace { grid-template-columns: minmax(0, 1fr); }
+    .tbca-selection-workflow { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 700px) {
+    .tbca-search-panel form { grid-template-columns: minmax(0, 1fr); }
+    .tbca-search-filters > div { grid-template-columns: minmax(0, 1fr); }
+    .tbca-nutrient-inputs > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tbca-search-results > li.tbca-food-result { grid-template-columns: minmax(0, 1fr); }
+    .tbca-search-results > li > button { width: 100%; }
+  }
+  @media (max-width: 560px) {
+    .technical-yield-fields, .tbca-search-panel, .tbca-ingredient-form,
+    .tbca-selected-food, .tbca-recipe-amount { padding: 14px; }
+    .tbca-selected-food { padding: 0; }
+    .technical-yield-fields, .tbca-ingredient-fields, .tbca-source-fields { grid-template-columns: minmax(0, 1fr); }
+    .technical-sheet-sidebar { grid-template-columns: minmax(0, 1fr); }
+    .tbca-selected-food dl, .tbca-summary-nutrients { grid-template-columns: minmax(0, 1fr); }
+    .technical-yield-fields > p { grid-column: auto; }
+    .tbca-ingredient-actions { grid-column: 1 / -1; justify-content: flex-end; }
+    .tbca-dish-ingredients > header { align-items: flex-start; flex-direction: column; }
+    .tbca-dish-ingredients > header > span { align-self: flex-start; }
+    .tbca-form-actions { flex-direction: column-reverse; }
+    .tbca-form-actions button { width: 100%; min-width: 0; max-width: 100%; }
+  }

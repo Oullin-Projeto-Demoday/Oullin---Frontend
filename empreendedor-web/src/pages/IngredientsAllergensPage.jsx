@@ -2,30 +2,31 @@ import React, { useEffect, useState } from 'react';
 import { Sidebar } from './DashboardPages.jsx';
 import {
   initialCustomerIngredients,
-  initialIngredients,
-  ingredientDraftStorageKey,
+  getInitialIngredients,
   readIngredientDraft,
   readTechnicalSheetDraft,
+  writeIngredientDraft,
 } from './dishFlowStorage.js';
 
 const allergenOptions = [
-  { id: 'gluten', label: 'Glúten', status: 'none' },
-  { id: 'milk', label: 'Leite', status: 'contains' },
-  { id: 'eggs', label: 'Ovos', status: 'none' },
-  { id: 'fish', label: 'Peixes', status: 'none' },
-  { id: 'crustaceans', label: 'Crustáceos', status: 'none' },
-  { id: 'mollusks', label: 'Moluscos', status: 'none' },
-  { id: 'peanuts', label: 'Amendoim', status: 'none' },
-  { id: 'nuts', label: 'Castanhas e nozes', status: 'none' },
-  { id: 'soy', label: 'Soja', status: 'none' },
-  { id: 'sesame', label: 'Gergelim', status: 'none' },
-  { id: 'mustard', label: 'Mostarda', status: 'none' },
-  { id: 'celery', label: 'Aipo', status: 'none' },
-  { id: 'sulfites', label: 'Sulfitos', status: 'none' },
-  { id: 'lupin', label: 'Tremoço', status: 'none' },
+  { id: 'gluten', label: 'Glúten', status: 'unknown' },
+  { id: 'milk', label: 'Leite', status: 'unknown' },
+  { id: 'eggs', label: 'Ovos', status: 'unknown' },
+  { id: 'fish', label: 'Peixes', status: 'unknown' },
+  { id: 'crustaceans', label: 'Crustáceos', status: 'unknown' },
+  { id: 'mollusks', label: 'Moluscos', status: 'unknown' },
+  { id: 'peanuts', label: 'Amendoim', status: 'unknown' },
+  { id: 'nuts', label: 'Castanhas e nozes', status: 'unknown' },
+  { id: 'soy', label: 'Soja', status: 'unknown' },
+  { id: 'sesame', label: 'Gergelim', status: 'unknown' },
+  { id: 'mustard', label: 'Mostarda', status: 'unknown' },
+  { id: 'celery', label: 'Aipo', status: 'unknown' },
+  { id: 'sulfites', label: 'Sulfitos', status: 'unknown' },
+  { id: 'lupin', label: 'Tremoço', status: 'unknown' },
 ];
 
 const allergenStatusOptions = [
+  { value: 'unknown', label: 'Não informado' },
   { value: 'none', label: 'Não contém' },
   { value: 'traces', label: 'Pode conter' },
   { value: 'contains', label: 'Contém' },
@@ -65,7 +66,7 @@ function Stepper({ dishName }) {
 }
 
 function IngredientRow({ dishName, ingredient, onChange, onDelete }) {
-  const tbcaUrl = `./tabela-tbca.html?prato=${encodeURIComponent(dishName)}&ingrediente=${encodeURIComponent(ingredient.id)}&nome=${encodeURIComponent(ingredient.name)}&origem=ingredientes`;
+  const tbcaUrl = `./tabela-tbca.html?prato=${encodeURIComponent(dishName)}&item=${encodeURIComponent(ingredient.id)}&nome=${encodeURIComponent(ingredient.name)}&origem=ingredientes`;
   return (
     <li className="ingredient-row">
       <span className="ingredient-bullet" aria-hidden="true" />
@@ -76,13 +77,13 @@ function IngredientRow({ dishName, ingredient, onChange, onDelete }) {
           type="number"
           min="1"
           step="1"
-          value={ingredient.amount}
+          value={ingredient.amountGrams ?? ingredient.amount ?? ''}
           onChange={(event) => onChange(ingredient.id, event.target.value)}
         />
         <span>g</span>
       </label>
       <a href={tbcaUrl}>
-        Ver na TBCA
+        Fonte e nutrientes
       </a>
       <button
         type="button"
@@ -118,12 +119,110 @@ function AllergenRow({ allergen, status, onChange }) {
   );
 }
 
+function IngredientsPreviewDialog({
+  dishName,
+  ingredients,
+  allergenStates,
+  customerIngredients,
+  onClose,
+}) {
+  const [expandedIngredients, setExpandedIngredients] = useState([]);
+  const [showHelp, setShowHelp] = useState(false);
+  const statusLabels = {
+    unknown: 'Não informado',
+    none: 'Não contém',
+    traces: 'Pode conter',
+    contains: 'Contém',
+  };
+
+  function toggleIngredient(id) {
+    setExpandedIngredients((current) => (
+      current.includes(id)
+        ? current.filter((ingredientId) => ingredientId !== id)
+        : [...current, id]
+    ));
+  }
+
+  return (
+    <div className="ingredients-preview-backdrop" role="presentation" onClick={onClose}>
+      <section
+        className="ingredients-preview-dialog mobile-preview-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Prévia de ingredientes e alergênicos de ${dishName}`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="mobile-preview-screen ingredients-app-preview">
+          <header className="ingredients-app-preview-header">
+            <h2 id="ingredients-preview-title">Ingredientes e alergênicos</h2>
+            <p>Saiba exatamente o que compõe sua refeição.</p>
+          </header>
+          <section className="ingredients-app-preview-card" aria-labelledby="composition-preview-title">
+            <h3 id="composition-preview-title">Composição da marmita</h3>
+            <ul className="ingredients-app-preview-list">
+              {ingredients.map((ingredient) => {
+                const isExpanded = expandedIngredients.includes(ingredient.id);
+                return (
+                  <li key={ingredient.id}>
+                    <span aria-hidden="true">•</span>
+                    <div>
+                      <strong>{ingredient.name}</strong>
+                      <button type="button" onClick={() => toggleIngredient(ingredient.id)}>
+                        {isExpanded ? 'Ver menos' : 'Ver mais'}
+                      </button>
+                      {isExpanded && (
+                        <small>{ingredient.amountGrams ?? ingredient.amount ?? '—'} g na porção.</small>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="ingredients-app-preview-note">
+              Ingredientes completos informados pelo responsável: {customerIngredients}
+            </p>
+          </section>
+
+          <section className="ingredients-app-preview-card" aria-labelledby="allergens-preview-title">
+            <h3 id="allergens-preview-title">Confira antes de consumir</h3>
+            <ul className="allergens-app-preview-list">
+              {allergenOptions.map((allergen) => {
+                const status = allergenStates[allergen.id];
+                return (
+                  <li key={allergen.id}>
+                    <span>{allergen.label}</span>
+                    <strong className={`is-${status}`}>{statusLabels[status]}</strong>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="allergens-app-preview-note">
+              Informações de alergênicos e risco de contaminação cruzada devem ser confirmadas com o responsável.
+            </p>
+          </section>
+          {showHelp && (
+            <p className="mobile-preview-help" role="status">
+              Confirme as informações de alergênicos com o estabelecimento antes de consumir.
+            </p>
+          )}
+          <footer className="mobile-preview-actions">
+            <button type="button" onClick={() => setShowHelp((open) => !open)}>Tenho dúvidas</button>
+            <button type="button" onClick={onClose}>Entendi</button>
+          </footer>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default function IngredientsAllergensPage() {
   const dishName = new URLSearchParams(window.location.search).get('prato') || 'Marmita de frango';
   const [savedDraft] = useState(() => readIngredientDraft(dishName));
   const [savedTechnicalDraft] = useState(() => readTechnicalSheetDraft(dishName));
   const [ingredients, setIngredients] = useState(
-    () => savedDraft?.ingredients || savedTechnicalDraft?.ingredients || initialIngredients,
+    () => savedDraft?.ingredients
+      || savedTechnicalDraft?.ingredients
+      || getInitialIngredients(dishName),
   );
   const [allergenStates, setAllergenStates] = useState(() => (
     getAllergenStates(savedDraft?.allergenStates)
@@ -131,16 +230,12 @@ export default function IngredientsAllergensPage() {
   const [customerIngredients, setCustomerIngredients] = useState(
     () => savedDraft?.customerIngredients || initialCustomerIngredients,
   );
-  const [search, setSearch] = useState('');
   const [error, setError] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(
-        ingredientDraftStorageKey,
-        JSON.stringify({ dishName, ingredients, allergenStates, customerIngredients }),
-      );
+      writeIngredientDraft({ dishName, ingredients, allergenStates, customerIngredients });
     } catch (storageError) {
       setError('Não foi possível salvar automaticamente. Tente remover alguns ingredientes.');
       console.error('Falha ao salvar ingredientes e alergênicos.', storageError);
@@ -150,30 +245,9 @@ export default function IngredientsAllergensPage() {
   const containedCount = Object.values(allergenStates).filter((status) => status === 'contains').length;
   const dishQuery = `?prato=${encodeURIComponent(dishName)}`;
 
-  function addIngredient(event) {
-    event.preventDefault();
-    const name = search.trim();
-    if (!name) {
-      setError('Digite o nome de um ingrediente para adicionar.');
-      return;
-    }
-    if (ingredients.some((ingredient) => ingredient.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
-      setError('Esse ingrediente já está na composição.');
-      return;
-    }
-
-    setIngredients((current) => [...current, {
-      id: `ingredient-${Date.now()}`,
-      name,
-      amount: '100',
-    }]);
-    setSearch('');
-    setError('');
-  }
-
   function updateIngredientAmount(id, amount) {
     setIngredients((current) => current.map((ingredient) => (
-      ingredient.id === id ? { ...ingredient, amount } : ingredient
+      ingredient.id === id ? { ...ingredient, amountGrams: amount } : ingredient
     )));
   }
 
@@ -187,10 +261,7 @@ export default function IngredientsAllergensPage() {
 
   function persistIngredients() {
     try {
-      sessionStorage.setItem(
-        ingredientDraftStorageKey,
-        JSON.stringify({ dishName, ingredients, allergenStates, customerIngredients }),
-      );
+      writeIngredientDraft({ dishName, ingredients, allergenStates, customerIngredients });
       return true;
     } catch (storageError) {
       setError('Não foi possível salvar os ingredientes neste navegador.');
@@ -232,15 +303,15 @@ export default function IngredientsAllergensPage() {
         <div className="ingredients-workspace">
           <section className="ingredients-composition" aria-labelledby="composition-title">
             <h2 id="composition-title">Composição da marmita</h2>
-            <form className="ingredient-search" onSubmit={addIngredient}>
-              <input
-                aria-label="Buscar ingrediente na TBCA"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar ingrediente na TBCA..."
-              />
-              <button type="submit">Adicionar</button>
-            </form>
+            <p className="ingredient-hint">
+              Para cadastrar uma composição com quantidade, preparo, nutrientes e fonte, use o formulário da ficha nutricional.
+            </p>
+            <a
+              className="ingredient-register-link"
+              href={`./tabela-tbca.html?prato=${encodeURIComponent(dishName)}&origem=ingredientes`}
+            >
+              Cadastrar ingrediente e informar nutrientes
+            </a>
 
             <ul className="ingredient-list">
               {ingredients.map((ingredient) => (
@@ -302,25 +373,13 @@ export default function IngredientsAllergensPage() {
       </main>
 
       {previewOpen && (
-        <div className="ingredients-preview-backdrop" role="presentation" onClick={() => setPreviewOpen(false)}>
-          <section
-            className="ingredients-preview-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="ingredients-preview-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button type="button" aria-label="Fechar prévia" onClick={() => setPreviewOpen(false)}>×</button>
-            <h2 id="ingredients-preview-title">Saiba exatamente o que compõe sua refeição</h2>
-            <p>{dishName}</p>
-            <p>{customerIngredients}</p>
-            <ul>
-              {ingredients.map((ingredient) => (
-                <li key={ingredient.id}>{ingredient.name} · {ingredient.amount} g</li>
-              ))}
-            </ul>
-          </section>
-        </div>
+        <IngredientsPreviewDialog
+          dishName={dishName}
+          ingredients={ingredients}
+          allergenStates={allergenStates}
+          customerIngredients={customerIngredients}
+          onClose={() => setPreviewOpen(false)}
+        />
       )}
     </div>
   );

@@ -129,7 +129,7 @@ export const routes = [
     path: '/painel/tabela-tbca.html',
     output: 'painel/tabela-tbca.html',
     page: 'tbca',
-    title: 'Oullin | Tabela TBCA',
+    title: 'Oullin | Tabela de ingredientes',
   },
 ];
 

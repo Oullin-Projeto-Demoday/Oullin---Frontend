@@ -5,6 +5,13 @@ import panIcon from '../../assets/pan.png';
 import verifiedCheckIcon from '../../assets/verified-check.png';
 import nutritionSheetIcon from '../../assets/nutrition-sheet.png';
 import { readTechnicalSheetDraft } from './dishFlowStorage.js';
+import { buildTechnicalSheetPayload } from './nutritionCalculations.js';
+import {
+  buildDietaryCompatibility,
+  getDietaryFilterLabels,
+  getDietaryFilterStyle,
+  getDietaryTagConflicts,
+} from './dietaryFilters.js';
 
 const categories = ['Marmitas', 'Pratos', 'Lanches', 'Sobremesas', 'Bebidas', 'Saladas'];
 const allergens = [
@@ -43,6 +50,8 @@ const dietaryLabels = [
   'Intolerância a Frutose',
   'Alergia a corantes artificiais',
   'Alergia a conservantes',
+  'Proteico',
+  'Low Carb',
 ];
 const dishDraftStorageKey = 'oullin-new-dish-draft';
 
@@ -108,6 +117,18 @@ export default function NewDishPage() {
     () => allergens.filter((allergen) => allergenStates[allergen] === 3),
     [allergenStates],
   );
+  const dietaryFilterLabels = useMemo(
+    () => getDietaryFilterLabels(dietaryTags),
+    [dietaryTags],
+  );
+  const dietaryTagConflicts = useMemo(
+    () => getDietaryTagConflicts(dietaryTags, allergenStates),
+    [allergenStates, dietaryTags],
+  );
+  const dietaryCompatibility = useMemo(
+    () => buildDietaryCompatibility(dietaryTags, allergenStates, form.reviewedAllergens),
+    [allergenStates, dietaryTags, form.reviewedAllergens],
+  );
 
   const missingFields = [];
   if (!form.name.trim()) missingFields.push('nome');
@@ -118,7 +139,7 @@ export default function NewDishPage() {
   if (!form.description.trim()) missingFields.push('descrição');
   if (!form.reviewedAllergens) missingFields.push('confirmação dos alergênicos');
 
-  const canSave = missingFields.length === 0;
+  const canSave = missingFields.length === 0 && dietaryTagConflicts.length === 0;
 
   function updateForm(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -163,6 +184,7 @@ export default function NewDishPage() {
   }
 
   function cycleAllergen(allergen) {
+    setSaveError('');
     setAllergenStates((current) => ({
       ...current,
       [allergen]: (current[allergen] + 1) % 4,
@@ -170,6 +192,7 @@ export default function NewDishPage() {
   }
 
   function toggleDietaryTag(tag) {
+    setSaveError('');
     setDietaryTags((current) =>
       current.includes(tag) ? current.filter((value) => value !== tag) : [...current, tag],
     );
@@ -190,8 +213,13 @@ export default function NewDishPage() {
 
   function saveDish(event) {
     event.preventDefault();
+    if (dietaryTagConflicts.length) {
+      setSaveError(`Revise os filtros incompatíveis com os alergênicos: ${dietaryTagConflicts.join(', ')}.`);
+      return;
+    }
     if (!canSave) return;
 
+    const technicalDraft = readTechnicalSheetDraft(form.name.trim());
     const item = {
       id: `new-dish-${Date.now()}`,
       name: form.name.trim(),
@@ -199,16 +227,20 @@ export default function NewDishPage() {
       price: Number(form.price),
       description: form.description.trim(),
       preparationNotice: form.preparationNotice.trim(),
-      image: photo || platePlaceholder,
+      image: photo || new URL(platePlaceholder, window.location.href).href,
       photoAdded: Boolean(photo),
       available: true,
       allergenReview: form.reviewedAllergens,
+      allergenStates,
       noDeclaredAllergens: contains.length === 0 && mayContain.length === 0,
       contains,
       mayContain,
       allergenClean: cleanOf,
       dietaryTags,
-      technicalSheet: readTechnicalSheetDraft(form.name.trim() || 'Marmita de frango'),
+      filters: dietaryFilterLabels,
+      dietaryCompatibility,
+      crossContaminationSafe: dietaryCompatibility.crossContaminationSafe,
+      technicalSheet: technicalDraft ? buildTechnicalSheetPayload(technicalDraft) : null,
     };
 
     try {
@@ -312,8 +344,8 @@ export default function NewDishPage() {
                 <header className="new-dish-panel-heading">
                   <h3 id="food-safety-title">Segurança alimentar</h3>
                   <p>
-                    Toque só no que se aplica. 1 toque: contém. 2 toques: pode conter traços.
-                    3 toques: limpa. Sem marcação conta como “não contém”.
+                    Declare o que contém e o risco de traços. Para confirmar ausência de traços,
+                    marque “Limpa” em cada alergênico aplicável.
                   </p>
                 </header>
 
@@ -337,7 +369,10 @@ export default function NewDishPage() {
                 </div>
 
                 <fieldset className="new-dish-dietary">
-                  <legend>Selos do prato</legend>
+                  <legend>Filtros alimentares do cliente</legend>
+                  <p className="new-dish-dietary-help">
+                    Selecione apenas o que foi conferido na receita. Os filtros aparecem no app.
+                  </p>
                   <div>
                     {dietaryLabels.map((tag) => (
                       <button
@@ -352,6 +387,12 @@ export default function NewDishPage() {
                     ))}
                   </div>
                 </fieldset>
+                {!!dietaryTagConflicts.length && (
+                  <p className="new-dish-error" role="alert">
+                    Filtros em conflito com os alergênicos: {dietaryTagConflicts.join(', ')}.
+                    Atualize as declarações antes de salvar.
+                  </p>
+                )}
 
                 <label className="new-dish-field">
                   <span>Aviso de preparo (opcional)</span>
@@ -378,9 +419,11 @@ export default function NewDishPage() {
 
               <footer className="new-dish-submit-row">
                 <p aria-live="polite">
-                  {missingFields.length
-                    ? `Falta: ${missingFields.join(', ')}.`
-                    : 'Tudo pronto para salvar.'}
+                  {dietaryTagConflicts.length
+                    ? 'Ajuste os filtros que conflitam com os alergênicos.'
+                    : missingFields.length
+                      ? `Falta: ${missingFields.join(', ')}.`
+                      : 'Tudo pronto para salvar.'}
                 </p>
                 <button type="submit" disabled={!canSave}>Salvar prato</button>
               </footer>
@@ -409,6 +452,14 @@ export default function NewDishPage() {
                       {mayContain.length > 0 && <span>Pode conter: {mayContain.join(', ')}</span>}
                     </>
                   )}
+                </div>
+                <div className="new-dish-preview-dietary" aria-label="Filtros alimentares">
+                  {(dietaryFilterLabels.length
+                    ? dietaryFilterLabels
+                    : ['Filtros não informados']
+                  ).map((label) => (
+                    <span key={label} style={getDietaryFilterStyle(label)}>{label}</span>
+                  ))}
                 </div>
                 <footer>
                   <span>{form.category || 'Categoria'}</span>

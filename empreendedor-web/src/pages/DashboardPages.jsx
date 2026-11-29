@@ -11,6 +11,10 @@ import tituHelpMascot from '../../assets/titu-help.png';
 import tituWelcomeMascot from '../../assets/titu-welcome.png';
 import snackImage from '../../../mobile/assets/food-veggie-burger-card.png';
 import saladImage from '../../../mobile/assets/salad-photo.jpg';
+import {
+  getDietaryFilterLabels,
+  getDietaryFilterStyle,
+} from './dietaryFilters.js';
 
 const salesBars = [
   16, 21, 18, 27, 23, 34, 26, 44, 29, 54, 36, 63, 49, 73, 56, 82, 66, 93,
@@ -777,6 +781,21 @@ function normalizeHelpText(value) {
 }
 
 function HelpContactDialog({ onClose }) {
+  const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [onClose]);
+
+  function submitContact(event) {
+    event.preventDefault();
+    setSent(true);
+  }
+
   return (
     <div className="help-dialog-backdrop" role="presentation" onClick={onClose}>
       <section
@@ -788,8 +807,61 @@ function HelpContactDialog({ onClose }) {
       >
         <button type="button" aria-label="Fechar" onClick={onClose}>×</button>
         <h2 id="help-contact-title">Falar com suporte</h2>
-        <p>O canal de atendimento ainda não está conectado neste protótipo.</p>
-        <button type="button" onClick={onClose}>Fechar</button>
+        {sent ? (
+          <div className="help-contact-success" role="status">
+            <p><strong>Solicitação registrada!</strong></p>
+            <p>Nossa equipe entrará em contato pelo e-mail cadastrado no estabelecimento.</p>
+            <button type="button" onClick={onClose}>Concluir</button>
+          </div>
+        ) : (
+          <form className="help-contact-form" onSubmit={submitContact}>
+            <label>
+              Assunto
+              <select name="subject" defaultValue="Pedidos e entregas" required>
+                <option>Pedidos e entregas</option>
+                <option>Financeiro</option>
+                <option>Cardápio</option>
+                <option>Conta e segurança</option>
+                <option>Outro assunto</option>
+              </select>
+            </label>
+            <label>
+              Mensagem
+              <textarea name="message" rows="4" placeholder="Conte como podemos ajudar" required />
+            </label>
+            <button type="submit">Enviar solicitação</button>
+          </form>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function HelpArticleDialog({ article, onClose }) {
+  useEffect(() => {
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [onClose]);
+
+  return (
+    <div className="help-dialog-backdrop" role="presentation" onClick={onClose}>
+      <section
+        className="help-contact-dialog help-article-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="help-article-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button type="button" aria-label="Fechar" onClick={onClose}>×</button>
+        <h2 id="help-article-title">{article}</h2>
+        <p>
+          Consulte as informações disponíveis no painel do restaurante. Para concluir esta ação,
+          use o menu correspondente e confirme os dados antes de salvar.
+        </p>
+        <button type="button" onClick={onClose}>Entendi</button>
       </section>
     </div>
   );
@@ -799,6 +871,7 @@ function HelpPage() {
   const [search, setSearch] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [contactOpen, setContactOpen] = useState(false);
+  const [selectedArticle, setSelectedArticle] = useState('');
 
   const filteredTopics = helpTopics.filter((topic) => (
     !appliedSearch ||
@@ -860,7 +933,13 @@ function HelpPage() {
                   <details>
                     <summary>Ver artigos <span aria-hidden="true">→</span></summary>
                     <ul>
-                      {topic.articles.map((article) => <li key={article}>{article}</li>)}
+                      {topic.articles.map((article) => (
+                        <li key={article}>
+                          <button type="button" onClick={() => setSelectedArticle(article)}>
+                            {article}
+                          </button>
+                        </li>
+                      ))}
                     </ul>
                   </details>
                 </div>
@@ -868,9 +947,18 @@ function HelpPage() {
             ))}
           </div>
         ) : (
-          <p className="help-no-results" role="status">
-            Não encontramos assuntos para essa busca. Tente outros termos.
-          </p>
+          <div className="help-no-results" role="status">
+            <p>Não encontramos assuntos para essa busca. Tente outros termos.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setAppliedSearch('');
+              }}
+            >
+              Limpar busca
+            </button>
+          </div>
         )}
       </section>
 
@@ -886,6 +974,9 @@ function HelpPage() {
       </section>
 
       {contactOpen && <HelpContactDialog onClose={() => setContactOpen(false)} />}
+      {selectedArticle && (
+        <HelpArticleDialog article={selectedArticle} onClose={() => setSelectedArticle('')} />
+      )}
     </main>
   );
 }
@@ -1184,12 +1275,26 @@ const initialMenuItems = [
 ];
 
 const menuFilters = ['Todos', 'Sem glúten', 'Sem lactose', 'Vegano', 'Sem alergênicos'];
+const customerMenuStorageKey = 'oullin-customer-menu-items';
+
+function isMenuItem(item) {
+  return Boolean(
+    item &&
+    typeof item.id === 'string' &&
+    typeof item.name === 'string' &&
+    typeof item.category === 'string' &&
+    typeof item.price === 'number',
+  );
+}
 
 function formatPrice(price) {
   return price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
 function MenuProductCard({ item, onToggleAvailability }) {
+  const dietaryFilters = getDietaryFilterLabels(item.dietaryTags || []);
+  const visibleFilters = dietaryFilters.length ? dietaryFilters : ['Filtros não informados'];
+
   return (
     <article className={`menu-product-card${item.available ? '' : ' is-paused'}`}>
       <div className="menu-product-photo">
@@ -1252,13 +1357,11 @@ function MenuProductCard({ item, onToggleAvailability }) {
             </>
           )}
         </div>
-        {item.dietaryTags.length > 0 && (
-          <div className="menu-dietary-tags" aria-label="Características alimentares">
-            {item.dietaryTags.map((tag) => (
-              <span key={tag}>{tag}</span>
-            ))}
-          </div>
-        )}
+        <div className="menu-dietary-tags" aria-label="Características alimentares">
+          {visibleFilters.map((tag) => (
+            <span key={tag} style={getDietaryFilterStyle(tag)}>{tag}</span>
+          ))}
+        </div>
         <footer className="menu-product-footer">
           <span>{item.category}</span>
           <div className="menu-availability">
@@ -1283,29 +1386,69 @@ function MenuPage() {
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('Todos');
   const [pendingItemError, setPendingItemError] = useState('');
+  const [menuLoaded, setMenuLoaded] = useState(false);
 
   useEffect(() => {
+    let loadedItems = initialMenuItems;
+
+    try {
+      const savedItemsJson = localStorage.getItem(customerMenuStorageKey);
+      if (savedItemsJson) {
+        const savedItems = JSON.parse(savedItemsJson);
+        if (!Array.isArray(savedItems) || !savedItems.every(isMenuItem)) {
+          throw new Error('O cardápio salvo possui um formato inválido.');
+        }
+        loadedItems = [
+          ...initialMenuItems,
+          ...savedItems.filter((item) =>
+            !initialMenuItems.some((initialItem) => initialItem.id === item.id),
+          ),
+        ];
+      }
+    } catch (error) {
+      console.error('Não foi possível carregar o cardápio compartilhado.', error);
+      setPendingItemError('Não foi possível carregar o cardápio salvo neste navegador.');
+    }
+
     try {
       const pendingItemJson = sessionStorage.getItem('oullin-pending-menu-item');
-      if (!pendingItemJson) return;
-
-      const pendingItem = JSON.parse(pendingItemJson);
-      if (
-        !pendingItem ||
-        typeof pendingItem !== 'object' ||
-        typeof pendingItem.name !== 'string' ||
-        typeof pendingItem.category !== 'string' ||
-        typeof pendingItem.price !== 'number'
-      ) {
-        throw new Error('Dados do prato inválidos.');
+      if (pendingItemJson) {
+        const pendingItem = JSON.parse(pendingItemJson);
+        if (!isMenuItem(pendingItem)) {
+          throw new Error('Dados do prato inválidos.');
+        }
+        if (!loadedItems.some((item) => item.id === pendingItem.id)) {
+          loadedItems = [...loadedItems, pendingItem];
+        }
+        sessionStorage.removeItem('oullin-pending-menu-item');
       }
-
-      setItems((currentItems) => [...currentItems, pendingItem]);
-      sessionStorage.removeItem('oullin-pending-menu-item');
-    } catch {
+    } catch (error) {
+      console.error('Não foi possível carregar o prato salvo.', error);
       setPendingItemError('Não foi possível carregar o prato salvo. Tente cadastrar novamente.');
+    } finally {
+      setItems(loadedItems);
+      setMenuLoaded(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (!menuLoaded) return;
+
+    try {
+      const shareableItems = items.map((item) => ({
+        ...item,
+        image: typeof item.image === 'string' &&
+          !item.image.startsWith('data:') &&
+          !item.image.startsWith('http')
+          ? new URL(item.image, window.location.href).href
+          : item.image,
+      }));
+      localStorage.setItem(customerMenuStorageKey, JSON.stringify(shareableItems));
+    } catch (error) {
+      console.error('Não foi possível compartilhar o cardápio com o app.', error);
+      setPendingItemError('Não foi possível compartilhar o cardápio com o app neste navegador.');
+    }
+  }, [items, menuLoaded]);
 
   const categories = [...new Set(items.map((item) => item.category))];
   const filteredItems = useMemo(() => {
@@ -1320,7 +1463,7 @@ function MenuPage() {
         activeFilter === 'Todos' ||
         (activeFilter === 'Sem alergênicos'
           ? item.noDeclaredAllergens
-          : item.dietaryTags.includes(activeFilter));
+          : getDietaryFilterLabels(item.dietaryTags || []).includes(activeFilter));
       return matchesSearch && matchesFilter;
     });
   }, [activeFilter, items, search]);

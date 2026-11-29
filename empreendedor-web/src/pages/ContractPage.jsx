@@ -41,68 +41,36 @@ export default function ContractPage() {
             aria-label="Resumo das condições da parceria"
             tabIndex="0"
           >
-            <p className="contract-draft-note">
-              <strong>Resumo demonstrativo.</strong> O contrato definitivo e suas
-              responsabilidades precisam de revisão jurídica e sanitária antes
-              de serem usados.
-            </p>
-
             <section className="contract-section">
-              <h2>1. Papel da Oullin e vistorias nutricionais</h2>
-              <ul>
-                <li>
-                  <strong>Plataforma digital:</strong> a Oullin atua como
-                  intermediadora tecnológica, conectando consumidores com
-                  restrições alimentares a microempreendedores parceiros, sem
-                  produzir, manipular ou armazenar alimentos.
-                </li>
-                <li>
-                  <strong>Vistorias com nutricionistas parceiros:</strong> a
-                  Oullin pode promover visitas técnicas iniciais e periódicas
-                  para observar a estrutura do estabelecimento e orientar sobre
-                  protocolos de prevenção à contaminação cruzada.
-                </li>
-                <li>
-                  <strong>Caráter orientativo:</strong> as visitas são
-                  educativas e preventivas. Não substituem a fiscalização
-                  oficial, o licenciamento obrigatório nem as orientações da
-                  Vigilância Sanitária competente.
-                </li>
-              </ul>
+              <p>
+                <strong>Papel da Oullin &amp; Vistoria Nutricional (Intermediação e Apoio)</strong>
+              </p>
+              <p>
+                <strong>Plataforma Digital:</strong> A Oullin atua exclusivamente como intermediadora tecnológica, conectando consumidores com restrições alimentares a microempreendedores parceiros, sem produzir, manipular ou armazenar alimentos.
+              </p>
+              <p>
+                <strong>Vistorias com Nutricionistas Parceiros:</strong> A Oullin promove visitas técnicas iniciais e periódicas com nutricionistas parceiros para verificar a estrutura e orientar sobre protocolos contra contaminação cruzada.
+              </p>
+              <p>
+                <strong>Caráter Orientativo:</strong> Essas vistorias têm natureza estritamente educativa e preventiva, não substituindo a fiscalização oficial nem o licenciamento obrigatório da Vigilância Sanitária (ANVISA/COVISA).
+              </p>
             </section>
-
             <section className="contract-section">
-              <h2>2. Responsabilidades do estabelecimento</h2>
-              <ul>
-                <li>
-                  <strong>A vistoria retrata o momento:</strong> a avaliação
-                  registra as condições observadas no dia da visita. A
-                  manutenção diária dos protocolos durante o preparo de cada
-                  pedido cabe ao estabelecimento.
-                </li>
-                <li>
-                  <strong>Alergênicos e contaminação cruzada:</strong> o
-                  estabelecimento deve informar os riscos dos alimentos,
-                  prevenir a contaminação cruzada e manter utensílios,
-                  superfícies e equipamentos higienizados, observada a
-                  legislação aplicável.
-                </li>
-                <li>
-                  <strong>Ingredientes e cardápio:</strong> a avaliação cobre
-                  somente os produtos e preparações observados. Mudanças de
-                  marcas, ingredientes ou receitas — inclusive itens que possam
-                  conter traços de alergênicos — devem ser comunicadas e
-                  atualizadas na plataforma antes de serem oferecidas.
-                </li>
-                <li>
-                  <strong>Plano de adequação:</strong> o estabelecimento deve
-                  manter as medidas acordadas e cumprir as normas sanitárias
-                  aplicáveis, incluindo, quando pertinente, as RDCs ANVISA
-                  216/2004 e 26/2015. Consequências de descumprimento,
-                  suspensão ou eventual ressarcimento precisam ser definidas no
-                  contrato revisado, conforme a lei.
-                </li>
-              </ul>
+              <p>
+                <strong>Alertas Críticos: Responsabilidade Exclusiva do Estabelecimento</strong>
+              </p>
+              <p>
+                <strong>A Vistoria é um &quot;Retrato do Momento&quot;:</strong> A avaliação do nutricionista parceiro atesta apenas as condições observadas no dia da visita. A manutenção diária e ininterrupta dos protocolos durante o preparo de cada pedido é dever exclusivo do restaurante.
+              </p>
+              <p>
+                <strong>Risco de Alergênicos e Contaminação Cruzada:</strong> O estabelecimento assume 100% da responsabilidade civil, administrativa e criminal por reações alérgicas, intoxicações ou falhas na higienização de utensílios, superfícies e equipamentos.
+              </p>
+              <p>
+                <strong>Troca de Insumos e Cardápio:</strong> A validação nutricional cobre apenas os produtos auditados. Caso o parceiro altere a marca de algum ingrediente (que possa conter traços de leite, glúten, soja, amendoim, etc.) ou modifique receitas sem avisar e atualizar na plataforma, responderá integralmente por qualquer dano causado ao cliente.
+              </p>
+              <p>
+                <strong>Cumprimento do Plano de Adequação:</strong> O parceiro obriga-se a manter as adequações exigidas pelo nutricionista e a cumprir todas as normas da ANVISA (RDC 216/2004 e RDC 26/2015). O descumprimento gera suspensão imediata na plataforma e direito de regresso caso a Oullin seja acionada judicialmente por falha operacional da cozinha.
+              </p>
             </section>
           </article>
 
@@ -139,10 +107,7 @@ export default function ContractPage() {
                 aria-describedby="contract-summary-status"
               />
               <span>
-                Declaro que a operação diária, o controle de alergênicos, a
-                atualização dos ingredientes e o cumprimento das normas
-                sanitárias são responsabilidades do estabelecimento, conforme
-                a lei.
+                Declaro que a operação diária, o controle de alergênicos, a atualização dos ingredientes e os riscos sanitários são de minha responsabilidade integral e exclusiva.
               </span>
             </label>
           </div>

@@ -13,6 +13,16 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  filterMealsForProfile,
+  getDietaryFilterLabels,
+  getDietaryProfileRules,
+  isFoodCompatibleWithProfile,
+  orderFoodsByFavorites,
+} from './dietaryProfile';
+import { useCustomerMenuItems } from './sharedMenuItems';
+
+export { filterMealsForProfile, getDietaryProfileRules };
 
 const COLORS = {
   orange: '#FF8500',
@@ -646,6 +656,8 @@ const SAUDAVEL_LIFE_CHICKEN_RECOMMENDATIONS = [
     ingredients: 'Frango, arroz, feijão e temperos. Confirme ingredientes e alergênicos com a loja.',
     utensils: 'Grelha ou frigideira, panela, pegadores e utensílios de montagem.',
     image: require('./assets/restaurant-search-marmitas-ju-1.png'),
+    filters: SAUDAVEL_LIFE_CHICKEN_FILTERS,
+    dietaryCompatibility: { glutenFree: true, lactoseFree: true },
   },
   {
     id: 'saudavel-life-chicken-simple-2',
@@ -656,6 +668,13 @@ const SAUDAVEL_LIFE_CHICKEN_RECOMMENDATIONS = [
     ingredients: 'Legumes, arroz integral e grão-de-bico. Confirme preparo e contaminação cruzada com a loja.',
     utensils: 'Panelas, escumadeira e utensílios de montagem.',
     image: require('./assets/restaurant-search-marmitas-ju-3.png'),
+    filters: ['Vegano', 'Vegetariano', 'Sem glúten', 'Sem lactose'],
+    dietaryCompatibility: {
+      vegan: true,
+      vegetarian: true,
+      glutenFree: true,
+      lactoseFree: true,
+    },
   },
   {
     id: 'saudavel-life-chicken-simple-3',
@@ -680,6 +699,7 @@ const RESTAURANT_MEALS = [
     utensils: 'Panelas, pegadores e utensílios de montagem.',
     image: require('./assets/marmita-detail-frango.png'),
     filters: SAUDAVEL_LIFE_CHICKEN_FILTERS,
+    dietaryCompatibility: { glutenFree: true, lactoseFree: true },
     features: SAUDAVEL_LIFE_CHICKEN_FEATURES,
     recommendations: SAUDAVEL_LIFE_CHICKEN_RECOMMENDATIONS,
   },
@@ -690,6 +710,13 @@ const RESTAURANT_MEALS = [
     ingredients: 'Legumes, arroz integral e grão-de-bico. Confirme preparo e risco de contaminação cruzada com a loja.',
     utensils: 'Panelas, escumadeira e utensílios de montagem.',
     image: require('./assets/marmita-card-salada.png'),
+    filters: ['Vegano', 'Vegetariano', 'Sem glúten', 'Sem lactose'],
+    dietaryCompatibility: {
+      vegan: true,
+      vegetarian: true,
+      glutenFree: true,
+      lactoseFree: true,
+    },
   },
   {
     name: 'Marmita caseira',
@@ -1101,6 +1128,23 @@ function normalizeSearchTerm(value) {
     .trim();
 }
 
+function getImageSource(source) {
+  return typeof source === 'string' ? { uri: source } : source;
+}
+
+function getRestaurantWithProfileItems(restaurant, rules) {
+  if (!rules.length) return restaurant;
+
+  const sections = (restaurant.sections || [])
+    .map((section) => ({
+      ...section,
+      items: filterMealsForProfile(section.items || [], rules),
+    }))
+    .filter((section) => section.items.length > 0);
+
+  return sections.length ? { ...restaurant, sections } : null;
+}
+
 function getSearchPriceValue(price) {
   const normalizedPrice = String(price || '')
     .replace(/[^\d,]/g, '')
@@ -1124,6 +1168,21 @@ function isSaudavelLifeChicken(item, restaurantName = item.restaurantName) {
 const FOOD_FILTER_TAG_COLORS = {
   'sem gluten': { backgroundColor: '#DDF3D7', color: '#37833B' },
   'sem lactose': { backgroundColor: '#E8E8E8', color: '#676767' },
+  'sem proteina do leite': { backgroundColor: '#E8E8E8', color: '#676767' },
+  'sem amendoim e castanhas': { backgroundColor: '#DFF1C7', color: '#48732E' },
+  'sem frutos do mar': { backgroundColor: '#DCEEFE', color: '#286B8D' },
+  'sem ovos': { backgroundColor: '#FFF0D9', color: '#9A5C00' },
+  'sem soja': { backgroundColor: '#E5F0D7', color: '#4D7131' },
+  'sem corantes artificiais': { backgroundColor: '#F3E5FF', color: '#7440A0' },
+  'sem conservantes': { backgroundColor: '#E8E8F7', color: '#51518A' },
+  'sem acucar': { backgroundColor: '#FFF0BD', color: '#856400' },
+  'baixo teor de frutose': { backgroundColor: '#FFF0BD', color: '#856400' },
+  'adequado para diabetes': { backgroundColor: '#F4C7DF', color: '#B83278' },
+  'baixo sodio': { backgroundColor: '#FFB246', color: '#7A4300' },
+  kosher: { backgroundColor: '#DCE8F8', color: '#155194' },
+  halal: { backgroundColor: '#D8F0DF', color: '#2F7537' },
+  'nao confirmado': { backgroundColor: '#EAEAEA', color: '#555555' },
+  'informacoes nao confirmadas': { backgroundColor: '#EAEAEA', color: '#555555' },
   proteico: { backgroundColor: '#F1D4F8', color: '#9B49A9' },
   'low carb': { backgroundColor: '#FFE4CC', color: '#B86A27' },
 };
@@ -1135,8 +1194,11 @@ const FOOD_FILTER_TAG_ICONS = {
   'low carb': '🔥',
 };
 
-function getDietaryTagColors(filter) {
+export function getDietaryTagColors(filter) {
   const normalizedFilter = normalizeSearchTerm(filter);
+  if (FOOD_FILTER_TAG_COLORS[normalizedFilter]) {
+    return FOOD_FILTER_TAG_COLORS[normalizedFilter];
+  }
   if (normalizedFilter.includes('gluten')) {
     return { backgroundColor: '#AEE59A', color: '#2F7537' };
   }
@@ -1156,45 +1218,6 @@ function getDietaryTagColors(filter) {
     return { backgroundColor: '#EAEAEA', color: '#555555' };
   }
   return { backgroundColor: '#F4C7DF', color: '#B83278' };
-}
-
-export function getDietaryProfileRules(profileSelections = {}) {
-  const restrictions = (profileSelections.restrictions || []).map(normalizeSearchTerm);
-  const rules = [];
-  const restrictionRules = [
-    ['alimentacao kosher', 'kosher', 'Kosher'],
-    ['alimentacao halal', 'halal', 'Halal'],
-    ['restricao a sodio', 'lowSodium', 'Baixo sódio'],
-    ['intolerancia a lactose', 'lactoseFree', 'Sem lactose'],
-    ['sensibilidade ao gluten', 'glutenFree', 'Sem glúten'],
-    ['alergia a proteina do leite de vaca', 'milkFree', 'Sem proteína do leite'],
-    ['alergia a amendoim e castanhas', 'nutsFree', 'Sem amendoim e castanhas'],
-    ['alergia a frutos do mar', 'seafoodFree', 'Sem frutos do mar'],
-    ['alergia a ovos', 'eggFree', 'Sem ovos'],
-    ['alergia a soja', 'soyFree', 'Sem soja'],
-    ['doenca celiaca', 'glutenFree', 'Sem glúten'],
-    ['diabetes', 'diabeticFriendly', 'Adequado para diabetes'],
-    ['hipertensao', 'lowSodium', 'Baixo sódio'],
-  ];
-  restrictionRules.forEach(([restriction, key, label]) => {
-    if (restrictions.includes(restriction)) rules.push({ key, label });
-  });
-  if (restrictions.includes('veganismo')) rules.push({ key: 'vegan', label: 'Vegano' });
-  else if (restrictions.includes('vegetarianismo')) rules.push({ key: 'vegetarian', label: 'Vegetariano' });
-  const crossContamination = (profileSelections.crossContamination || []).map(normalizeSearchTerm);
-  const sensitivity = (profileSelections.sensitivity || []).map(normalizeSearchTerm);
-  if (
-    crossContamination.includes('sim zero tracos') ||
-    sensitivity.some((level) => level.startsWith('severa'))
-  ) rules.push({ key: 'crossContaminationSafe', label: 'Sem contaminação cruzada' });
-  return rules;
-}
-
-export function filterMealsForProfile(meals, rules) {
-  if (!rules.length) return meals;
-  return meals.filter((meal) =>
-    rules.every((rule) => meal.dietaryCompatibility?.[rule.key] === true),
-  );
 }
 
 function FoodFeatureCard({ label, type, size, useReferenceIcons = false }) {
@@ -2322,7 +2345,7 @@ function getIngredientCards(item) {
   if (!ingredientsText) return [];
 
   const normalizedIngredients = normalizeSearchTerm(ingredientsText);
-  if (/^(consulte|a composicao varia|ingredientes variam)/.test(normalizedIngredients)) {
+  if (/^(consulte|a composicao varia|ingredientes variam|o recheio varia)/.test(normalizedIngredients)) {
     return [];
   }
 
@@ -2332,6 +2355,18 @@ function getIngredientCards(item) {
     .map((entry) => entry.trim())
     .filter(Boolean)
     .slice(0, 5);
+}
+
+function getAllergenStatus(item, allergen) {
+  const allergenState = item.allergenStates?.[allergen];
+  if (allergenState === 0) return 'Não contém';
+  if (allergenState === 1) return 'Contém';
+  if (allergenState === 2) return 'Pode conter traços';
+  if (allergenState === 3) return 'Sem traços declarados';
+  if (item.contains?.includes(allergen)) return 'Contém';
+  if (item.mayContain?.includes(allergen)) return 'Pode conter traços';
+  if (item.allergenClean?.includes(allergen)) return 'Sem traços declarados';
+  return 'Não informado';
 }
 
 function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
@@ -2349,7 +2384,22 @@ function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
   };
   const productName = item?.detailName || item?.name || 'marmita';
   const ingredientCards = getIngredientCards(item || {});
-  const allergenInfo = ['Glúten', 'Lactose', 'Ovo', 'Soja', 'Amendoim e castanhas', 'Peixe e frutos do mar'];
+  const allergenInfo = [
+    'Glúten',
+    'Leite',
+    'Ovos',
+    'Peixes',
+    'Crustáceos',
+    'Moluscos',
+    'Amendoim',
+    'Castanhas e nozes',
+    'Soja',
+    'Gergelim',
+    'Mostarda',
+    'Aipo',
+    'Sulfitos',
+    'Tremoço',
+  ];
 
   if (selectedIngredient) {
     return (
@@ -2532,7 +2582,11 @@ function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
           >
             Confira antes de consumir
           </Text>
-          {allergenInfo.map((allergen) => (
+          {allergenInfo.map((allergen) => {
+            const allergenStatus = getAllergenStatus(item, allergen);
+            const hasAllergenRisk = allergenStatus === 'Contém' || allergenStatus === 'Pode conter traços';
+
+            return (
             <View
               key={allergen}
               style={[
@@ -2554,21 +2608,22 @@ function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
                 {allergen}
               </Text>
               <Text
-                accessibilityLabel={`${allergen}: não informado`}
+                accessibilityLabel={`${allergen}: ${allergenStatus.toLocaleLowerCase('pt-BR')}`}
                 style={{
-                  backgroundColor: '#EEEEEE',
+                  backgroundColor: hasAllergenRisk ? '#FFF0D9' : '#EEEEEE',
                   borderRadius: size(9),
-                  color: '#555555',
+                  color: hasAllergenRisk ? '#9A5C00' : '#555555',
                   fontSize: size(7),
                   overflow: 'hidden',
                   paddingHorizontal: size(7),
                   paddingVertical: size(3),
                 }}
               >
-                Não informado
+                {allergenStatus}
               </Text>
             </View>
-          ))}
+            );
+          })}
           <Text
             style={[
               styles.chickenIngredientsWarning,
@@ -2579,7 +2634,9 @@ function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
               },
             ]}
           >
-            Alergênicos e risco de contaminação cruzada não foram confirmados pelo estabelecimento.
+            {item.crossContaminationSafe
+              ? 'O estabelecimento declarou controle de contaminação cruzada.'
+              : 'O risco de contaminação cruzada não foi confirmado; consulte o estabelecimento antes de consumir.'}
           </Text>
         </View>
       </ScrollView>
@@ -2715,16 +2772,11 @@ export function FoodDetailsScreen({
   const cardWidth = Math.min(116, (screenWidth - 40) / 3);
   const recommendations = item.recommendations || [];
   const profileRules = getDietaryProfileRules(profileSelections);
-  const profileTags = isSaudavelChicken
-    ? []
-    : profileRules
-      .filter((rule) => item.dietaryCompatibility?.[rule.key] === true)
-      .map((rule) => rule.label);
-  const productFilters = [...new Set([...(item.filters || []), ...profileTags])].filter(
-    (filter) => !['todo oullin', 'perfil alimentar', 'menor preco'].includes(
-      normalizeSearchTerm(filter),
-    ),
-  );
+  const profileTags = profileRules
+    .filter((rule) => isFoodCompatibleWithProfile(item, [rule]))
+    .map((rule) => rule.label);
+  const productFilters = [...new Set([...getDietaryFilterLabels(item), ...profileTags])];
+  if (!productFilters.length) productFilters.push('Informações não confirmadas');
   useEffect(() => {
     setCartFeedback('');
   }, [item.detailName, item.name]);
@@ -2900,7 +2952,7 @@ export function FoodDetailsScreen({
             accessibilityLabel={item.detailName || item.name}
             onLoad={handleHeroImageLoad}
             resizeMode="contain"
-            source={heroImageSource}
+            source={getImageSource(heroImageSource)}
             style={[styles.foodReferenceHeroImage, heroImageSizeStyle]}
           />
           {onBack && (
@@ -3312,33 +3364,58 @@ function RestaurantProductRow({
   return (
     <View style={styles.restaurantProductSection}>
       <View style={styles.restaurantProductsGrid}>
-        {items.map((item) => (
-          <View key={item.id || item.name} style={[styles.restaurantProduct, { width: cardWidth }]}>
-            <Pressable
-              accessibilityLabel={`Ver ${item.detailName || item.name}`}
-              accessibilityRole="button"
-              onPress={() => onSelectItem(item, title)}
-            >
-              <Image
-                accessibilityLabel={item.detailName || item.name}
-                resizeMode="cover"
-                source={item.image}
-                style={[styles.restaurantProductImage, { height: cardWidth * 0.66 }]}
-              />
-              <Text style={styles.restaurantProductPrice}>{item.price}</Text>
-              <Text numberOfLines={1} style={styles.restaurantProductName}>
-                {item.name}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => onSelectItem(item, title)}
-              style={styles.mealInfoButton}
-            >
-              <Text style={styles.mealInfoButtonText}>Ver informações</Text>
-            </Pressable>
-          </View>
-        ))}
+        {items.map((item) => {
+          const filters = getDietaryFilterLabels(item);
+          const visibleFilters = (filters.length ? filters : ['Informações não confirmadas']).slice(0, 2);
+          return (
+            <View key={item.id || item.name} style={[styles.restaurantProduct, { width: cardWidth }]}>
+              <Pressable
+                accessibilityLabel={`Ver ${item.detailName || item.name}`}
+                accessibilityRole="button"
+                onPress={() => onSelectItem(item, title)}
+              >
+                <Image
+                  accessibilityLabel={item.detailName || item.name}
+                  resizeMode="cover"
+                  source={getImageSource(item.image)}
+                  style={[styles.restaurantProductImage, { height: cardWidth * 0.66 }]}
+                />
+                <Text style={styles.restaurantProductPrice}>{item.price}</Text>
+                <Text numberOfLines={1} style={styles.restaurantProductName}>
+                  {item.name}
+                </Text>
+                <View style={styles.searchProductTags}>
+                  {visibleFilters.map((filter) => {
+                    const colors = FOOD_FILTER_TAG_COLORS[normalizeSearchTerm(filter)] ||
+                      getDietaryTagColors(filter);
+                    return (
+                      <Text
+                        key={filter}
+                        numberOfLines={1}
+                        style={[
+                          styles.searchProductTag,
+                          {
+                            backgroundColor: colors.backgroundColor,
+                            color: colors.color,
+                          },
+                        ]}
+                      >
+                        {filter}
+                      </Text>
+                    );
+                  })}
+                </View>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => onSelectItem(item, title)}
+                style={styles.mealInfoButton}
+              >
+                <Text style={styles.mealInfoButtonText}>Ver informações</Text>
+              </Pressable>
+            </View>
+          );
+        })}
       </View>
     </View>
   );
@@ -3358,9 +3435,15 @@ export function RestaurantDetailScreen({
   const [restaurantSearchQuery, setRestaurantSearchQuery] = useState('');
   const scrollRef = useRef(null);
   const restaurantSections = Array.isArray(restaurant.sections) ? restaurant.sections : [];
-  const recommendations = restaurantSections.flatMap((section) => section.items);
-  const preparationFeatures = DEFAULT_RESTAURANT_FEATURES;
   const profileRules = getDietaryProfileRules(profileSelections);
+  const compatibleSections = restaurantSections
+    .map((section) => ({
+      ...section,
+      items: filterMealsForProfile(section.items || [], profileRules),
+    }))
+    .filter((section) => section.items.length > 0);
+  const recommendations = compatibleSections.flatMap((section) => section.items);
+  const preparationFeatures = DEFAULT_RESTAURANT_FEATURES;
   const hasConfirmedCompatibility = Boolean(restaurant.compatibilityText);
   const compatibilityText = restaurant.compatibilityText || (
     profileRules.length
@@ -3369,7 +3452,7 @@ export function RestaurantDetailScreen({
   );
   const normalizedRestaurantQuery = normalizeSearchTerm(restaurantSearchQuery);
   const filteredSections = normalizedRestaurantQuery
-    ? restaurantSections.map((section) => ({
+    ? compatibleSections.map((section) => ({
         ...section,
         items: section.items.filter((item) => {
         const ingredients = Array.isArray(item.ingredients)
@@ -3618,7 +3701,9 @@ export function RestaurantDetailScreen({
         {!recommendations.length && !normalizedRestaurantQuery && (
           <View style={styles.restaurantSearchEmpty}>
             <Text style={styles.restaurantSearchEmptyText}>
-              Cardápio ainda não cadastrado. As informações da loja serão atualizadas quando disponíveis.
+              {profileRules.length
+                ? 'Nenhum prato tem compatibilidade confirmada com o seu perfil alimentar.'
+                : 'Cardápio ainda não cadastrado. As informações da loja serão atualizadas quando disponíveis.'}
             </Text>
           </View>
         )}
@@ -3684,14 +3769,36 @@ function MarmitaSearchResults({ items, onBack, onOpenRestaurant, onSelectFood })
               <Image
                 accessibilityLabel={item.detailName || item.name}
                 resizeMode="cover"
-                source={item.image}
+                source={getImageSource(item.image)}
                 style={styles.mealListImage}
               />
               <View style={styles.mealListDetails}>
                 <Text style={styles.mealListName}>{item.detailName || item.name}</Text>
                 <Text style={styles.mealListPrice}>{item.price}</Text>
                 <Text numberOfLines={2} style={styles.mealListDescription}>{item.description}</Text>
-                <Text numberOfLines={1} style={styles.mealListTags}>{(item.filters || []).join(' · ')}</Text>
+                <View style={styles.searchProductTags}>
+                  {(getDietaryFilterLabels(item).length
+                    ? getDietaryFilterLabels(item)
+                    : ['Informações não confirmadas']
+                  ).slice(0, 3).map((filter) => {
+                    const colors = FOOD_FILTER_TAG_COLORS[normalizeSearchTerm(filter)] ||
+                      getDietaryTagColors(filter);
+                    return (
+                      <Text
+                        key={filter}
+                        style={[
+                          styles.searchProductTag,
+                          {
+                            backgroundColor: colors.backgroundColor,
+                            color: colors.color,
+                          },
+                        ]}
+                      >
+                        {filter}
+                      </Text>
+                    );
+                  })}
+                </View>
               </View>
             </Pressable>
             <Pressable
@@ -3749,26 +3856,51 @@ function RestaurantSearchResultCard({
         horizontal
         showsHorizontalScrollIndicator={false}
       >
-        {restaurantItems.map((item) => (
-          <View key={item.id || item.name} style={[styles.restaurantGenericProduct, { width: cardWidth }]}>
-            <Pressable
-              accessibilityLabel={`Ver ${item.detailName || item.name}`}
-              accessibilityRole="button"
-              onPress={() => onSelectFood(restaurant, item)}
-            >
-              <Image
-                accessibilityLabel={item.detailName || item.name}
-                resizeMode="cover"
-                source={item.image}
-                style={[styles.restaurantGenericProductImage, { height: cardWidth * 0.66 }]}
-              />
-              <Text style={styles.restaurantGenericProductPrice}>{item.price}</Text>
-              <Text numberOfLines={1} style={styles.restaurantGenericProductName}>
-                {item.name}
-              </Text>
-            </Pressable>
-          </View>
-        ))}
+        {restaurantItems.map((item) => {
+          const filters = getDietaryFilterLabels(item);
+          const visibleFilters = (filters.length ? filters : ['Informações não confirmadas']).slice(0, 1);
+          return (
+            <View key={item.id || item.name} style={[styles.restaurantGenericProduct, { width: cardWidth }]}>
+              <Pressable
+                accessibilityLabel={`Ver ${item.detailName || item.name}`}
+                accessibilityRole="button"
+                onPress={() => onSelectFood(restaurant, item)}
+              >
+                <Image
+                  accessibilityLabel={item.detailName || item.name}
+                  resizeMode="cover"
+                  source={getImageSource(item.image)}
+                  style={[styles.restaurantGenericProductImage, { height: cardWidth * 0.66 }]}
+                />
+                <Text style={styles.restaurantGenericProductPrice}>{item.price}</Text>
+                <Text numberOfLines={1} style={styles.restaurantGenericProductName}>
+                  {item.name}
+                </Text>
+                <View style={styles.searchProductTags}>
+                  {visibleFilters.map((filter) => {
+                    const colors = FOOD_FILTER_TAG_COLORS[normalizeSearchTerm(filter)] ||
+                      getDietaryTagColors(filter);
+                    return (
+                      <Text
+                        key={filter}
+                        numberOfLines={1}
+                        style={[
+                          styles.searchProductTag,
+                          {
+                            backgroundColor: colors.backgroundColor,
+                            color: colors.color,
+                          },
+                        ]}
+                      >
+                        {filter}
+                      </Text>
+                    );
+                  })}
+                </View>
+              </Pressable>
+            </View>
+          );
+        })}
       </ScrollView>
     </View>
   );
@@ -3880,65 +4012,93 @@ function ProductSearchResults({
         </Text>
       </View>
       {items.length ? (
-        items.map((item) => (
-          <Pressable
-            accessibilityLabel={`Ver informações de ${item.detailName || item.name}`}
-            accessibilityRole="button"
-            key={item.id}
-            onPress={() => onSelectProduct(item)}
-            style={[
-              styles.productSearchRow,
-              {
-                minHeight: (isWeb ? 66 : 72) * scale,
-                paddingVertical: 8 * scale,
-              },
-            ]}
-          >
-            <View style={styles.productSearchText}>
-              <Text
-                numberOfLines={2}
-                style={[styles.productSearchName, { fontSize: 15 * scale, lineHeight: 18 * scale }]}
-              >
-                {item.name}
-              </Text>
-              {!!item.price && (
-                <Text style={[styles.productSearchPrice, { fontSize: 10 * scale }]}>
-                  {item.price}
-                </Text>
-              )}
-              <Text
-                numberOfLines={1}
-                ellipsizeMode="clip"
-                style={[
-                  styles.productSearchRestaurant,
-                  {
-                    flexShrink: 1,
-                    fontSize: 10 * scale,
-                    lineHeight: 13 * scale,
-                    width: '100%',
-                  },
-                ]}
-              >
-                {item.restaurantLabel}
-              </Text>
-            </View>
-            <Image
-              accessibilityLabel={item.restaurantImage
-                ? `Logo de ${item.restaurantName}`
-                : `Imagem de ${item.detailName || item.name}`}
-              resizeMode="contain"
-              source={item.restaurantImage || item.image}
+        items.map((item) => {
+          const filters = getDietaryFilterLabels(item);
+          const visibleFilters = (filters.length ? filters : ['Informações não confirmadas']).slice(0, 3);
+          return (
+            <Pressable
+              accessibilityLabel={`Ver informações de ${item.detailName || item.name}`}
+              accessibilityRole="button"
+              key={item.id}
+              onPress={() => onSelectProduct(item)}
               style={[
-                styles.productSearchLogo,
+                styles.productSearchRow,
                 {
-                  height: 30 * scale,
-                  marginLeft: 4 * scale,
-                  width: 32 * scale,
+                  minHeight: (isWeb ? 82 : 94) * scale,
+                  paddingVertical: 8 * scale,
                 },
               ]}
-            />
-          </Pressable>
-        ))
+            >
+              <View style={styles.productSearchText}>
+                <Text
+                  numberOfLines={2}
+                  style={[styles.productSearchName, { fontSize: 15 * scale, lineHeight: 18 * scale }]}
+                >
+                  {item.name}
+                </Text>
+                {!!item.price && (
+                  <Text style={[styles.productSearchPrice, { fontSize: 10 * scale }]}>
+                    {item.price}
+                  </Text>
+                )}
+                <View style={styles.productSearchTags}>
+                  {visibleFilters.map((filter) => {
+                    const colors = FOOD_FILTER_TAG_COLORS[normalizeSearchTerm(filter)] ||
+                      getDietaryTagColors(filter);
+                    return (
+                      <Text
+                        key={filter}
+                        style={[
+                          styles.productSearchTag,
+                          {
+                            backgroundColor: colors.backgroundColor,
+                            color: colors.color,
+                            fontSize: 9 * scale,
+                            marginRight: 4 * scale,
+                            paddingHorizontal: 6 * scale,
+                            paddingVertical: 3 * scale,
+                          },
+                        ]}
+                      >
+                        {filter}
+                      </Text>
+                    );
+                  })}
+                </View>
+                <Text
+                  numberOfLines={1}
+                  ellipsizeMode="clip"
+                  style={[
+                    styles.productSearchRestaurant,
+                    {
+                      flexShrink: 1,
+                      fontSize: 10 * scale,
+                      lineHeight: 13 * scale,
+                      width: '100%',
+                    },
+                  ]}
+                >
+                  {item.restaurantLabel || item.restaurantName}
+                </Text>
+              </View>
+              <Image
+                accessibilityLabel={item.restaurantImage
+                  ? `Logo de ${item.restaurantName}`
+                  : `Imagem de ${item.detailName || item.name}`}
+                resizeMode="contain"
+                source={getImageSource(item.restaurantImage || item.image)}
+                style={[
+                  styles.productSearchLogo,
+                  {
+                    height: 30 * scale,
+                    marginLeft: 4 * scale,
+                    width: 32 * scale,
+                  },
+                ]}
+              />
+            </Pressable>
+          );
+        })
       ) : (
         <Text style={[styles.productSearchEmpty, { fontSize: 13 * scale }]}>
           Nenhum produto encontrado.
@@ -3999,6 +4159,7 @@ export default function SearchScreen({
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [selectedRestaurantId, setSelectedRestaurantId] = useState(null);
   const [showRestaurantFilter, setShowRestaurantFilter] = useState(false);
+  const customerMenuItems = useCustomerMenuItems();
   useEffect(() => {
     onStatusBarBackgroundChange?.(selectedProduct ? COLORS.white : COLORS.orange);
   }, [onStatusBarBackgroundChange, selectedProduct]);
@@ -4007,10 +4168,18 @@ export default function SearchScreen({
     return () => onCompactNavigationChange?.(false);
   }, [onCompactNavigationChange, selectedProduct]);
   const profileRules = useMemo(() => getDietaryProfileRules(profileSelections), [profileSelections]);
-  const compatibleMealItems = useMemo(
-    () => filterMealsForProfile(MEAL_SEARCH_ITEMS, profileRules),
-    [profileRules],
-  );
+  const compatibleMealItems = useMemo(() => {
+    const sharedMeals = customerMenuItems
+      .filter((item) => normalizeSearchTerm(item.category).includes('marmita'))
+      .map((item) => ({
+        ...item,
+        detailName: item.name,
+        image: getImageSource(item.image),
+        price: item.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+        filters: item.filters?.length ? item.filters : getDietaryFilterLabels(item),
+      }));
+    return filterMealsForProfile([...MEAL_SEARCH_ITEMS, ...sharedMeals], profileRules);
+  }, [customerMenuItems, profileRules]);
   const visibleRecentSearches = recentSearches.filter((item) =>
     item.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR')),
   );
@@ -4022,8 +4191,14 @@ export default function SearchScreen({
     selectedCategory !== 'Todos';
   const normalizedQuery = normalizeSearchTerm(query);
   const normalizedSelectedFilter = normalizeSearchTerm(selectedSearchFilter);
+  const compatibleRestaurants = useMemo(
+    () => RESTAURANT_DIRECTORY
+      .map((restaurant) => getRestaurantWithProfileItems(restaurant, profileRules))
+      .filter(Boolean),
+    [profileRules],
+  );
   const catalogSearchProducts = useMemo(
-    () => RESTAURANT_DIRECTORY.flatMap((restaurant) => (
+    () => compatibleRestaurants.flatMap((restaurant) => (
       (restaurant.sections || []).flatMap((section, sectionIndex) => (
         section.items.map((item, itemIndex) => ({
           ...item,
@@ -4038,7 +4213,7 @@ export default function SearchScreen({
         }))
       ))
     )),
-    [],
+    [compatibleRestaurants],
   );
   const homeSearchProducts = useMemo(
     () => [
@@ -4078,6 +4253,23 @@ export default function SearchScreen({
     ],
     [homeFoods],
   );
+  const sharedMenuProducts = useMemo(
+    () => customerMenuItems.map((item) => ({
+      ...item,
+      id: `merchant-menu-${item.id}`,
+      detailName: item.name,
+      restaurantName: item.restaurantName || 'Saudável Life',
+      restaurantLabel: item.restaurantName || 'Saudável Life',
+      restaurantImage: require('./assets/saudavel-life-logo.png'),
+      category: item.category,
+      price: item.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+      image: getImageSource(item.image),
+      detailImage: getImageSource(item.image),
+      filters: item.filters?.length ? item.filters : getDietaryFilterLabels(item),
+      dietaryCompatibility: item.dietaryCompatibility || {},
+    })),
+    [customerMenuItems],
+  );
   const searchableProducts = useMemo(
     () => [
       ...SEARCH_RESULT_PRODUCTS.map((item) => ({
@@ -4086,14 +4278,26 @@ export default function SearchScreen({
       })),
       ...homeSearchProducts,
       ...catalogSearchProducts,
+      ...sharedMenuProducts,
     ],
-    [catalogSearchProducts, homeSearchProducts],
+    [catalogSearchProducts, homeSearchProducts, sharedMenuProducts],
+  );
+  const compatibleSearchableProducts = useMemo(
+    () => filterMealsForProfile(searchableProducts, profileRules),
+    [profileRules, searchableProducts],
+  );
+  const personalizedProducts = useMemo(
+    () => orderFoodsByFavorites(
+      compatibleSearchableProducts,
+      profileSelections.favoriteFoods,
+    ),
+    [compatibleSearchableProducts, profileSelections.favoriteFoods],
   );
   const visibleSearchResults = useMemo(() => {
     const searchTerms = normalizedQuery.split(/\s+/).filter(Boolean);
     if (!searchTerms.length) return [];
 
-    const matchedProducts = searchableProducts.filter((item) => {
+    const matchedProducts = personalizedProducts.filter((item) => {
       const searchableText = normalizeSearchTerm([
         item.name,
         item.detailName,
@@ -4114,13 +4318,13 @@ export default function SearchScreen({
       seenProducts.add(key);
       return true;
     });
-  }, [normalizedQuery, searchableProducts]);
+  }, [normalizedQuery, personalizedProducts]);
   const filteredCategoryProducts = useMemo(() => {
     const category = normalizeSearchTerm(selectedCategory);
     const searchTerms = CATEGORY_SEARCH_TERMS[category] || [category];
     const seenProducts = new Set();
 
-    return searchableProducts.filter((item) => {
+    return personalizedProducts.filter((item) => {
       const searchableText = normalizeSearchTerm([
         item.name,
         item.detailName,
@@ -4136,9 +4340,9 @@ export default function SearchScreen({
       seenProducts.add(key);
       return true;
     });
-  }, [searchableProducts, selectedCategory]);
+  }, [personalizedProducts, selectedCategory]);
   const filteredCatalogProducts = useMemo(() => {
-    let products = catalogSearchProducts;
+    let products = personalizedProducts;
     if (normalizedSelectedFilter === 'bebidas') {
       products = products.filter((item) =>
         /\b(bebida|bebidas|suco|sucos|refri|refrigerante|refrigerantes|agua|cha|cafe)\b/.test(
@@ -4152,9 +4356,9 @@ export default function SearchScreen({
       );
     }
     return products;
-  }, [catalogSearchProducts, normalizedSelectedFilter]);
+  }, [normalizedSelectedFilter, personalizedProducts]);
   const matchingRestaurants = normalizedQuery
-    ? RESTAURANT_DIRECTORY.filter((restaurant) =>
+    ? compatibleRestaurants.filter((restaurant) =>
         normalizeSearchTerm(restaurant.name).includes(normalizedQuery),
       )
     : [];
@@ -4239,7 +4443,9 @@ export default function SearchScreen({
         : PRODUCT_INFORMATION_FEATURES,
       filters: isSaudavelChicken
         ? SAUDAVEL_LIFE_CHICKEN_FILTERS
-        : item.filters || [],
+        : item.filters?.length
+          ? item.filters
+          : getDietaryFilterLabels(item),
       recommendations: isSaudavelChicken
         ? item.recommendations || SAUDAVEL_LIFE_CHICKEN_RECOMMENDATIONS
         : compatibleMealItems.filter((meal) => meal.id !== item.id),
@@ -4263,7 +4469,7 @@ export default function SearchScreen({
         ? SAUDAVEL_LIFE_CHICKEN_FILTERS
         : item.filters?.length
           ? item.filters
-          : [itemSection?.title || 'Cardápio'],
+          : getDietaryFilterLabels(item),
       recommendations: isSaudavelChicken
         ? item.recommendations || SAUDAVEL_LIFE_CHICKEN_RECOMMENDATIONS
         : restaurantItems.filter((recommendation) => recommendation !== item),
@@ -4275,7 +4481,7 @@ export default function SearchScreen({
     setSelectedProduct({
       ...item,
       features: PRODUCT_INFORMATION_FEATURES,
-      filters: [],
+      filters: item.filters?.length ? item.filters : getDietaryFilterLabels(item),
       recommendations: [],
     });
   }
@@ -4299,7 +4505,9 @@ export default function SearchScreen({
               : PRODUCT_INFORMATION_FEATURES,
             filters: item.filters?.length
               ? item.filters
-              : selectedProduct.filters || [],
+              : getDietaryFilterLabels(item).length
+                ? getDietaryFilterLabels(item)
+                : selectedProduct.filters || [],
             recommendations: item.recommendations || selectedProduct.recommendations,
             restaurantName: item.restaurantName || selectedProduct.restaurantName,
           })
@@ -4309,7 +4517,7 @@ export default function SearchScreen({
     );
   }
 
-  const selectedRestaurant = RESTAURANT_DIRECTORY.find(
+  const selectedRestaurant = compatibleRestaurants.find(
     (restaurant) => restaurant.id === selectedRestaurantId,
   );
 
@@ -4452,7 +4660,7 @@ export default function SearchScreen({
                       setSelectedCategory('Todos');
                       setShowRestaurantFilter(true);
                     } else if (normalizedFilter === 'perfil alimentar') {
-                      setSelectedCategory('Marmitas');
+                      setSelectedCategory('Todos');
                     } else if (normalizedFilter === 'bebidas') {
                       setSelectedCategory('Bebidas');
                     } else {
@@ -4501,7 +4709,7 @@ export default function SearchScreen({
         <RestaurantSearchResults
           onSelectRestaurant={setSelectedRestaurantId}
           onSelectFood={selectRestaurantFood}
-          restaurants={RESTAURANT_DIRECTORY.filter((restaurant) => restaurant.verified)}
+          restaurants={compatibleRestaurants.filter((restaurant) => restaurant.verified)}
           screenWidth={screenWidth}
           heading={normalizedSelectedFilter === 'regiao' ? 'Lojas da região' : 'Restaurantes'}
           notice={
@@ -4509,6 +4717,13 @@ export default function SearchScreen({
               ? 'Resultados demonstrativos; a localização exata ainda não está conectada.'
               : undefined
           }
+        />
+      ) : filterApplied && normalizedSelectedFilter === 'perfil alimentar' ? (
+        <ProductSearchResults
+          items={personalizedProducts}
+          onSelectProduct={selectSearchResultProduct}
+          screenWidth={screenWidth}
+          heading="Opções compatíveis com seu perfil alimentar"
         />
       ) : filterApplied && ['todo oullin', 'bebidas', 'menor preco'].includes(normalizedSelectedFilter) ? (
         <ProductSearchResults
@@ -5556,6 +5771,20 @@ const styles = StyleSheet.create({
     fontSize: 9,
     marginTop: 2,
   },
+  searchProductTags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 3,
+    marginTop: 4,
+  },
+  searchProductTag: {
+    borderRadius: 8,
+    fontSize: 7,
+    maxWidth: '100%',
+    overflow: 'hidden',
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+  },
   foodDetailsScreen: {
     backgroundColor: COLORS.white,
     flex: 1,
@@ -6475,6 +6704,17 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontWeight: '700',
     marginTop: 1,
+  },
+  productSearchTags: {
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 4,
+  },
+  productSearchTag: {
+    borderRadius: 12,
+    fontWeight: '700',
+    overflow: 'hidden',
   },
   productSearchRestaurant: {
     color: COLORS.muted,

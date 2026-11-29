@@ -299,7 +299,6 @@ function mapGeoapifyAddress(result, fallbackQuery = '') {
       '',
     city: getGeoapifyCity(result),
     state: stateCodeFromName ||
-      (/^[A-Z]{2}$/.test(stateCode) ? stateCode : '') ||
       (BRAZIL_REGIONS.has(normalizeText(stateName)) ? '' : stateName),
     postalCode: result.postcode || '',
     reference: '',
@@ -379,46 +378,18 @@ async function requestGeoapify(url, action) {
   return data.results;
 }
 
-export async function searchGeoapifyAddresses(query, platform) {
-  const normalizedQuery = query.trim().toLocaleLowerCase('pt-BR');
-  if (GEOAPIFY_CACHE.has(normalizedQuery)) {
-    return GEOAPIFY_CACHE.get(normalizedQuery);
-  }
-
-  const parsedQuery = parseAddressSearchQuery(query);
-  const params = new URLSearchParams({
-    apiKey: getApiKey(platform),
-    filter: 'countrycode:br',
-    format: 'json',
-    lang: 'pt',
-    limit: '5',
-    street: parsedQuery.street,
-    housenumber: parsedQuery.houseNumber,
-  });
-  if (parsedQuery.city) params.set('city', parsedQuery.city);
-  if (parsedQuery.state) {
-    params.set(
-      'state',
-      BRAZIL_STATE_CODES[normalizeText(parsedQuery.state)] || parsedQuery.state,
-    );
-  }
-  if (parsedQuery.postcode) params.set('postcode', parsedQuery.postcode);
-
-  const results = await requestGeoapify(
-    `https://api.geoapify.com/v1/geocode/search?${params.toString()}`,
-    'A busca de endereços',
-  );
-  const normalizedStreetWords = getStreetWords(parsedQuery.street);
-  const exactMatches = results
+function getExactGeoapifyAddresses(results, query) {
+  const normalizedStreetWords = getStreetWords(query.street);
+  return results
     .filter((result) => String(result.country_code || '').toLowerCase() === 'br')
     .filter((result) =>
-      normalizeText(result.housenumber) === normalizeText(parsedQuery.houseNumber),
+      normalizeText(result.housenumber) === normalizeText(query.houseNumber),
     )
     .filter((result) =>
       ['full_match', 'inner_part'].includes(result.rank?.match_type) &&
       Number(result.rank.confidence_building_level) >= 0.8 - Number.EPSILON,
     )
-    .filter((result) => matchesSearchLocation(result, parsedQuery))
+    .filter((result) => matchesSearchLocation(result, query))
     .filter((result) => {
       const resultStreetWords = getStreetWords(result.street);
       return resultStreetWords.length === normalizedStreetWords.length &&
@@ -428,16 +399,72 @@ export async function searchGeoapifyAddresses(query, platform) {
       Number(second.result_type === 'building') -
       Number(first.result_type === 'building'),
     )
-    .map((result) => mapGeoapifyAddress(result, parsedQuery.street))
+    .map((result) => mapGeoapifyAddress(result, query.street))
     .filter(
       (address) =>
         Number.isFinite(address.coordinates.latitude) &&
         Number.isFinite(address.coordinates.longitude),
     );
-  const [uniqueAddress] = deduplicateAddresses(exactMatches);
-  const suggestions = uniqueAddress ? [uniqueAddress] : [];
-  GEOAPIFY_CACHE.set(normalizedQuery, suggestions);
-  return suggestions;
+}
+
+export async function searchGeoapifyAddresses(query, platform) {
+  const normalizedQuery = query.trim().toLocaleLowerCase('pt-BR');
+  if (GEOAPIFY_CACHE.has(normalizedQuery)) {
+    return GEOAPIFY_CACHE.get(normalizedQuery);
+  }
+
+  const parsedQuery = parseAddressSearchQuery(query);
+  const apiKey = getApiKey(platform);
+  const baseParams = new URLSearchParams({
+    apiKey,
+    filter: 'countrycode:br',
+    format: 'json',
+    lang: 'pt',
+    limit: '5',
+  });
+  const structuredParams = new URLSearchParams(baseParams);
+  structuredParams.set('street', parsedQuery.street);
+  structuredParams.set('housenumber', parsedQuery.houseNumber);
+  if (parsedQuery.state) {
+    structuredParams.set(
+      'state',
+      BRAZIL_STATE_CODES[normalizeText(parsedQuery.state)] || parsedQuery.state,
+    );
+  }
+  if (parsedQuery.city) structuredParams.set('city', parsedQuery.city);
+  if (parsedQuery.postcode) structuredParams.set('postcode', parsedQuery.postcode);
+
+  const textParams = new URLSearchParams(baseParams);
+  textParams.set(
+    'text',
+    [
+      [parsedQuery.street, parsedQuery.houseNumber].filter(Boolean).join(' '),
+      parsedQuery.city,
+      parsedQuery.state,
+      parsedQuery.postcode,
+      'Brasil',
+    ]
+      .filter(Boolean)
+      .join(', '),
+  );
+
+  for (const params of [structuredParams, textParams]) {
+    const results = await requestGeoapify(
+      `https://api.geoapify.com/v1/geocode/search?${params.toString()}`,
+      'A busca de endereços',
+    );
+    const [uniqueAddress] = deduplicateAddresses(
+      getExactGeoapifyAddresses(results, parsedQuery),
+    );
+    if (uniqueAddress) {
+      const suggestions = [uniqueAddress];
+      GEOAPIFY_CACHE.set(normalizedQuery, suggestions);
+      return suggestions;
+    }
+  }
+
+  GEOAPIFY_CACHE.set(normalizedQuery, []);
+  return [];
 }
 
 export async function reverseGeoapifyAddress(coordinates, platform) {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
@@ -15,11 +15,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   filterMealsForProfile,
-  FoodDetailsScreen,
+  getDietaryFilterLabels,
   getDietaryProfileRules,
+  orderFoodsByFavorites,
+} from './dietaryProfile';
+import {
+  FoodDetailsScreen,
+  getDietaryTagColors,
   RESTAURANT_DIRECTORY,
   RestaurantDetailScreen,
 } from './SearchScreen';
+import { useCustomerMenuItems } from './sharedMenuItems';
 
 const COLORS = {
   orange: '#FF8900',
@@ -31,7 +37,7 @@ const COLORS = {
 
 const scale = Math.min(Dimensions.get('window').width / 390, 1.15);
 const size = (value) => Math.round(value * scale);
-const HOME_SIDE_GUTTER = 20;
+const HOME_SIDE_GUTTER = 18;
 
 export const FOODS = [
   { image: require('./assets/food-fries-card.png'), price: 'R$ 40,00', name: 'Batata Frita', detail: 'Porção 300g', seller: 'Mcdonalds', rating: '4,8 (452)', category: 'Porções' },
@@ -104,28 +110,33 @@ const HOME_FOOD_DETAILS = {
     ingredients: 'Consulte o rótulo da embalagem para a lista completa de ingredientes e alergênicos.',
     utensils: 'Embalagem original; copo quando solicitado.',
     filters: ['Bebidas', 'Sem açúcar'],
-    dietaryCompatibility: {},
+    dietaryCompatibility: { sugarFree: true },
   },
   'Marmita de frango': {
     description: 'Frango grelhado com arroz e feijão, preparado pela Marmitas da Ana.',
     ingredients: 'Frango, arroz e feijão. Consulte a loja sobre temperos e alergênicos.',
     utensils: 'Grelha, panela e utensílios de montagem.',
-    filters: ['Marmitas', 'Refeição completa'],
-    dietaryCompatibility: {},
+    filters: ['Marmitas', 'Refeição completa', 'Sem glúten', 'Sem lactose', 'Proteico'],
+    dietaryCompatibility: { glutenFree: true, lactoseFree: true },
   },
   'Marmita de legumes': {
     description: 'Legumes, arroz e grão-de-bico em uma refeição sem ingredientes de origem animal informados.',
     ingredients: 'Legumes, arroz e grão-de-bico. Confirme preparo e risco de contaminação cruzada com a loja.',
     utensils: 'Panelas, escumadeira e utensílios de montagem.',
     filters: ['Marmitas', 'Vegano', 'Vegetariano'],
-    dietaryCompatibility: { vegan: true, vegetarian: true },
+    dietaryCompatibility: {
+      vegan: true,
+      vegetarian: true,
+      glutenFree: true,
+      lactoseFree: true,
+    },
   },
   'Marmita caseira': {
     description: 'Refeição caseira completa preparada no dia pela Marmitas da Ana.',
     ingredients: 'A composição varia conforme o prato do dia. Consulte a loja antes de pedir.',
     utensils: 'Panelas, pegadores e utensílios de montagem.',
-    filters: ['Marmitas', 'Prato do dia'],
-    dietaryCompatibility: {},
+    filters: ['Marmitas', 'Prato do dia', 'Sem glúten', 'Sem lactose'],
+    dietaryCompatibility: { glutenFree: true, lactoseFree: true },
   },
   'Combinado de sushi': {
     description: 'Seleção de peças variadas preparadas na hora pelo Sushi Oullin.',
@@ -300,6 +311,9 @@ function BellIcon() {
 }
 
 function FoodCard({ food, onPress }) {
+  const filters = getDietaryFilterLabels(food);
+  const imageSource = typeof food.image === 'string' ? { uri: food.image } : food.image;
+
   return (
     <Pressable
       accessibilityLabel={`Ver informações de ${food.detailName || food.name}`}
@@ -310,7 +324,7 @@ function FoodCard({ food, onPress }) {
       <View style={styles.foodImageWrap}>
         <Image
           accessibilityLabel={food.name}
-          source={food.image}
+          source={imageSource}
           style={styles.foodPhoto}
           resizeMode="cover"
         />
@@ -319,6 +333,23 @@ function FoodCard({ food, onPress }) {
         <Text style={styles.foodPrice}>{food.price}</Text>
         <Text numberOfLines={1} style={styles.foodName}>{food.name}</Text>
         <Text numberOfLines={1} style={styles.foodDetail}>{food.detail}</Text>
+        <View style={styles.homeFoodTags}>
+          {(filters.length ? filters : ['Informações não confirmadas']).slice(0, 2).map((filter) => {
+            const colors = getDietaryTagColors(filter);
+            return (
+              <Text
+                key={filter}
+                numberOfLines={1}
+                style={[
+                  styles.homeFoodTag,
+                  { backgroundColor: colors.backgroundColor, color: colors.color },
+                ]}
+              >
+                {filter}
+              </Text>
+            );
+          })}
+        </View>
         <Text numberOfLines={1} style={styles.foodSeller}>{food.seller}</Text>
         <View style={styles.foodRatingRow}>
           <Text style={styles.foodRating}>{food.rating}</Text>
@@ -395,6 +426,7 @@ export function HomeScreen({
   const [promotionIndex, setPromotionIndex] = useState(0);
   const [selectedFood, setSelectedFood] = useState(null);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
+  const customerMenuItems = useCustomerMenuItems();
   const { width: screenWidth } = useWindowDimensions();
   const promotionOpacity = useRef(new Animated.Value(1)).current;
   const currentPromotion = PROMOTIONS[promotionIndex];
@@ -404,6 +436,32 @@ export function HomeScreen({
     : availablePromotionWidth;
   const promotionHeight = promotionWidth * 250 / 400;
   const profileRules = getDietaryProfileRules(profileSelections);
+  const homeFoodItems = useMemo(() => {
+    const sharedFoods = customerMenuItems.map((item) => ({
+      ...item,
+      detailName: item.name,
+      detail: item.description,
+      seller: item.restaurantName || 'Saudável Life',
+      price: item.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+      rating: '4,8',
+      filters: item.filters?.length ? item.filters : getDietaryFilterLabels(item),
+    }));
+
+    return [
+      ...FOODS.map((food) => ({
+        ...food,
+        ...HOME_FOOD_DETAILS[food.name],
+      })),
+      ...sharedFoods,
+    ];
+  }, [customerMenuItems]);
+  const personalizedHomeFoods = useMemo(
+    () => orderFoodsByFavorites(
+      filterMealsForProfile(homeFoodItems, profileRules),
+      profileSelections.favoriteFoods,
+    ),
+    [homeFoodItems, profileRules, profileSelections.favoriteFoods],
+  );
 
   useEffect(() => {
     let active = true;
@@ -519,8 +577,18 @@ export function HomeScreen({
         </View>
         <View style={styles.foodHeading}>
           <View>
-            <Text style={styles.foodSectionTitle}>Em alta</Text>
-            <Text style={styles.foodSectionSubtitle}>Confira os mais acessados</Text>
+            <Text style={styles.foodSectionTitle}>
+              {profileRules.length
+                ? 'Compatíveis com seu perfil'
+                : profileSelections.favoriteFoods?.length
+                  ? 'Seus favoritos'
+                  : 'Em alta'}
+            </Text>
+            <Text style={styles.foodSectionSubtitle}>
+              {profileSelections.favoriteFoods?.length
+                ? 'Priorizamos o que você gosta'
+                : 'Confira os mais acessados'}
+            </Text>
           </View>
           <Text style={styles.allOptions}>Todas opções</Text>
         </View>
@@ -530,68 +598,77 @@ export function HomeScreen({
           nestedScrollEnabled
           showsHorizontalScrollIndicator={false}
         >
-          {FOODS.map((food) => (
+          {personalizedHomeFoods.map((food) => (
             <FoodCard
-              key={food.name}
+              key={food.id || food.name}
               food={food}
               onPress={() => setSelectedFood(getHomeFoodDetails(food, profileRules))}
             />
           ))}
+          {!personalizedHomeFoods.length && (
+            <Text style={styles.profileNoFoods}>
+              Ainda não há pratos com compatibilidade confirmada para as restrições do seu perfil.
+            </Text>
+          )}
         </ScrollView>
 
-        <View style={styles.recommendedSection}>
-          <Text style={styles.recommendedHeading}>Recomendados com base no seu perfil</Text>
-          <ScrollView
-            contentContainerStyle={styles.recommendationFilters}
-            horizontal
-            nestedScrollEnabled
-            showsHorizontalScrollIndicator={false}
-          >
-            {RECOMMENDATION_FILTERS.map((filter) => (
-              <View
-                key={filter.label}
-                style={[styles.recommendationFilter, { width: size(filter.width) }]}
+        {!profileRules.length && (
+          <>
+            <View style={styles.recommendedSection}>
+              <Text style={styles.recommendedHeading}>Recomendados com base no seu perfil</Text>
+              <ScrollView
+                contentContainerStyle={styles.recommendationFilters}
+                horizontal
+                nestedScrollEnabled
+                showsHorizontalScrollIndicator={false}
               >
-                <Text style={styles.recommendationFilterText}>{filter.label}</Text>
-              </View>
-            ))}
-          </ScrollView>
-          <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}>
-            <View style={styles.recommendationGrid}>
-              {[0, 1, 2].map((row) => (
-                <View key={row} style={styles.recommendationRow}>
-                  {RECOMMENDED_RESTAURANTS.slice(row * 3, row * 3 + 3).map((restaurant) => (
-                    <RecommendedRestaurantCard
-                      key={restaurant.id}
-                      onPress={() => setSelectedRestaurant(restaurant)}
-                      restaurant={restaurant}
-                      showDivider={row < 2}
-                    />
+                {RECOMMENDATION_FILTERS.map((filter) => (
+                  <View
+                    key={filter.label}
+                    style={[styles.recommendationFilter, { width: size(filter.width) }]}
+                  >
+                    <Text style={styles.recommendationFilterText}>{filter.label}</Text>
+                  </View>
+                ))}
+              </ScrollView>
+              <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}>
+                <View style={styles.recommendationGrid}>
+                  {[0, 1, 2].map((row) => (
+                    <View key={row} style={styles.recommendationRow}>
+                      {RECOMMENDED_RESTAURANTS.slice(row * 3, row * 3 + 3).map((restaurant) => (
+                        <RecommendedRestaurantCard
+                          key={restaurant.id}
+                          onPress={() => setSelectedRestaurant(restaurant)}
+                          restaurant={restaurant}
+                          showDivider={row < 2}
+                        />
+                      ))}
+                    </View>
                   ))}
                 </View>
-              ))}
+              </ScrollView>
             </View>
-          </ScrollView>
-        </View>
 
-        <View style={styles.nearbySection}>
-          <Text style={styles.nearbyHeading}>Oullin indica</Text>
-          <Text style={styles.nearbySubtitle}>Os melhores perto de você</Text>
-          <ScrollView
-            contentContainerStyle={styles.nearbyRestaurantList}
-            horizontal
-            nestedScrollEnabled
-            showsHorizontalScrollIndicator={false}
-          >
-            {NEARBY_RESTAURANTS.map((restaurant) => (
-              <NearbyRestaurantCard
-                key={restaurant.name}
-                onPress={() => setSelectedRestaurant(restaurant)}
-                restaurant={restaurant}
-              />
-            ))}
-          </ScrollView>
-        </View>
+            <View style={styles.nearbySection}>
+              <Text style={styles.nearbyHeading}>Oullin indica</Text>
+              <Text style={styles.nearbySubtitle}>Os melhores perto de você</Text>
+              <ScrollView
+                contentContainerStyle={styles.nearbyRestaurantList}
+                horizontal
+                nestedScrollEnabled
+                showsHorizontalScrollIndicator={false}
+              >
+                {NEARBY_RESTAURANTS.map((restaurant) => (
+                  <NearbyRestaurantCard
+                    key={restaurant.name}
+                    onPress={() => setSelectedRestaurant(restaurant)}
+                    restaurant={restaurant}
+                  />
+                ))}
+              </ScrollView>
+            </View>
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -761,13 +838,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   homeScroll: {
-    paddingBottom: size(16),
+    paddingBottom: size(24),
   },
   greetingRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    paddingBottom: size(36),
-    paddingHorizontal: size(20),
+    paddingBottom: size(24),
+    paddingHorizontal: size(HOME_SIDE_GUTTER),
     paddingTop: size(14),
   },
   avatar: {
@@ -882,7 +959,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: '#81231B',
     borderRadius: size(10),
-    marginTop: size(28),
+    marginTop: size(20),
     overflow: 'hidden',
   },
   promoImage: {
@@ -894,7 +971,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: size(16),
+    marginBottom: size(12),
     marginHorizontal: size(HOME_SIDE_GUTTER),
     marginTop: size(24),
   },
@@ -923,14 +1000,21 @@ const styles = StyleSheet.create({
     paddingRight: size(HOME_SIDE_GUTTER),
     paddingBottom: size(8),
   },
+  profileNoFoods: {
+    color: COLORS.muted,
+    fontSize: size(10),
+    lineHeight: size(15),
+    maxWidth: size(290),
+    paddingVertical: size(12),
+  },
   foodCard: {
     marginRight: size(12),
-    width: size(94),
+    width: size(126),
   },
   foodImageWrap: {
     backgroundColor: '#F7F7F7',
     borderRadius: size(9),
-    height: size(94),
+    height: size(118),
     overflow: 'hidden',
     width: '100%',
   },
@@ -960,11 +1044,26 @@ const styles = StyleSheet.create({
     lineHeight: size(12),
     marginTop: size(2),
   },
+  homeFoodTags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: size(4),
+    marginTop: size(5),
+  },
+  homeFoodTag: {
+    borderRadius: size(9),
+    fontSize: size(7),
+    fontWeight: '700',
+    maxWidth: '100%',
+    overflow: 'hidden',
+    paddingHorizontal: size(5),
+    paddingVertical: size(3),
+  },
   foodSeller: {
     color: '#444444',
     fontSize: size(6),
     lineHeight: size(11),
-    marginTop: size(2),
+    marginTop: size(5),
   },
   foodRatingRow: {
     alignItems: 'center',
@@ -982,7 +1081,7 @@ const styles = StyleSheet.create({
     width: size(10),
   },
   recommendedSection: {
-    marginTop: size(16),
+    marginTop: size(24),
   },
   recommendedHeading: {
     color: '#161616',
@@ -1056,7 +1155,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   nearbySection: {
-    marginTop: size(12),
+    marginTop: size(24),
   },
   nearbyHeading: {
     color: '#1A1A1A',
@@ -1075,12 +1174,12 @@ const styles = StyleSheet.create({
     paddingBottom: size(16),
   },
   nearbyRestaurantCard: {
-    marginRight: size(10),
-    width: size(90),
+    marginRight: size(12),
+    width: size(110),
   },
   nearbyRestaurantImage: {
     borderRadius: size(14),
-    height: size(90),
+    height: size(110),
     width: '100%',
   },
   nearbyRestaurantDistance: {

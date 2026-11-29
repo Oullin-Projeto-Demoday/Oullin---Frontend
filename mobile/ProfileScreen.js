@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -21,14 +22,21 @@ function PreferenceGroup({ emptyLabel, title, values }) {
   );
 }
 
-export default function ProfileScreen({ user = {}, selections = {} }) {
+export default function ProfileScreen({
+  user = {},
+  selections = {},
+  onEditPreferences,
+}) {
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Seu nome';
   const email = user.email || 'E-mail não informado';
   const restrictions = Array.isArray(selections.restrictions) ? selections.restrictions : [];
-  const preferences = [
-    ...(Array.isArray(selections.favoriteFoods) ? selections.favoriteFoods : []),
-    ...(Array.isArray(selections.dailyMeals) ? selections.dailyMeals : []),
-  ];
+  const preferences = Array.isArray(selections.favoriteFoods) ? selections.favoriteFoods : [];
+  const sensitivity = selections.sensitivity && !Array.isArray(selections.sensitivity)
+    ? Object.entries(selections.sensitivity).map(([restriction, level]) => `${restriction}: ${level}`)
+    : [];
+  const crossContamination = Array.isArray(selections.crossContamination)
+    ? selections.crossContamination
+    : [];
 
   return (
     <View style={styles.screen}>
@@ -52,6 +60,14 @@ export default function ProfileScreen({ user = {}, selections = {} }) {
           </View>
         </View>
 
+        <Pressable
+          accessibilityRole="button"
+          onPress={onEditPreferences}
+          style={({ pressed }) => [styles.editPreferencesButton, pressed && styles.editPreferencesPressed]}
+        >
+          <Text style={styles.editPreferencesText}>Editar restrições e preferências</Text>
+        </Pressable>
+
         <View style={styles.preferencesCard}>
           <PreferenceGroup
             emptyLabel="Nenhuma restrição selecionada"
@@ -61,8 +77,22 @@ export default function ProfileScreen({ user = {}, selections = {} }) {
           <View style={styles.foodGroup}>
             <PreferenceGroup
               emptyLabel="Nenhuma preferência selecionada"
-              title="O que eu gosto de comer"
+              title="Minhas refeições prediletas"
               values={preferences}
+            />
+          </View>
+          <View style={styles.foodGroup}>
+            <PreferenceGroup
+              emptyLabel="Nível não informado"
+              title="Nível de sensibilidade"
+              values={sensitivity}
+            />
+          </View>
+          <View style={styles.foodGroup}>
+            <PreferenceGroup
+              emptyLabel="Não informado"
+              title="Contaminação cruzada"
+              values={crossContamination}
             />
           </View>
         </View>
@@ -131,6 +161,22 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 11,
     paddingVertical: 11,
+  },
+  editPreferencesButton: {
+    alignItems: 'center',
+    backgroundColor: '#FFB400',
+    borderRadius: 8,
+    marginTop: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  editPreferencesText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  editPreferencesPressed: {
+    opacity: 0.8,
   },
   groupTitle: {
     color: '#111111',

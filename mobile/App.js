@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   BackHandler,
   Pressable,
@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NavigationBar } from 'expo-navigation-bar';
 import AddressScreen from './AddressScreen';
 import BottomNavigation from './BottomNavigation';
@@ -27,7 +28,9 @@ import {
   RegistrationCompleteScreen,
 } from './HomeScreens';
 import OnboardingScreen from './OnboardingScreen';
+import PWAInstallWelcomeScreen from './PWAInstallWelcomeScreen';
 import SearchScreen from './SearchScreen';
+import { dismissPwaInstall, shouldOfferPwaInstall } from './pwaInstallation';
 
 const COLORS = {
   amber: '#FFB400',
@@ -59,6 +62,7 @@ const PAYMENT_METHOD_LABELS = {
   nupay: 'NuPay',
   pix: 'Pix',
 };
+const PROFILE_PREFERENCES_STORAGE_KEY = '@oullin/profile-preferences';
 
 const TAB_ROUTES = {
   Início: ROUTES.home,
@@ -110,50 +114,46 @@ const QUESTIONS = [
   {
     id: 'sensitivity',
     title: 'Qual é o seu nível de sensibilidade para esses ingredientes?',
-    label: 'Selecione as opções',
+    label: 'Escolha um nível para cada restrição selecionada',
     options: [
       'Severa / Anafilaxia / Celíaca',
       'Intolerância Moderada',
       'Preferência Alimentar',
     ],
+    perRestriction: true,
   },
   {
     id: 'crossContamination',
     title: 'Precisamos ter atenção com contaminação cruzada?',
     label: 'Selecione as opções',
     options: ['Sim, zero traços', 'Não, apenas sem o ingrediente direto'],
+    singleSelect: true,
   },
   {
     id: 'favoriteFoods',
-    title: 'Quais são suas comidas prediletas?',
-    label: 'Selecionar refeições preferidas',
-    options: [
-      'Pão francês sem glúten',
-      'Pizza vegana',
-      'Bolo de aniversário sem alergênicos',
-      'Salgadinho de festa sem glúten',
-      'Chocolate sem lactose',
-      'Massa folhada sem glúten',
-      'Sorvete sem leite de vaca',
-      'Molho de tomate sem açúcar',
-      'Bolacha recheada sem glúten',
-      'Pão de forma sem soja',
-      'Hambúrguer vegano sem soja',
-      'Comida japonesa sem glúten',
-      'Sobremesas para diabéticos',
-      'Cerveja sem glúten',
-      'Queijo vegetal que derrete',
-      'Iogurte vegetal sem açúcar',
-      'Pratos congelados com baixo sódio',
-      'Doces de festa sem castanhas',
-      'Pão de queijo sem leite',
-    ],
-  },
-  {
-    id: 'dailyMeals',
-    title: 'Quais refeições você mais procura no seu dia a dia?',
+    title: 'Selecionar refeições prediletas',
     label: 'Selecione as opções',
-    options: ['Café da manhã', 'Almoço', 'Doces', 'Marmitas da Semana', 'Jantar'],
+    options: [
+      'Pão francês',
+      'Pizza',
+      'Bolo',
+      'Salgadinho de festa',
+      'Chocolate',
+      'Massa folhada',
+      'Sorvete',
+      'Molho de tomate',
+      'Bolacha recheada',
+      'Pão de fôrma',
+      'Hambúrguer',
+      'Comida japonesa',
+      'Sobremesas',
+      'Cerveja',
+      'Queijo',
+      'Iogurte',
+      'Pratos congelados',
+      'Doces de festa',
+      'Pão de queijo',
+    ],
   },
 ];
 
@@ -227,14 +227,22 @@ function SelectionField({ question, selected, onToggle }) {
                 const checked = selected.includes(option);
                 return (
                   <Pressable
-                    accessibilityRole="checkbox"
+                    accessibilityRole={question.singleSelect ? 'radio' : 'checkbox'}
                     accessibilityState={{ checked }}
                     key={option}
                     onPress={() => onToggle(option)}
                     style={styles.optionRow}
                   >
-                    <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
-                      {checked && <Text style={styles.checkmark}>✓</Text>}
+                    <View
+                      style={[
+                        styles.checkbox,
+                        question.singleSelect && styles.radio,
+                        checked && (question.singleSelect ? styles.radioChecked : styles.checkboxChecked),
+                      ]}
+                    >
+                      {checked && question.singleSelect
+                        ? <View style={styles.radioDot} />
+                        : checked && <Text style={styles.checkmark}>✓</Text>}
                     </View>
                     <Text style={styles.optionText}>{option}</Text>
                   </Pressable>
@@ -250,16 +258,82 @@ function SelectionField({ question, selected, onToggle }) {
   );
 }
 
-function PreferencesScreen({ onBack, onContinue, selections, setSelections }) {
+function SensitivityField({ question, restrictions, values, onSelect }) {
+  return (
+    <View style={styles.question}>
+      <Text style={styles.questionTitle}>{question.title}</Text>
+      <Text style={styles.fieldLabel}>{question.label}</Text>
+      {restrictions.length ? restrictions.map((restriction) => {
+        const selectedLevel = Array.isArray(values)
+          ? values[0]
+          : values[restriction];
+        return (
+          <View key={restriction} style={styles.sensitivityGroup}>
+            <Text style={styles.sensitivityRestriction}>{restriction}</Text>
+            {question.options.map((level) => {
+              const selected = selectedLevel === level;
+              return (
+                <Pressable
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                  key={level}
+                  onPress={() => onSelect(restriction, level)}
+                  style={styles.sensitivityOption}
+                >
+                  <View style={[styles.radio, selected && styles.radioSelected]}>
+                    {selected && <View style={styles.radioDot} />}
+                  </View>
+                  <Text style={styles.sensitivityOptionText}>{level}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        );
+      }) : (
+        <Text style={styles.sensitivityEmpty}>
+          Selecione primeiro as restrições alimentares.
+        </Text>
+      )}
+    </View>
+  );
+}
+
+function PreferencesScreen({
+  onBack,
+  onContinue,
+  continueLabel = 'Continuar',
+  selections,
+  setSelections,
+}) {
 
   function toggleOption(questionId, option) {
     setSelections((current) => {
       const selected = current[questionId] || [];
-      const next = selected.includes(option)
-        ? selected.filter((item) => item !== option)
-        : [...selected, option];
-      return { ...current, [questionId]: next };
+      const next = questionId === 'crossContamination'
+        ? (selected.includes(option) ? [] : [option])
+        : selected.includes(option)
+          ? selected.filter((item) => item !== option)
+          : [...selected, option];
+      const updated = { ...current, [questionId]: next };
+      if (questionId === 'restrictions') {
+        const sensitivity = { ...(current.sensitivity || {}) };
+        Object.keys(sensitivity).forEach((restriction) => {
+          if (!next.includes(restriction)) delete sensitivity[restriction];
+        });
+        updated.sensitivity = sensitivity;
+      }
+      return updated;
     });
+  }
+
+  function setSensitivity(restriction, level) {
+    setSelections((current) => ({
+      ...current,
+      sensitivity: {
+        ...(Array.isArray(current.sensitivity) ? {} : current.sensitivity),
+        [restriction]: level,
+      },
+    }));
   }
 
   return (
@@ -278,7 +352,15 @@ function PreferencesScreen({ onBack, onContinue, selections, setSelections }) {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {QUESTIONS.map((question) => (
+        {QUESTIONS.map((question) => question.perRestriction ? (
+          <SensitivityField
+            key={question.id}
+            onSelect={setSensitivity}
+            question={question}
+            restrictions={selections.restrictions || []}
+            values={selections[question.id] || {}}
+          />
+        ) : (
           <SelectionField
             key={question.id}
             onToggle={(option) => toggleOption(question.id, option)}
@@ -293,7 +375,7 @@ function PreferencesScreen({ onBack, onContinue, selections, setSelections }) {
           onPress={onContinue}
           style={({ pressed }) => [styles.continueButton, pressed && styles.pressed]}
         >
-          <Text style={styles.continueText}>Continuar</Text>
+          <Text style={styles.continueText}>{continueLabel}</Text>
         </Pressable>
       </View>
     </View>
@@ -322,8 +404,12 @@ function PlaceholderScreen({ tab }) {
 
 function AppContent() {
   const insets = useSafeAreaInsets();
+  const [showPwaInstallWelcome, setShowPwaInstallWelcome] = useState(
+    () => Platform.OS === 'web' && typeof window !== 'undefined' && shouldOfferPwaInstall(),
+  );
   const [routeStack, setRouteStack] = useState([ROUTES.onboarding]);
   const [selections, setSelections] = useState({});
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [userProfile, setUserProfile] = useState({});
   const [selectedAddress, setSelectedAddress] = useState(null);
@@ -349,6 +435,44 @@ function AppContent() {
   const statusBarBackground = currentRoute === ROUTES.search
     ? searchStatusBarBackground
     : COLORS.white;
+
+  const continueWithoutInstalling = useCallback(() => {
+    dismissPwaInstall();
+    setShowPwaInstallWelcome(false);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadProfilePreferences() {
+      try {
+        const savedPreferences = await AsyncStorage.getItem(PROFILE_PREFERENCES_STORAGE_KEY);
+        if (!active || !savedPreferences) return;
+
+        const parsedPreferences = JSON.parse(savedPreferences);
+        if (!parsedPreferences || typeof parsedPreferences !== 'object' || Array.isArray(parsedPreferences)) {
+          throw new Error('As preferências salvas possuem um formato inválido.');
+        }
+        setSelections(parsedPreferences);
+      } catch (error) {
+        console.error('Não foi possível carregar as preferências alimentares.', error);
+      } finally {
+        if (active) setPreferencesLoaded(true);
+      }
+    }
+
+    loadProfilePreferences();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesLoaded) return;
+    AsyncStorage.setItem(PROFILE_PREFERENCES_STORAGE_KEY, JSON.stringify(selections)).catch((error) => {
+      console.error('Não foi possível salvar as preferências alimentares.', error);
+    });
+  }, [preferencesLoaded, selections]);
 
   function resetNavigation(route) {
     setRouteStack([route]);
@@ -412,6 +536,15 @@ function AppContent() {
 
     return () => subscription.remove();
   }, [currentRoute, routeStack]);
+
+  if (showPwaInstallWelcome) {
+    return (
+      <PWAInstallWelcomeScreen
+        firstName={firstName}
+        onContinue={continueWithoutInstalling}
+      />
+    );
+  }
 
   if (currentRoute === ROUTES.onboarding) {
     return (
@@ -550,7 +683,19 @@ function AppContent() {
         ) : currentRoute === ROUTES.preferences ? (
           <PreferencesScreen
             onBack={goBack}
-            onContinue={() => navigate(ROUTES.address)}
+            onContinue={() => {
+              const previousRoute = routeStack[routeStack.length - 2];
+              if (previousRoute === ROUTES.profile || previousRoute === ROUTES.notifications) {
+                resetNavigation(previousRoute);
+              } else {
+                navigate(ROUTES.address);
+              }
+            }}
+            continueLabel={
+              [ROUTES.profile, ROUTES.notifications].includes(routeStack[routeStack.length - 2])
+                ? 'Salvar preferências'
+                : 'Continuar'
+            }
             selections={selections}
             setSelections={setSelections}
           />
@@ -563,6 +708,7 @@ function AppContent() {
           />
         ) : currentRoute === ROUTES.profile ? (
           <ProfileScreen
+            onEditPreferences={() => navigate(ROUTES.preferences)}
             selections={selections}
             user={userProfile}
           />
@@ -636,14 +782,20 @@ export default function App() {
     appleStatusBar.content = 'default';
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
+      const registerServiceWorker = () => {
         navigator.serviceWorker
           .register('./sw.js', { updateViaCache: 'none' })
           .then((registration) => registration.update())
           .catch((error) => {
             console.error('Não foi possível atualizar a PWA do Oullin.', error);
           });
-      });
+      };
+
+      if (document.readyState === 'complete') {
+        registerServiceWorker();
+      } else {
+        window.addEventListener('load', registerServiceWorker, { once: true });
+      }
     }
 
     return undefined;
@@ -821,6 +973,48 @@ const styles = StyleSheet.create({
     color: '#333333',
     flex: 1,
     fontSize: 12,
+  },
+  sensitivityGroup: {
+    backgroundColor: '#F7F7F7',
+    borderRadius: 8,
+    marginBottom: 10,
+    padding: 12,
+  },
+  sensitivityRestriction: {
+    color: COLORS.text,
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 8,
+  },
+  sensitivityOption: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    minHeight: 34,
+  },
+  sensitivityOptionText: {
+    color: '#333333',
+    flex: 1,
+    fontSize: 12,
+  },
+  sensitivityEmpty: {
+    color: COLORS.muted,
+    fontSize: 12,
+    paddingVertical: 8,
+  },
+  radio: {
+    borderRadius: 9,
+    height: 18,
+    width: 18,
+  },
+  radioChecked: {
+    backgroundColor: COLORS.white,
+    borderColor: COLORS.amber,
+  },
+  radioDot: {
+    backgroundColor: COLORS.amber,
+    borderRadius: 4,
+    height: 8,
+    width: 8,
   },
   emptySearch: {
     color: COLORS.muted,

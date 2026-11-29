@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import BrandLink from '../components/BrandLink.jsx';
 import useBusinessAddress from '../hooks/useBusinessAddress.js';
+import { saveEntrepreneurProfile } from './entrepreneurProfileStorage.js';
 
 export default function BusinessPage() {
+  const [saveError, setSaveError] = useState('');
   const {
     fields,
     cepStatus,
@@ -19,6 +21,26 @@ export default function BusinessPage() {
 
   function continueToDetails(event) {
     event.preventDefault();
+    try {
+      saveEntrepreneurProfile({
+        business: {
+          displayName: fields.businessName,
+          address: {
+            postalCode: fields.postalCode,
+            state: fields.state,
+            city: fields.city,
+            neighborhood: fields.neighborhood,
+            street: fields.street,
+            streetNumber: fields.streetNumber,
+            complement: fields.complement,
+          },
+        },
+      });
+    } catch (error) {
+      console.error('Não foi possível salvar os dados do estabelecimento.', error);
+      setSaveError('Não foi possível salvar os dados do perfil neste navegador.');
+      return;
+    }
     window.location.href = './cadastro-mais-informacoes.html';
   }
 
@@ -59,13 +81,12 @@ export default function BusinessPage() {
             Preencha as informações a seguir para gerar a página do seu
             estabelecimento virtual
           </p>
-          <p className="business-prototype-note">
-            Protótipo: os dados preenchidos não serão enviados nem salvos.
-          </p>
+          {saveError && <p className="business-prototype-note" role="alert">{saveError}</p>}
 
           <div className="business-primary-fields">
             {field('businessName', 'Nome do estabelecimento:', {
               autoComplete: 'organization',
+              required: true,
             })}
 
             <div className="business-field business-cep-field">

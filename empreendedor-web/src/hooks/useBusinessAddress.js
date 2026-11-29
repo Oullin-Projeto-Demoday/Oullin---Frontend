@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { readEntrepreneurProfile } from '../pages/entrepreneurProfileStorage.js';
 
 const initialMapPlaceholder =
   'Preencha o endereço e selecione “Mostrar localização no mapa”.';
@@ -245,15 +246,12 @@ function makeOpenStreetMapUrl(latitude, longitude) {
 }
 
 export default function useBusinessAddress() {
-  const [fields, setFields] = useState({
-    businessName: '',
-    postalCode: '',
-    state: '',
-    city: '',
-    neighborhood: '',
-    street: '',
-    streetNumber: '',
-    complement: '',
+  const [fields, setFields] = useState(() => {
+    const profile = readEntrepreneurProfile();
+    return {
+      businessName: profile.business.displayName,
+      ...profile.business.address,
+    };
   });
   const [cepStatus, setCepStatus] = useState('');
   const [mapStatus, setMapStatus] = useState('');

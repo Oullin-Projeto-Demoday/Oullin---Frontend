@@ -15,12 +15,14 @@ import {
   getDietaryFilterLabels,
   getDietaryFilterStyle,
 } from './dietaryFilters.js';
+import { readEntrepreneurProfile } from './entrepreneurProfileStorage.js';
 
 const salesBars = [
   16, 21, 18, 27, 23, 34, 26, 44, 29, 54, 36, 63, 49, 73, 56, 82, 66, 93,
 ];
 
 export function Sidebar({ page, extendedMenu = false }) {
+  const profile = readEntrepreneurProfile();
   const links = [
     { id: 'dashboard', label: 'Início', href: './' },
     { id: 'reviews', label: 'Avaliações', href: './avaliacoes.html' },
@@ -33,8 +35,8 @@ export function Sidebar({ page, extendedMenu = false }) {
     <aside className="sidebar">
       <BrandLink href="./" label="Oullin, início" />
       <div className="restaurant-hours">
-        <strong>Restaurante aberto</strong>
-        <span>13h às 17h</span>
+        <strong>{profile.business.displayName || 'Seu estabelecimento'}</strong>
+        <span>{profile.business.category || 'Perfil do microempreendedor'}</span>
       </div>
       <nav aria-label="Menu do restaurante">
         {links.filter((link) => !extendedMenu || link.id !== 'menu').map((link) => (
@@ -537,12 +539,34 @@ function DeliveryPage() {
   );
 }
 
+function profileValue(value) {
+  return value.trim() || 'Não informado';
+}
+
+function profileAddress(address) {
+  return [
+    [address.street, address.streetNumber].filter(Boolean).join(', '),
+    address.complement,
+    address.neighborhood,
+    [address.city, address.state].filter(Boolean).join(' - '),
+    address.postalCode,
+  ].filter(Boolean).join(' · ') || 'Não informado';
+}
+
 function ProfilePage() {
+  const profile = readEntrepreneurProfile();
+  const { entrepreneur, business } = profile;
+  const contactMethod = entrepreneur.preferredContact === 'email'
+    ? 'E-mail'
+    : entrepreneur.preferredContact === 'phone'
+      ? 'Telefone'
+      : 'Não informado';
+
   return (
     <main className="main profile-page">
       <header className="profile-page-header">
         <div className="greeting">
-          <h1>Olá, Saudavel Life</h1>
+          <h1>Olá, {entrepreneur.name || 'empreendedor(a)'}</h1>
           <p>Informações e dados do restaurante</p>
         </div>
         <a className="profile-menu-button" href="./cardapio.html">Cardápio</a>
@@ -556,44 +580,68 @@ function ProfilePage() {
       <div className="profile-content-grid">
         <section className="profile-details-card" aria-label="Dados do restaurante">
           <header className="profile-restaurant-heading">
-            <img src={restaurantAvatar} alt="Logo do restaurante Saudavel Life" />
+            <img
+              src={restaurantAvatar}
+              alt={`Logo de ${business.displayName || 'seu estabelecimento'}`}
+            />
             <div>
-              <h2>Saudavel Life</h2>
-              <p>Restaurante · Cozinha saudável</p>
-              <strong>Perfil publicado</strong>
+              <h2>{business.displayName || 'Seu estabelecimento'}</h2>
+              <p>{business.category || 'Categoria não informada'}</p>
+              <strong>{business.displayName ? 'Dados cadastrados' : 'Perfil incompleto'}</strong>
             </div>
           </header>
           <dl className="profile-fields">
             <div>
-              <dt>Nome do restaurante</dt>
-              <dd>Saudavel Life</dd>
+              <dt>Responsável</dt>
+              <dd>{profileValue(entrepreneur.name)}</dd>
             </div>
             <div>
-              <dt>E-mail comercial</dt>
-              <dd>contato@saudavellife.com</dd>
+              <dt>Nome do estabelecimento</dt>
+              <dd>{profileValue(business.displayName)}</dd>
+            </div>
+            <div>
+              <dt>Razão social</dt>
+              <dd>{profileValue(business.legalName)}</dd>
+            </div>
+            <div>
+              <dt>CNPJ</dt>
+              <dd>{profileValue(business.cnpj)}</dd>
+            </div>
+            <div>
+              <dt>Categoria principal</dt>
+              <dd>{profileValue(business.category)}</dd>
+            </div>
+            <div>
+              <dt>Endereço do estabelecimento</dt>
+              <dd>{profileAddress(business.address)}</dd>
+            </div>
+            <div>
+              <dt>E-mail</dt>
+              <dd>{profileValue(entrepreneur.email)}</dd>
             </div>
             <div>
               <dt>Telefone</dt>
-              <dd>(11) 99999-0000</dd>
-            </div>
-            <div>
-              <dt>Endereço</dt>
-              <dd>Av. Principal, 1200</dd>
-            </div>
-            <div>
-              <dt>Descrição</dt>
-              <dd>Comida leve, saborosa e feita com cuidado.</dd>
+              <dd>{profileValue(entrepreneur.phone)}</dd>
             </div>
           </dl>
         </section>
 
         <div className="profile-side-column">
           <section className="profile-hours-card" aria-labelledby="profile-hours-title">
-            <h2 id="profile-hours-title">Funcionamento</h2>
+            <h2 id="profile-hours-title">Resumo do perfil</h2>
             <dl>
-              <div><dt>Segunda a sexta</dt><dd>11h–22h</dd></div>
-              <div><dt>Sábado</dt><dd>11h–23h</dd></div>
-              <div><dt>Domingo</dt><dd>Fechado</dd></div>
+              <div>
+                <dt>Estabelecimento</dt>
+                <dd>{business.displayName ? 'Informado' : 'Pendente'}</dd>
+              </div>
+              <div>
+                <dt>Contato preferencial</dt>
+                <dd>{contactMethod}</dd>
+              </div>
+              <div>
+                <dt>Endereço</dt>
+                <dd>{business.address.city ? 'Informado' : 'Pendente'}</dd>
+              </div>
             </dl>
           </section>
 

@@ -1,8 +1,10 @@
 import React, { useRef, useState } from 'react';
 import BrandLink from '../components/BrandLink.jsx';
+import { saveEntrepreneurProfile } from './entrepreneurProfileStorage.js';
 
 export default function AccountPage() {
   const [method, setMethod] = useState('phone');
+  const [status, setStatus] = useState('');
   const passwordConfirmRef = useRef(null);
 
   function submitAccount(event) {
@@ -18,6 +20,21 @@ export default function AccountPage() {
     );
 
     if (!form.reportValidity()) return;
+    const formData = new FormData(form);
+    try {
+      saveEntrepreneurProfile({
+        entrepreneur: {
+          name: String(formData.get('ownerName') || '').trim(),
+          email: String(formData.get('email') || '').trim(),
+          phone: String(formData.get('phone') || '').trim(),
+          preferredContact: method,
+        },
+      });
+    } catch (error) {
+      console.error('Não foi possível salvar o perfil do empreendedor.', error);
+      setStatus('Não foi possível salvar os dados do perfil neste navegador.');
+      return;
+    }
     window.location.href = './cadastro-estabelecimento.html';
   }
 
@@ -30,6 +47,19 @@ export default function AccountPage() {
       <main className="account-main">
         <form className="account-form" id="account-form" onSubmit={submitAccount}>
           <h1 className="account-title">Crie uma conta</h1>
+
+          <label className="visually-hidden" htmlFor="account-owner-name">
+            Nome completo
+          </label>
+          <input
+            className="account-input"
+            id="account-owner-name"
+            name="ownerName"
+            type="text"
+            placeholder="Nome completo"
+            autoComplete="name"
+            required
+          />
 
           <div className="contact-methods" role="group" aria-label="Método de contato">
             <button
@@ -137,8 +167,8 @@ export default function AccountPage() {
           <button className="account-next" type="submit">
             Próximo
           </button>
-          <p className="account-status" role="note">
-            Protótipo: seus dados não serão enviados nem salvos.
+          <p className="account-status" role="alert" hidden={!status}>
+            {status}
           </p>
           <p className="account-login">
             Já tem uma conta? <span>Entrar aqui</span>

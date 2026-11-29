@@ -1,9 +1,30 @@
-import React from 'react';
+import React, { useState } from 'react';
 import BrandLink from '../components/BrandLink.jsx';
+import {
+  readEntrepreneurProfile,
+  saveEntrepreneurProfile,
+} from './entrepreneurProfileStorage.js';
 
 export default function BusinessDetailsPage() {
+  const [profile] = useState(readEntrepreneurProfile);
+  const [status, setStatus] = useState('');
+
   function continueToProgram(event) {
     event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    try {
+      saveEntrepreneurProfile({
+        business: {
+          cnpj: String(formData.get('cnpj') || '').trim(),
+          legalName: String(formData.get('legalName') || '').trim(),
+          category: String(formData.get('category') || '').trim(),
+        },
+      });
+    } catch (error) {
+      console.error('Não foi possível salvar os dados complementares do estabelecimento.', error);
+      setStatus('Não foi possível salvar os dados do perfil neste navegador.');
+      return;
+    }
     window.location.href = './programa-parceria.html';
   }
 
@@ -18,6 +39,7 @@ export default function BusinessDetailsPage() {
           className="business-form business-details-form"
           id="additional-business-form"
           onSubmit={continueToProgram}
+          onChange={() => setStatus('')}
         >
           <h1 className="business-title">
             Preencha mais informações
@@ -27,6 +49,7 @@ export default function BusinessDetailsPage() {
           <p className="business-intro">
             Preencha as informações a seguir para gerar a página do seu estabelecimento virtual
           </p>
+          {status && <p className="business-prototype-note" role="alert">{status}</p>}
 
           <div className="business-details-fields">
             <label className="business-field" htmlFor="business-cnpj">
@@ -40,6 +63,7 @@ export default function BusinessDetailsPage() {
                 autoComplete="off"
                 placeholder="00.000.000/0000-00"
                 maxLength={18}
+                defaultValue={profile.business.cnpj}
               />
             </label>
 
@@ -51,6 +75,7 @@ export default function BusinessDetailsPage() {
                 name="legalName"
                 type="text"
                 autoComplete="organization"
+                defaultValue={profile.business.legalName}
               />
             </label>
 
@@ -65,6 +90,7 @@ export default function BusinessDetailsPage() {
                 name="category"
                 type="text"
                 placeholder="Categoria principal"
+                defaultValue={profile.business.category}
               />
             </label>
           </div>

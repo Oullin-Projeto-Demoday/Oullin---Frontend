@@ -1,7 +1,7 @@
 const demoSource = {
   type: 'demo-simulated',
   name: 'Catálogo local',
-  reference: 'Valores ilustrativos; não oficiais.',
+  reference: 'Fonte local; valores não verificados.',
   verified: false,
   version: '1.0',
 };

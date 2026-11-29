@@ -218,6 +218,13 @@ html, body { margin: 0; min-height: 100%; }
 .profile-details-card { padding: 30px 28px; }
 .profile-restaurant-heading { display: flex; align-items: center; gap: 24px; margin: 0 0 30px 5px; }
 .profile-restaurant-heading img { width: 68px; height: 68px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; }
+.profile-avatar-placeholder { display: grid; width: 68px; height: 68px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #fff0df; color: #e87500; font-size: 25px; font-weight: 700; }
+.profile-image-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.profile-image-actions button { padding: 6px 10px; border: 1px solid #e87500; border-radius: 6px; background: #fff; color: #a64e00; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.profile-image-actions button:disabled { cursor: wait; opacity: .65; }
+.profile-image-status, .profile-image-error { margin: 0 0 16px; font-size: 13px; }
+.profile-image-status { color: #236b3b; }
+.profile-image-error { color: #a12622; }
 .profile-restaurant-heading h2 { margin: 0 0 8px; color: #17191c; font-size: 19px; }
 .profile-restaurant-heading p { margin: 0 0 8px; font-size: 15px; }
 .profile-restaurant-heading strong { display: block; font-size: 14px; }

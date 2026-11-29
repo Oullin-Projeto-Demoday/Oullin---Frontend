@@ -36,6 +36,7 @@ export function buildEntrepreneurProfilePayload(profile = {}) {
       legalName: stringValue(business.legalName).trim(),
       cnpj: stringValue(business.cnpj).trim(),
       category: stringValue(business.category).trim(),
+      imageDataUrl: stringValue(business.imageDataUrl),
       address: Object.fromEntries(
         Object.keys(emptyAddress).map((field) => [
           field,

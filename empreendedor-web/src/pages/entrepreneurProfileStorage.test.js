@@ -32,6 +32,7 @@ test('merges signup steps into a backend-ready entrepreneur profile', () => {
     business: {
       displayName: ' Marmitas da Ana ',
       category: 'Refeições',
+      imageDataUrl: 'data:image/jpeg;base64,abc123',
       address: { city: 'São Paulo', state: 'SP' },
     },
   }, storage);
@@ -46,6 +47,7 @@ test('merges signup steps into a backend-ready entrepreneur profile', () => {
   assert.equal(profile.entrepreneur.name, 'Ana Silva');
   assert.equal(profile.entrepreneur.email, 'ana@example.com');
   assert.equal(profile.business.displayName, 'Marmitas da Ana');
+  assert.equal(profile.business.imageDataUrl, 'data:image/jpeg;base64,abc123');
   assert.equal(profile.business.address.city, 'São Paulo');
   assert.equal(profile.business.address.state, 'SP');
   assert.equal(profile.business.legalName, 'Ana Silva Refeições');

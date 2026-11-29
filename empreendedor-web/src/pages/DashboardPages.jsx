@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import BrandLink from '../components/BrandLink.jsx';
 import browniePlaceholder from '../../assets/brownie-placeholder.svg';
 import orangeJuicePlaceholder from '../../assets/orange-juice.svg';
@@ -6,7 +6,6 @@ import veganMealImage from '../../assets/marmita-vegana.png';
 import fishMealImage from '../../assets/marmita-peixe.png';
 import chickenMealImage from '../../assets/frango-parmegiana.png';
 import mushroomMealImage from '../../assets/marmita-cogumelos.png';
-import restaurantAvatar from '../../assets/saudavel-life-avatar.png';
 import tituHelpMascot from '../../assets/titu-help.png';
 import tituWelcomeMascot from '../../assets/titu-welcome.png';
 import snackImage from '../../../mobile/assets/food-veggie-burger-card.png';
@@ -15,7 +14,10 @@ import {
   getDietaryFilterLabels,
   getDietaryFilterStyle,
 } from './dietaryFilters.js';
-import { readEntrepreneurProfile } from './entrepreneurProfileStorage.js';
+import {
+  readEntrepreneurProfile,
+  saveEntrepreneurProfile,
+} from './entrepreneurProfileStorage.js';
 
 const salesBars = [
   16, 21, 18, 27, 23, 34, 26, 44, 29, 54, 36, 63, 49, 73, 56, 82, 66, 93,
@@ -553,14 +555,105 @@ function profileAddress(address) {
   ].filter(Boolean).join(' · ') || 'Não informado';
 }
 
+function readImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(new Error('Não foi possível ler o arquivo selecionado.'));
+    };
+    reader.onerror = () => reject(new Error('Não foi possível ler o arquivo selecionado.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function createProfileImageDataUrl(file) {
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error('Escolha uma imagem JPG, PNG ou WebP.');
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    throw new Error('A imagem deve ter no máximo 8 MB.');
+  }
+
+  const source = await readImageFile(file);
+  const image = await new Promise((resolve, reject) => {
+    const loadedImage = new Image();
+    loadedImage.onload = () => resolve(loadedImage);
+    loadedImage.onerror = () => reject(new Error('O arquivo selecionado não é uma imagem válida.'));
+    loadedImage.src = source;
+  });
+  const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Não foi possível preparar a imagem neste navegador.');
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  const imageDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+  if (imageDataUrl.length > 450_000) {
+    throw new Error('A imagem ainda ficou muito grande. Escolha outra imagem.');
+  }
+  return imageDataUrl;
+}
+
 function ProfilePage() {
-  const profile = readEntrepreneurProfile();
+  const [profile, setProfile] = useState(readEntrepreneurProfile);
+  const [imageStatus, setImageStatus] = useState('');
+  const [imageError, setImageError] = useState('');
+  const [isSavingImage, setIsSavingImage] = useState(false);
+  const fileInputRef = useRef(null);
   const { entrepreneur, business } = profile;
   const contactMethod = entrepreneur.preferredContact === 'email'
     ? 'E-mail'
     : entrepreneur.preferredContact === 'phone'
       ? 'Telefone'
       : 'Não informado';
+
+  async function updateProfileImage(event) {
+    const input = event.currentTarget;
+    const [file] = input.files || [];
+    input.value = '';
+    if (!file) return;
+
+    setIsSavingImage(true);
+    setImageStatus('');
+    setImageError('');
+    try {
+      const imageDataUrl = await createProfileImageDataUrl(file);
+      const updatedProfile = saveEntrepreneurProfile({
+        business: { imageDataUrl },
+      });
+      setProfile(updatedProfile);
+      setImageStatus('Imagem do estabelecimento atualizada.');
+    } catch (error) {
+      console.error('Não foi possível atualizar a imagem do estabelecimento.', error);
+      setImageError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível salvar a imagem neste navegador.',
+      );
+    } finally {
+      setIsSavingImage(false);
+    }
+  }
+
+  function removeProfileImage() {
+    try {
+      const updatedProfile = saveEntrepreneurProfile({
+        business: { imageDataUrl: '' },
+      });
+      setProfile(updatedProfile);
+      setImageStatus('Imagem removida.');
+      setImageError('');
+    } catch (error) {
+      console.error('Não foi possível remover a imagem do estabelecimento.', error);
+      setImageError('Não foi possível atualizar o perfil neste navegador.');
+    }
+  }
 
   return (
     <main className="main profile-page">
@@ -580,16 +673,49 @@ function ProfilePage() {
       <div className="profile-content-grid">
         <section className="profile-details-card" aria-label="Dados do restaurante">
           <header className="profile-restaurant-heading">
-            <img
-              src={restaurantAvatar}
-              alt={`Logo de ${business.displayName || 'seu estabelecimento'}`}
-            />
+            {business.imageDataUrl ? (
+              <img
+                src={business.imageDataUrl}
+                alt={`Imagem de ${business.displayName || 'seu estabelecimento'}`}
+              />
+            ) : (
+              <div className="profile-avatar-placeholder" aria-hidden="true">
+                {(business.displayName.trim()[0] || 'O').toLocaleUpperCase('pt-BR')}
+              </div>
+            )}
             <div>
               <h2>{business.displayName || 'Seu estabelecimento'}</h2>
               <p>{business.category || 'Categoria não informada'}</p>
               <strong>{business.displayName ? 'Dados cadastrados' : 'Perfil incompleto'}</strong>
+              <div className="profile-image-actions">
+                <input
+                  ref={fileInputRef}
+                  className="visually-hidden"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-label="Selecionar logo ou foto do estabelecimento"
+                  disabled={isSavingImage}
+                  onChange={updateProfileImage}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isSavingImage}
+                >
+                  {isSavingImage
+                    ? 'Salvando imagem...'
+                    : business.imageDataUrl ? 'Trocar imagem' : 'Adicionar imagem'}
+                </button>
+                {business.imageDataUrl && (
+                  <button type="button" onClick={removeProfileImage} disabled={isSavingImage}>
+                    Remover
+                  </button>
+                )}
+              </div>
             </div>
           </header>
+          {imageStatus && <p className="profile-image-status" role="status">{imageStatus}</p>}
+          {imageError && <p className="profile-image-error" role="alert">{imageError}</p>}
           <dl className="profile-fields">
             <div>
               <dt>Responsável</dt>

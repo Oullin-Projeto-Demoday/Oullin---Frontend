@@ -1009,12 +1009,12 @@ const styles = StyleSheet.create({
   },
   foodCard: {
     marginRight: size(12),
-    width: size(110),
+    width: size(126),
   },
   foodImageWrap: {
     backgroundColor: '#F7F7F7',
     borderRadius: size(9),
-    height: size(110),
+    height: size(118),
     overflow: 'hidden',
     width: '100%',
   },

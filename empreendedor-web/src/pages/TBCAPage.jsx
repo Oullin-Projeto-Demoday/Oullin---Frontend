@@ -178,13 +178,8 @@ function PreviewDialog({ ingredient, onClose }) {
               ))}
             </tbody>
           </table>
-          <p className="tbca-preview-source">
-            Fonte: {normalized.source.name} · Referência: {normalized.source.reference || 'não informada'}
-          </p>
           <p className="tbca-app-preview-empty">
-            {normalized.source.type === 'demo-simulated'
-              ? 'Fonte local · valores não verificados.'
-              : 'Valores ausentes permanecem indisponíveis e não são estimados.'}
+            Valores ausentes permanecem indisponíveis e não são estimados.
           </p>
           <footer className="mobile-preview-actions">
             <button type="button" onClick={onClose}>Fechar prévia</button>
@@ -288,9 +283,7 @@ function FoodResult({ food, isSelected, onSelect }) {
         <span>
           {getPreparationLabel(food.preparationState)} · {food.category || 'Categoria não informada'}
         </span>
-        <small>{source.type === 'demo-simulated'
-          ? 'Fonte local · valores não verificados'
-          : source.name || 'Origem não informada'}</small>
+        <small>{source.name || 'Origem não informada'}</small>
         {preparationMismatch && (
           <small className="is-mismatch">
             Este alimento tem outro preparo. Ajuste o filtro para selecioná-lo.
@@ -615,7 +608,6 @@ export default function TBCAPage({
           <section className="tbca-search-panel" aria-labelledby="tbca-search-title">
             <h2 id="tbca-search-title">Encontre um ingrediente</h2>
             <p>Digite o nome do alimento ou escolha um resultado da lista.</p>
-            <p className="tbca-demo-catalog-note">Fonte local · valores não verificados</p>
             <form onSubmit={submitSearch}>
               <label>
                 <span>Nome do ingrediente</span>

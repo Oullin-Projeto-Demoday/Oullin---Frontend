@@ -246,9 +246,6 @@ export default function TechnicalSheetPage() {
             </p>
             <h1>Ficha técnica</h1>
             <p>Digite a quantidade dos ingredientes. Os valores são calculados automaticamente.</p>
-            {ingredients.some((ingredient) => ingredient.source.type === 'demo-simulated') && (
-              <span className="technical-demo-note">Fonte local · valores não verificados</span>
-            )}
           </div>
           <button type="button" onClick={() => setPreviewOpen(true)}>Pré-visualizar no app</button>
         </header>

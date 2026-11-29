@@ -728,6 +728,9 @@ export default function AddressScreen({
     );
   }, [addresses, search]);
   const selectedAddress = addresses.find((address) => address.id === selectedId);
+  const incompleteAddressSearch =
+    searchError.startsWith('Informe o endereço') ||
+    searchError.startsWith('Inclua a cidade/UF');
 
   function openEditor(address = null) {
     setEditingAddress(address);
@@ -1072,7 +1075,9 @@ export default function AddressScreen({
             ))
           ) : (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyTitle}>Nenhuma rua encontrada</Text>
+              <Text style={styles.emptyTitle}>
+                {incompleteAddressSearch ? 'Endereço incompleto' : 'Nenhuma rua encontrada'}
+              </Text>
               <Text style={styles.emptyText}>
                 {searchError ||
                   'Não encontramos esse número exato. Confira rua, número e cidade/UF, ou cadastre o endereço manualmente.'}

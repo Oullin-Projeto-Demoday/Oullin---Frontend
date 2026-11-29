@@ -179,6 +179,7 @@ const FOOD_CARDS = [
     name: 'Batata frita',
     category: 'Porções',
     image: require('./assets/food-fries-card.png'),
+    detailImage: require('./assets/details/food-fries.png'),
     backgroundColor: '#A85A18',
   },
   {
@@ -187,6 +188,7 @@ const FOOD_CARDS = [
     name: 'Pastel de feira',
     category: 'Salgados',
     image: require('./assets/food-pastel-card.png'),
+    detailImage: require('./assets/details/food-pastel.png'),
     backgroundColor: '#B46B20',
   },
   {
@@ -203,6 +205,7 @@ const FOOD_CARDS = [
     name: 'Pizza marguerita',
     category: 'Pizza',
     image: require('./assets/food-pizza-card.png'),
+    detailImage: require('./assets/details/pizza-margherita.png'),
     backgroundColor: '#9A3A25',
   },
   {
@@ -211,6 +214,7 @@ const FOOD_CARDS = [
     name: 'Refrigerante de cola',
     category: 'Bebidas',
     image: require('./assets/drink-cola-card.png'),
+    detailImage: require('./assets/details/drink-cola.png'),
     backgroundColor: '#872928',
   },
   {
@@ -219,6 +223,7 @@ const FOOD_CARDS = [
     name: 'Refrigerante cola zero',
     category: 'Bebidas',
     image: require('./assets/drink-cola-zero-card.png'),
+    detailImage: require('./assets/details/drink-cola-zero.png'),
     backgroundColor: '#333333',
   },
   {
@@ -227,6 +232,7 @@ const FOOD_CARDS = [
     name: 'Marmita de frango',
     category: 'Marmitas',
     image: require('./assets/marmita-detail-frango.png'),
+    detailImage: require('./assets/details/marmita-frango-ana.png'),
     backgroundColor: '#7B5933',
   },
   {
@@ -235,6 +241,7 @@ const FOOD_CARDS = [
     name: 'Marmita de legumes',
     category: 'Marmitas',
     image: require('./assets/marmita-card-salada.png'),
+    detailImage: require('./assets/details/marmita-legumes.png'),
     backgroundColor: '#477044',
   },
   {
@@ -243,6 +250,7 @@ const FOOD_CARDS = [
     name: 'Marmita caseira',
     category: 'Marmitas',
     image: require('./assets/marmita-card-caseira.png'),
+    detailImage: require('./assets/details/marmita-caseira-ana.png'),
     backgroundColor: '#76513C',
   },
 ];
@@ -268,7 +276,7 @@ const SEARCH_RESULT_PRODUCTS = [
     description: 'Arroz, feijão, frango grelhado e legumes da estação.',
     restaurantLabel: 'restaurante',
     image: require('./assets/search-result-store-marmitas-ju.png'),
-    detailImage: require('./assets/marmita-detail-frango.png'),
+    detailImage: require('./assets/details/marmita-frango-jo.png'),
   },
   {
     id: 'batata-cozida',
@@ -312,7 +320,7 @@ const SEARCH_RESULT_PRODUCTS = [
     description: 'Brigadeiro de chocolate com cobertura granulada.',
     restaurantLabel: 'restaurante',
     image: require('./assets/search-result-store-doce-abraco.png'),
-    detailImage: require('./assets/dessert-photo.jpg'),
+    detailImage: require('./assets/details/brigadeiro.png'),
   },
   {
     id: 'bife-acebolado',
@@ -323,7 +331,7 @@ const SEARCH_RESULT_PRODUCTS = [
     description: 'Bife grelhado com cebola dourada e temperos.',
     restaurantLabel: 'restaurante',
     image: require('./assets/search-result-store-outback.png'),
-    detailImage: require('./assets/burger-photo.jpg'),
+    detailImage: require('./assets/details/steak-acebolado.png'),
   },
   {
     id: 'cafe-da-manha',
@@ -656,6 +664,7 @@ const SAUDAVEL_LIFE_CHICKEN_RECOMMENDATIONS = [
     ingredients: 'Frango, arroz, feijão e temperos. Confirme ingredientes e alergênicos com a loja.',
     utensils: 'Grelha ou frigideira, panela, pegadores e utensílios de montagem.',
     image: require('./assets/restaurant-search-marmitas-ju-1.png'),
+    detailImage: require('./assets/details/marmita-frango-jo.png'),
     filters: SAUDAVEL_LIFE_CHICKEN_FILTERS,
     dietaryCompatibility: { glutenFree: true, lactoseFree: true },
   },
@@ -668,6 +677,7 @@ const SAUDAVEL_LIFE_CHICKEN_RECOMMENDATIONS = [
     ingredients: 'Legumes, arroz integral e grão-de-bico. Confirme preparo e contaminação cruzada com a loja.',
     utensils: 'Panelas, escumadeira e utensílios de montagem.',
     image: require('./assets/restaurant-search-marmitas-ju-3.png'),
+    detailImage: require('./assets/details/marmita-legumes.png'),
     filters: ['Vegano', 'Vegetariano', 'Sem glúten', 'Sem lactose'],
     dietaryCompatibility: {
       vegan: true,
@@ -685,6 +695,7 @@ const SAUDAVEL_LIFE_CHICKEN_RECOMMENDATIONS = [
     ingredients: 'A composição varia conforme o prato do dia. Consulte a loja para confirmar ingredientes e alergênicos.',
     utensils: 'Panelas, pegadores e utensílios de montagem.',
     image: require('./assets/restaurant-search-marmitas-ju-2.png'),
+    detailImage: require('./assets/details/marmita-carne-pure-jo.png'),
   },
 ];
 
@@ -698,6 +709,7 @@ const RESTAURANT_MEALS = [
     ingredients: 'Arroz, frango, legumes e temperos. Confirme a composição e os alergênicos com a loja.',
     utensils: 'Panelas, pegadores e utensílios de montagem.',
     image: require('./assets/marmita-detail-frango.png'),
+    detailImage: require('./assets/details/marmita-frango-jo.png'),
     filters: SAUDAVEL_LIFE_CHICKEN_FILTERS,
     dietaryCompatibility: { glutenFree: true, lactoseFree: true },
     features: SAUDAVEL_LIFE_CHICKEN_FEATURES,
@@ -710,6 +722,7 @@ const RESTAURANT_MEALS = [
     ingredients: 'Legumes, arroz integral e grão-de-bico. Confirme preparo e risco de contaminação cruzada com a loja.',
     utensils: 'Panelas, escumadeira e utensílios de montagem.',
     image: require('./assets/marmita-card-salada.png'),
+    detailImage: require('./assets/details/marmita-legumes.png'),
     filters: ['Vegano', 'Vegetariano', 'Sem glúten', 'Sem lactose'],
     dietaryCompatibility: {
       vegan: true,
@@ -725,6 +738,7 @@ const RESTAURANT_MEALS = [
     ingredients: 'A composição varia conforme o prato do dia. Consulte a loja para confirmar ingredientes e alergênicos.',
     utensils: 'Panelas, pegadores e utensílios de montagem.',
     image: require('./assets/marmita-card-caseira.png'),
+    detailImage: require('./assets/details/marmita-caseira-ana.png'),
   },
 ];
 
@@ -749,8 +763,15 @@ const RESTAURANT_FOODS = [
   },
 ];
 
-function makeMenuItem(name, price, description, image) {
-  return { name, detailName: name, price, description, image };
+function makeMenuItem(name, price, description, image, detailImage) {
+  return {
+    name,
+    detailName: name,
+    price,
+    description,
+    image,
+    ...(detailImage ? { detailImage } : {}),
+  };
 }
 
 const UNCONFIRMED_FOOD_SAFETY = {
@@ -777,7 +798,13 @@ export const RESTAURANT_DIRECTORY = [
     sections: [{
       title: 'Lanches',
       items: [
-        makeMenuItem('Lanche Natural', 'R$ 24,90', 'Lanche natural preparado pela loja.', require('./assets/subway-logo.png')),
+        makeMenuItem(
+          'Lanche Natural',
+          'R$ 24,90',
+          'Lanche natural preparado pela loja.',
+          require('./assets/subway-logo.png'),
+          require('./assets/burger-photo.jpg'),
+        ),
       ],
     }],
   },
@@ -786,7 +813,7 @@ export const RESTAURANT_DIRECTORY = [
     name: 'Marmitas da Jô',
     verified: true,
     image: require('./assets/search-result-store-marmitas-ju.png'),
-    heroImage: require('./assets/restaurant-search-marmitas-ju-1.png'),
+    heroImage: require('./assets/details/marmita-frango-jo.png'),
     rating: '4,8 (452)',
     deliveryTime: '40-50 min',
     deliveryFee: 'R$ 5,99',
@@ -805,6 +832,7 @@ export const RESTAURANT_DIRECTORY = [
             'R$ 15,99',
             'Frango ao molho acompanhado de arroz e legumes.',
             require('./assets/restaurant-search-marmitas-ju-1.png'),
+            require('./assets/details/marmita-frango-jo.png'),
           ),
           ingredients: 'Frango, arroz, legumes e molho da casa. Consulte a loja para confirmar temperos e alergênicos.',
           utensils: 'Panela ou frigideira, pegadores e utensílios de montagem.',
@@ -816,6 +844,7 @@ export const RESTAURANT_DIRECTORY = [
             'R$ 15,99',
             'Carne moída com purê de batata e arroz.',
             require('./assets/restaurant-search-marmitas-ju-2.png'),
+            require('./assets/details/marmita-carne-pure-jo.png'),
           ),
           ingredients: 'Carne moída, batata, arroz e temperos. Confirme com a loja os ingredientes do purê.',
           utensils: 'Panelas, colher ou espátula e utensílios de montagem.',
@@ -827,6 +856,7 @@ export const RESTAURANT_DIRECTORY = [
             'R$ 15,99',
             'Frango acompanhado de arroz e legumes variados.',
             require('./assets/restaurant-search-marmitas-ju-3.png'),
+            require('./assets/details/marmita-frango-legumes-jo.png'),
           ),
           ingredients: 'Frango, arroz, legumes e temperos. Consulte a loja sobre ingredientes e alergênicos.',
           utensils: 'Frigideira, panela, pegadores e utensílios de montagem.',
@@ -839,7 +869,7 @@ export const RESTAURANT_DIRECTORY = [
     name: 'Doce Abraço',
     verified: true,
     image: require('./assets/search-result-store-doce-abraco.png'),
-    heroImage: require('./assets/restaurant-search-doce-abraco-1.png'),
+    heroImage: require('./assets/details/brigadeiro.png'),
     rating: '4,8 (452)',
     deliveryTime: '40-50 min',
     deliveryFee: 'R$ 5,99',
@@ -858,6 +888,7 @@ export const RESTAURANT_DIRECTORY = [
             'R$ 24,99',
             'Brigadeiros de chocolate com cobertura granulada; receita demonstrativa.',
             require('./assets/restaurant-search-doce-abraco-1.png'),
+            require('./assets/details/brigadeiro.png'),
           ),
           ingredients: 'Cacau ou chocolate, leite ou leite condensado e cobertura. Confirme adoçantes, ingredientes e alergênicos com a loja.',
           utensils: 'Panela, espátula, tigela e utensílios para porcionar e servir.',
@@ -869,6 +900,7 @@ export const RESTAURANT_DIRECTORY = [
             'R$ 15,99',
             'Bolo de chocolate coberto com frutas vermelhas; composição demonstrativa.',
             require('./assets/restaurant-search-doce-abraco-2.png'),
+            require('./assets/details/cake-berries.png'),
           ),
           ingredients: 'Massa de bolo, chocolate e frutas vermelhas. Confirme com a loja a receita, coberturas e alergênicos.',
           utensils: 'Tigelas de preparo, forma, espátula e utensílios para cortar e servir.',
@@ -880,6 +912,7 @@ export const RESTAURANT_DIRECTORY = [
             'R$ 15,99',
             'Donuts com cobertura de chocolate e confeitos; composição demonstrativa.',
             require('./assets/restaurant-search-doce-abraco-3.png'),
+            require('./assets/details/donuts.png'),
           ),
           ingredients: 'Massa, chocolate e confeitos. Confirme com a loja a receita, ingredientes e alergênicos.',
           utensils: 'Tigelas, espátula, assadeira ou fritadeira e utensílios para decorar e servir.',
@@ -933,7 +966,13 @@ export const RESTAURANT_DIRECTORY = [
       items: [
         makeMenuItem('Burger da casa', 'R$ 28,90', 'Hambúrguer artesanal com queijo e molho da casa.', require('./assets/burger-photo.jpg')),
         makeMenuItem('Burger vegetariano', 'R$ 24,90', 'Hambúrguer vegetariano com salada fresca.', require('./assets/food-veggie-burger-card.png')),
-        makeMenuItem('Batata crocante', 'R$ 12,00', 'Batatas douradas e crocantes.', require('./assets/food-fries-card.png')),
+        makeMenuItem(
+          'Batata crocante',
+          'R$ 12,00',
+          'Batatas douradas e crocantes.',
+          require('./assets/food-fries-card.png'),
+          require('./assets/details/food-fries.png'),
+        ),
       ],
     }],
   },
@@ -960,8 +999,20 @@ export const RESTAURANT_DIRECTORY = [
       title: 'Pizzas',
       items: [
         makeMenuItem('Pizza da Vila', 'R$ 38,90', 'Pizza artesanal preparada com ingredientes frescos.', require('./assets/pizza-photo.jpg')),
-        makeMenuItem('Pizza marguerita', 'R$ 34,90', 'Molho de tomate, queijo, tomate e manjericão.', require('./assets/food-pizza-card.png')),
-        makeMenuItem('Pizza especial', 'R$ 42,90', 'Uma combinação especial da casa.', require('./assets/promo-pizza.png')),
+        makeMenuItem(
+          'Pizza marguerita',
+          'R$ 34,90',
+          'Molho de tomate, queijo, tomate e manjericão.',
+          require('./assets/food-pizza-card.png'),
+          require('./assets/details/pizza-margherita.png'),
+        ),
+        makeMenuItem(
+          'Pizza especial',
+          'R$ 42,90',
+          'Uma combinação especial da casa.',
+          require('./assets/promo-pizza.png'),
+          require('./assets/details/pizza-special.png'),
+        ),
       ],
     }],
   },
@@ -994,7 +1045,7 @@ export const RESTAURANT_DIRECTORY = [
     id: 'marmitas-da-ana',
     name: 'Marmitas da Ana',
     image: require('./assets/marmita-detail-frango.png'),
-    heroImage: require('./assets/marmita-detail-frango.png'),
+    heroImage: require('./assets/details/marmita-frango-ana.png'),
     rating: '4,8 (156 avaliações)',
     deliveryTime: '25–40 min',
     minimumOrder: 'R$ 18,00',
@@ -1009,9 +1060,27 @@ export const RESTAURANT_DIRECTORY = [
     sections: [{
       title: 'Marmitas',
       items: [
-        makeMenuItem('Marmita de frango', 'R$ 15,99', 'Frango grelhado, arroz e feijão.', require('./assets/marmita-detail-frango.png')),
-        makeMenuItem('Frango com legumes', 'R$ 15,99', 'Frango acompanhado de legumes variados.', require('./assets/marmita-card-salada.png')),
-        makeMenuItem('Marmita caseira', 'R$ 18,99', 'Refeição completa preparada no dia.', require('./assets/marmita-card-caseira.png')),
+        makeMenuItem(
+          'Marmita de frango',
+          'R$ 15,99',
+          'Frango grelhado, arroz e feijão.',
+          require('./assets/marmita-detail-frango.png'),
+          require('./assets/details/marmita-frango-ana.png'),
+        ),
+        makeMenuItem(
+          'Frango com legumes',
+          'R$ 15,99',
+          'Frango acompanhado de legumes variados.',
+          require('./assets/marmita-card-salada.png'),
+          require('./assets/details/marmita-frango-legumes-ana.png'),
+        ),
+        makeMenuItem(
+          'Marmita caseira',
+          'R$ 18,99',
+          'Refeição completa preparada no dia.',
+          require('./assets/marmita-card-caseira.png'),
+          require('./assets/details/marmita-caseira-ana.png'),
+        ),
       ],
     }],
   },
@@ -1059,9 +1128,27 @@ export const RESTAURANT_DIRECTORY = [
     sections: [{
       title: 'Doces especiais',
       items: [
-        makeMenuItem('Doce da casa', 'R$ 12,99', 'Sobremesa preparada artesanalmente.', require('./assets/dessert-photo.jpg')),
-        makeMenuItem('Pastel doce', 'R$ 8,99', 'Massa dourada com recheio doce.', require('./assets/food-pastel-card.png')),
-        makeMenuItem('Sobremesa especial', 'R$ 14,99', 'Uma sobremesa especial para adoçar o dia.', require('./assets/promo-dessert.png')),
+        makeMenuItem(
+          'Doce da casa',
+          'R$ 12,99',
+          'Sobremesa preparada artesanalmente.',
+          require('./assets/dessert-photo.jpg'),
+          require('./assets/details/dessert-chocolate-roll.png'),
+        ),
+        makeMenuItem(
+          'Pastel doce',
+          'R$ 8,99',
+          'Massa dourada com recheio doce.',
+          require('./assets/food-pastel-card.png'),
+          require('./assets/details/food-pastel.png'),
+        ),
+        makeMenuItem(
+          'Sobremesa especial',
+          'R$ 14,99',
+          'Uma sobremesa especial para adoçar o dia.',
+          require('./assets/promo-dessert.png'),
+          require('./assets/details/dessert-berry-roll.png'),
+        ),
       ],
     }],
   },
@@ -1085,7 +1172,13 @@ export const RESTAURANT_DIRECTORY = [
       title: 'Massas',
       items: [
         makeMenuItem('Massa da casa', 'R$ 18,99', 'Massa preparada com molho e ingredientes frescos.', require('./assets/pasta-photo.jpg')),
-        makeMenuItem('Penne especial', 'R$ 22,99', 'Penne servido com molho especial da casa.', require('./assets/promo-pasta.png')),
+        makeMenuItem(
+          'Penne especial',
+          'R$ 22,99',
+          'Penne servido com molho especial da casa.',
+          require('./assets/promo-pasta.png'),
+          require('./assets/details/pasta-penne.png'),
+        ),
         makeMenuItem('Lasanha caseira', 'R$ 24,99', 'Lasanha preparada no forno.', require('./assets/pasta-photo.jpg')),
       ],
     }],
@@ -1113,8 +1206,20 @@ export const RESTAURANT_DIRECTORY = [
       title: 'Bebidas',
       items: [
         makeMenuItem('Suco natural', 'R$ 9,99', 'Suco gelado para acompanhar sua refeição.', require('./assets/drink-photo.jpg')),
-        makeMenuItem('Refrigerante cola', 'R$ 6,99', 'Bebida gelada.', require('./assets/drink-cola-card.png')),
-        makeMenuItem('Refrigerante zero', 'R$ 6,99', 'Bebida gelada sem açúcar.', require('./assets/drink-cola-zero-card.png')),
+        makeMenuItem(
+          'Refrigerante cola',
+          'R$ 6,99',
+          'Bebida gelada.',
+          require('./assets/drink-cola-card.png'),
+          require('./assets/details/drink-cola.png'),
+        ),
+        makeMenuItem(
+          'Refrigerante zero',
+          'R$ 6,99',
+          'Bebida gelada sem açúcar.',
+          require('./assets/drink-cola-zero-card.png'),
+          require('./assets/details/drink-cola-zero.png'),
+        ),
       ],
     }],
   },
@@ -4226,7 +4331,7 @@ export default function SearchScreen({
           ...food,
           id: `home-main-${food.id || index}`,
           detailName: food.detailName || food.name,
-          detailImage: food.image,
+          detailImage: food.detailImage || food.image,
           image: food.image,
           restaurantImage: restaurant?.image,
           restaurantName: restaurant?.name || food.seller || '',
@@ -4242,7 +4347,7 @@ export default function SearchScreen({
           ...food,
           id: `home-${food.id}`,
           detailName: food.name,
-          detailImage: food.image,
+          detailImage: food.detailImage || food.image,
           image: food.image,
           restaurantImage: restaurant?.image,
           price: Number.isFinite(price) ? `R$ ${price.toFixed(2).replace('.', ',')}` : '',

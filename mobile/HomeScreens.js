@@ -40,15 +40,15 @@ const size = (value) => Math.round(value * scale);
 const HOME_SIDE_GUTTER = 18;
 
 export const FOODS = [
-  { image: require('./assets/food-fries-card.png'), price: 'R$ 40,00', name: 'Batata Frita', detail: 'Porção 300g', seller: 'Mcdonalds', rating: '4,8 (452)', category: 'Porções' },
-  { image: require('./assets/food-pastel-card.png'), price: 'R$ 15,00', name: 'Pastel', detail: 'Queijo, Pizza e Carne', seller: 'Feira', rating: '4,8 (452)', category: 'Salgados' },
+  { image: require('./assets/food-fries-card.png'), detailImage: require('./assets/details/food-fries.png'), price: 'R$ 40,00', name: 'Batata Frita', detail: 'Porção 300g', seller: 'Mcdonalds', rating: '4,8 (452)', category: 'Porções' },
+  { image: require('./assets/food-pastel-card.png'), detailImage: require('./assets/details/food-pastel.png'), price: 'R$ 15,00', name: 'Pastel', detail: 'Queijo, Pizza e Carne', seller: 'Feira', rating: '4,8 (452)', category: 'Salgados' },
   { image: require('./assets/food-veggie-burger-card.png'), price: 'R$ 52,00', name: 'Hambúrguer veg...', detail: 'Pão e hambúrguer vegetal', seller: 'Vegan house', rating: '4,8 (452)', category: 'Hambúrgueres', detailName: 'Hambúrguer vegano' },
-  { image: require('./assets/food-pizza-card.png'), price: 'R$ 45,00', name: 'Pizza grande', detail: 'Marguerita, mus...', seller: 'Habibs', rating: '4,8 (452)', category: 'Pizzas' },
-  { image: require('./assets/drink-cola-card.png'), price: 'R$ 9,00', name: 'Coca cola', detail: '600ml', seller: 'Mercadinho da esquina', rating: '4,8 (452)', category: 'Bebidas' },
-  { image: require('./assets/drink-cola-zero-card.png'), price: 'R$ 6,00', name: 'Coca-Cola Zero', detail: 'Lata 350ml', seller: 'Primus Adega', rating: '4,8 (452)', category: 'Bebidas' },
-  { image: require('./assets/marmita-detail-frango.png'), price: 'R$ 15,99', name: 'Marmita de frango', detail: 'Frango, arroz e feijão', seller: 'Marmitas da Ana', rating: '4,8 (156)', category: 'Marmitas' },
-  { image: require('./assets/marmita-card-salada.png'), price: 'R$ 15,99', name: 'Marmita de legumes', detail: 'Legumes, arroz e grão-de-bico', seller: 'Marmitas da Ana', rating: '4,8 (156)', category: 'Marmitas' },
-  { image: require('./assets/marmita-card-caseira.png'), price: 'R$ 18,99', name: 'Marmita caseira', detail: 'Refeição completa do dia', seller: 'Marmitas da Ana', rating: '4,8 (156)', category: 'Marmitas' },
+  { image: require('./assets/food-pizza-card.png'), detailImage: require('./assets/details/pizza-margherita.png'), price: 'R$ 45,00', name: 'Pizza grande', detail: 'Marguerita, mus...', seller: 'Habibs', rating: '4,8 (452)', category: 'Pizzas' },
+  { image: require('./assets/drink-cola-card.png'), detailImage: require('./assets/details/drink-cola.png'), price: 'R$ 9,00', name: 'Coca cola', detail: '600ml', seller: 'Mercadinho da esquina', rating: '4,8 (452)', category: 'Bebidas' },
+  { image: require('./assets/drink-cola-zero-card.png'), detailImage: require('./assets/details/drink-cola-zero.png'), price: 'R$ 6,00', name: 'Coca-Cola Zero', detail: 'Lata 350ml', seller: 'Primus Adega', rating: '4,8 (452)', category: 'Bebidas' },
+  { image: require('./assets/marmita-detail-frango.png'), detailImage: require('./assets/details/marmita-frango-ana.png'), price: 'R$ 15,99', name: 'Marmita de frango', detail: 'Frango, arroz e feijão', seller: 'Marmitas da Ana', rating: '4,8 (156)', category: 'Marmitas' },
+  { image: require('./assets/marmita-card-salada.png'), detailImage: require('./assets/details/marmita-legumes.png'), price: 'R$ 15,99', name: 'Marmita de legumes', detail: 'Legumes, arroz e grão-de-bico', seller: 'Marmitas da Ana', rating: '4,8 (156)', category: 'Marmitas' },
+  { image: require('./assets/marmita-card-caseira.png'), detailImage: require('./assets/details/marmita-caseira-ana.png'), price: 'R$ 18,99', name: 'Marmita caseira', detail: 'Refeição completa do dia', seller: 'Marmitas da Ana', rating: '4,8 (156)', category: 'Marmitas' },
   { image: require('./assets/sushi-photo.jpg'), price: 'R$ 42,00', name: 'Combinado de sushi', detail: 'Seleção variada da casa', seller: 'Sushi Oullin', rating: '4,9 (180)', category: 'Sushi' },
   { image: require('./assets/salad-photo.jpg'), price: 'R$ 18,99', name: 'Salada da horta', detail: 'Folhas, vegetais e grãos', seller: 'Salada Viva', rating: '4,7 (112)', category: 'Saladas' },
   { image: require('./assets/dessert-photo.jpg'), price: 'R$ 12,99', name: 'Taça de frutas', detail: 'Frutas com creme', seller: 'Doce Cantinho', rating: '4,9 (208)', category: 'Sobremesas' },

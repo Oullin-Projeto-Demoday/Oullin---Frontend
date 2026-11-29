@@ -1,5 +1,3 @@
-const DISMISSED_KEY = 'oullin:pwa-install-dismissed';
-
 let deferredInstallPrompt = null;
 
 if (typeof window !== 'undefined') {
@@ -21,25 +19,6 @@ export function isPwaInstalled() {
     window.matchMedia?.('(display-mode: standalone)').matches ||
     window.matchMedia?.('(display-mode: fullscreen)').matches,
   );
-}
-
-export function shouldOfferPwaInstall() {
-  if (isPwaInstalled()) return false;
-
-  try {
-    return window.localStorage.getItem(DISMISSED_KEY) !== 'true';
-  } catch (error) {
-    console.error('Não foi possível verificar a preferência de instalação do Oullin.', error);
-    return true;
-  }
-}
-
-export function dismissPwaInstall() {
-  try {
-    window.localStorage.setItem(DISMISSED_KEY, 'true');
-  } catch (error) {
-    console.error('Não foi possível salvar a preferência de instalação do Oullin.', error);
-  }
 }
 
 export async function promptPwaInstall() {

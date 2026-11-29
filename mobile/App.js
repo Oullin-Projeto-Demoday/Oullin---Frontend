@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BackHandler,
   Pressable,
@@ -28,9 +28,7 @@ import {
   RegistrationCompleteScreen,
 } from './HomeScreens';
 import OnboardingScreen from './OnboardingScreen';
-import PWAInstallWelcomeScreen from './PWAInstallWelcomeScreen';
 import SearchScreen from './SearchScreen';
-import { dismissPwaInstall, shouldOfferPwaInstall } from './pwaInstallation';
 
 const COLORS = {
   amber: '#FFB400',
@@ -404,9 +402,6 @@ function PlaceholderScreen({ tab }) {
 
 function AppContent() {
   const insets = useSafeAreaInsets();
-  const [showPwaInstallWelcome, setShowPwaInstallWelcome] = useState(
-    () => Platform.OS === 'web' && typeof window !== 'undefined' && shouldOfferPwaInstall(),
-  );
   const [routeStack, setRouteStack] = useState([ROUTES.onboarding]);
   const [selections, setSelections] = useState({});
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
@@ -435,11 +430,6 @@ function AppContent() {
   const statusBarBackground = currentRoute === ROUTES.search
     ? searchStatusBarBackground
     : COLORS.white;
-
-  const continueWithoutInstalling = useCallback(() => {
-    dismissPwaInstall();
-    setShowPwaInstallWelcome(false);
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -536,15 +526,6 @@ function AppContent() {
 
     return () => subscription.remove();
   }, [currentRoute, routeStack]);
-
-  if (showPwaInstallWelcome) {
-    return (
-      <PWAInstallWelcomeScreen
-        firstName={firstName}
-        onContinue={continueWithoutInstalling}
-      />
-    );
-  }
 
   if (currentRoute === ROUTES.onboarding) {
     return (

@@ -3,6 +3,7 @@
     "name": "Oullin",
     "slug": "oullin",
     "version": "1.0.0",
+    "icon": "./assets/koala-web-icon.png",
     "experiments": {
       "baseUrl": "/Oullin---Frontend/cliente"
     },
@@ -53,6 +54,7 @@
     "android": {
       "package": "br.com.oullin.app",
       "adaptiveIcon": {
+        "foregroundImage": "./assets/koala-web-icon.png",
         "backgroundColor": "#fffdf9"
       },
       "edgeToEdgeEnabled": true,

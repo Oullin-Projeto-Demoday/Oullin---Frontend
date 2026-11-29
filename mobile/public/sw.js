@@ -1,5 +1,12 @@
-const CACHE_NAME = 'oullin-pwa-v2';
-const CORE_URLS = ['./', './manifest.webmanifest', './favicon.png', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'oullin-pwa-v3';
+const CORE_URLS = [
+  './',
+  './manifest.webmanifest',
+  './favicon.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import PhoneVerificationScreen from './PhoneVerificationScreen';
+import { isIosBrowser, isPwaInstalled, promptPwaInstall } from './pwaInstallation';
 
 const COLORS = {
   blue: '#174D76',
@@ -83,9 +84,21 @@ function formatBrazilianPhone(phone) {
 
 function RegistrationOptions({ onContinue, onPhoneContinue, phone, onChangePhone }) {
   const [notice, setNotice] = useState('');
+  const [installNotice, setInstallNotice] = useState('');
+  const [showInstallButton, setShowInstallButton] = useState(
+    Platform.OS === 'web' && !isPwaInstalled(),
+  );
   const { width, height } = useWindowDimensions();
   const isWide = Platform.OS === 'web' && width >= 768;
   const isShort = height < 700;
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return undefined;
+
+    const handleAppInstalled = () => setShowInstallButton(false);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => window.removeEventListener('appinstalled', handleAppInstalled);
+  }, []);
 
   function continueWithPhone() {
     const digits = phone.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
@@ -95,6 +108,21 @@ function RegistrationOptions({ onContinue, onPhoneContinue, phone, onChangePhone
     }
     setNotice('');
     onPhoneContinue(formatBrazilianPhone(phone));
+  }
+
+  async function installApp() {
+    setInstallNotice('');
+    try {
+      const outcome = await promptPwaInstall();
+      if (outcome === 'unavailable') {
+        setInstallNotice(isIosBrowser()
+          ? 'No Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.'
+          : 'Abra o menu do navegador e escolha “Instalar app” ou “Adicionar à tela inicial”.');
+      }
+    } catch (error) {
+      console.error('Não foi possível iniciar a instalação do Oullin.', error);
+      setInstallNotice('Não foi possível abrir a instalação agora. Tente pelo menu do navegador.');
+    }
   }
 
   return (
@@ -109,6 +137,27 @@ function RegistrationOptions({ onContinue, onPhoneContinue, phone, onChangePhone
       style={styles.registrationScreen}
     >
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      {showInstallButton && (
+        <SafeAreaView
+          edges={['top']}
+          pointerEvents="box-none"
+          style={styles.installButtonOverlay}
+        >
+          <Pressable
+            accessibilityLabel="Instalar Oullin"
+            accessibilityRole="button"
+            onPress={installApp}
+            style={({ pressed }) => [styles.installButton, pressed && styles.installButtonPressed]}
+          >
+            <Text style={styles.installButtonIcon}>↓</Text>
+          </Pressable>
+          {!!installNotice && (
+            <Text accessibilityRole="alert" style={styles.installNotice}>
+              {installNotice}
+            </Text>
+          )}
+        </SafeAreaView>
+      )}
       <View style={[styles.registrationContent, isWide && styles.registrationContentWide]}>
         <SafeAreaView
           edges={['bottom']}
@@ -397,6 +446,48 @@ const styles = StyleSheet.create({
   },
   registrationScreen: {
     flex: 1,
+  },
+  installButtonOverlay: {
+    alignItems: 'flex-end',
+    left: 0,
+    paddingHorizontal: 16,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    zIndex: 2,
+  },
+  installButton: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.94)',
+    borderColor: 'rgba(23,77,118,0.2)',
+    borderRadius: 20,
+    borderWidth: 1,
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
+  },
+  installButtonPressed: {
+    opacity: 0.75,
+  },
+  installButtonIcon: {
+    color: COLORS.blue,
+    fontSize: 24,
+    fontWeight: '700',
+    lineHeight: 28,
+  },
+  installNotice: {
+    backgroundColor: COLORS.white,
+    borderColor: '#E4E8EC',
+    borderRadius: 8,
+    borderWidth: 1,
+    color: COLORS.blue,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 6,
+    maxWidth: 240,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    textAlign: 'right',
   },
   welcomeBackgroundImage: {
     height: '62%',

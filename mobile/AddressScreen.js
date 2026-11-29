@@ -429,7 +429,7 @@ function AddressSearchMap({
           {loading
             ? 'Buscando endereços...'
             : suggestions.length
-              ? 'Resultados próximos'
+              ? 'Endereço encontrado'
               : query.trim().replace(/\s/g, '').length < 3
                 ? 'Digite ao menos 3 caracteres para buscar'
                 : 'Endereços encontrados'}
@@ -616,7 +616,7 @@ export default function AddressScreen({
       setSearchSuggestions(suggestions);
       if (!suggestions.length) {
         setSearchError(
-          'Nenhum endereço encontrado no Brasil pela Geoapify. Tente informar cidade e estado ou cadastre manualmente.',
+          'Não encontramos o número exato nessa rua e cidade. Confira os dados ou tente cadastrar o endereço manualmente.',
         );
       }
     } catch (error) {
@@ -624,8 +624,11 @@ export default function AddressScreen({
       setSearchSuggestions([]);
       const message = error?.message || '';
       setSearchError(
-        message.startsWith('Configure EXPO_PUBLIC_GEOAPIFY_') ||
+        message.startsWith('Informe o endereço') ||
+          message.startsWith('Inclua a cidade/UF') ||
+          message.startsWith('Configure EXPO_PUBLIC_GEOAPIFY_') ||
           message.startsWith('A chave da Geoapify') ||
+          message.startsWith('A Geoapify recusou a chave') ||
           message.startsWith('O limite de buscas da Geoapify')
           ? message
           : 'Não foi possível conectar à busca de endereços. Verifique a conexão e tente novamente.',
@@ -781,7 +784,7 @@ export default function AddressScreen({
         ? {
             ...pendingAddress,
             street: place.street || place.name || pendingAddress.street,
-            number: pendingAddress.number || pendingAddress.requestedNumber || place.number,
+            number: place.number || pendingAddress.number,
             neighborhood: place.neighborhood || pendingAddress.neighborhood,
             city: place.city || pendingAddress.city,
             state: place.state || pendingAddress.state,
@@ -904,9 +907,9 @@ export default function AddressScreen({
       const newAddress = {
         id: `address-${Date.now()}`,
         street: place.street || place.name || 'Minha localização atual',
-        number: place.streetNumber || '',
-        neighborhood: place.district || place.subregion || '',
-        city: place.city || place.subregion || '',
+        number: place.number || '',
+        neighborhood: place.neighborhood || '',
+        city: place.city || '',
         state: place.state || '',
         reference: 'Adicionado pela localização atual',
         coordinates,
@@ -996,7 +999,7 @@ export default function AddressScreen({
             searchInput.current?.blur();
             runAddressSearch();
           }}
-          placeholder="Endereço e número"
+          placeholder="Rua, número, cidade/UF"
           placeholderTextColor={COLORS.muted}
           returnKeyType="search"
           style={styles.searchInput}
@@ -1053,7 +1056,7 @@ export default function AddressScreen({
         {showStreetSuggestions && search.trim() ? (
           !searchSubmitted ? (
             <Text style={styles.addressSearchHint}>
-              Digite a rua e o número, por exemplo: Rua Tito, 54.
+              Informe rua, número e cidade/UF. Ex.: Rua Tito, 54, São Paulo - SP.
             </Text>
           ) : searchLoading ? (
             <Text style={styles.addressSearchHint}>Buscando endereços no Brasil...</Text>
@@ -1072,7 +1075,7 @@ export default function AddressScreen({
               <Text style={styles.emptyTitle}>Nenhuma rua encontrada</Text>
               <Text style={styles.emptyText}>
                 {searchError ||
-                  'Busca de endereços no Brasil pela Geoapify. Tente incluir cidade e estado ou cadastre o endereço manualmente.'}
+                  'Não encontramos esse número exato. Confira rua, número e cidade/UF, ou cadastre o endereço manualmente.'}
               </Text>
               <Pressable onPress={() => openEditor()} style={styles.emptyAddButton}>
                 <Text style={styles.emptyAddText}>Adicionar endereço manualmente</Text>

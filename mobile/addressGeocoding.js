@@ -196,6 +196,35 @@ function getGeoapifyStateCode(result) {
   );
 }
 
+function isLocalDevelopmentHost() {
+  if (typeof window === 'undefined') return false;
+
+  const hostname = window.location.hostname.toLowerCase();
+  if (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname === '::1' ||
+    hostname === '[::1]' ||
+    hostname.endsWith('.localhost')
+  ) {
+    return true;
+  }
+
+  const octets = hostname.split('.').map(Number);
+  if (
+    octets.length !== 4 ||
+    octets.some((octet) => !Number.isInteger(octet) || octet < 0 || octet > 255)
+  ) {
+    return false;
+  }
+
+  return (
+    octets[0] === 10 ||
+    (octets[0] === 192 && octets[1] === 168) ||
+    (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31)
+  );
+}
+
 function matchesSearchLocation(result, query) {
   if (
     query.city &&
@@ -227,16 +256,17 @@ function matchesSearchLocation(result, query) {
 }
 
 function getApiKey(platform) {
+  const useMobileApiKey = platform !== 'web' || isLocalDevelopmentHost();
   const apiKey =
-    platform === 'web'
-      ? process.env.EXPO_PUBLIC_GEOAPIFY_WEB_API_KEY
-      : process.env.EXPO_PUBLIC_GEOAPIFY_MOBILE_API_KEY;
+    useMobileApiKey
+      ? process.env.EXPO_PUBLIC_GEOAPIFY_MOBILE_API_KEY
+      : process.env.EXPO_PUBLIC_GEOAPIFY_WEB_API_KEY;
 
   if (!apiKey?.trim()) {
     const variableName =
-      platform === 'web'
-        ? 'EXPO_PUBLIC_GEOAPIFY_WEB_API_KEY'
-        : 'EXPO_PUBLIC_GEOAPIFY_MOBILE_API_KEY';
+      useMobileApiKey
+        ? 'EXPO_PUBLIC_GEOAPIFY_MOBILE_API_KEY'
+        : 'EXPO_PUBLIC_GEOAPIFY_WEB_API_KEY';
     throw new Error(`Configure ${variableName} para usar a busca de endereços.`);
   }
 

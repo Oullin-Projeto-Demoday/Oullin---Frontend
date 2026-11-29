@@ -1,7 +1,7 @@
 const demoSource = {
   type: 'demo-simulated',
-  name: 'Dados simulados para demonstração acadêmica',
-  reference: 'Valores plausíveis simulados; não são dados oficiais.',
+  name: 'Base demonstrativa',
+  reference: 'Valores ilustrativos; não oficiais.',
   verified: false,
   version: '1.0',
 };

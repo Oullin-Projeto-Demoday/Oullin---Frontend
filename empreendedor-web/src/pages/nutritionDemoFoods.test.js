@@ -8,7 +8,7 @@ test('provides local demo records with an explicit simulated-data source', () =>
   assert.ok(demoIngredientFoods.length > 0);
   assert.ok(demoIngredientFoods.every((food) => (
     food.source.type === 'demo-simulated'
-    && food.source.name === 'Dados simulados para demonstração acadêmica'
+    && food.source.name === 'Base demonstrativa'
     && food.nutritionPer100g.energyKcal !== null
   )));
 });

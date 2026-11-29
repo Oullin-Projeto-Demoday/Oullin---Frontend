@@ -183,7 +183,7 @@ function PreviewDialog({ ingredient, onClose }) {
           </p>
           <p className="tbca-app-preview-empty">
             {normalized.source.type === 'demo-simulated'
-              ? 'Dados simulados para demonstração acadêmica; não são valores oficiais.'
+              ? 'Valores demonstrativos — não oficiais.'
               : 'Valores ausentes permanecem indisponíveis e não são estimados.'}
           </p>
           <footer className="mobile-preview-actions">
@@ -224,7 +224,7 @@ function FoodSummary({ ingredient }) {
     <section className="tbca-selected-food" aria-labelledby="tbca-selected-food-title">
       <header className="tbca-selected-food-header">
         <span className="tbca-source-badge">
-          {normalized.source.type === 'demo-simulated' ? 'DEMO' : normalized.source.name}
+          {normalized.source.type === 'demo-simulated' ? 'EXEMPLO' : normalized.source.name}
         </span>
         <h2 id="tbca-selected-food-title">{normalized.name}</h2>
       </header>
@@ -289,7 +289,7 @@ function FoodResult({ food, isSelected, onSelect }) {
           {getPreparationLabel(food.preparationState)} · {food.category || 'Categoria não informada'}
         </span>
         <small>{source.type === 'demo-simulated'
-          ? 'Valores simulados por 100 g'
+          ? 'Valores demonstrativos por 100 g'
           : source.name || 'Origem não informada'}</small>
         {preparationMismatch && (
           <small className="is-mismatch">
@@ -615,7 +615,7 @@ export default function TBCAPage({
           <section className="tbca-search-panel" aria-labelledby="tbca-search-title">
             <h2 id="tbca-search-title">Encontre um ingrediente</h2>
             <p>Digite o nome do alimento ou escolha um resultado da lista.</p>
-            <p className="tbca-demo-catalog-note">Dados simulados para demonstração acadêmica</p>
+            <p className="tbca-demo-catalog-note">Base demonstrativa · valores não oficiais</p>
             <form onSubmit={submitSearch}>
               <label>
                 <span>Nome do ingrediente</span>
@@ -969,7 +969,7 @@ export default function TBCAPage({
         </details>
 
         <footer className="tbca-page-footer">
-          <span>Dados simulados para demonstração acadêmica; não são oficiais. As alterações ficam salvas neste navegador.</span>
+          <span>As alterações ficam salvas neste navegador.</span>
           <div>
             <a href={cancelUrl}>Voltar</a>
             <a className="tbca-finish-button" href={`./ficha-tecnica.html${dishQuery}`}>Concluir</a>

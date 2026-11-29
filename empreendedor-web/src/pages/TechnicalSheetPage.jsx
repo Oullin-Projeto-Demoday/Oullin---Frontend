@@ -247,7 +247,7 @@ export default function TechnicalSheetPage() {
             <h1>Ficha técnica</h1>
             <p>Digite a quantidade dos ingredientes. Os valores são calculados automaticamente.</p>
             {ingredients.some((ingredient) => ingredient.source.type === 'demo-simulated') && (
-              <span className="technical-demo-note">Dados simulados para demonstração acadêmica</span>
+              <span className="technical-demo-note">Valores demonstrativos · não oficiais</span>
             )}
           </div>
           <button type="button" onClick={() => setPreviewOpen(true)}>Pré-visualizar no app</button>
@@ -287,7 +287,7 @@ export default function TechnicalSheetPage() {
                           <strong>{ingredient.name || 'Ingrediente sem nome'}</strong>
                           <small>
                             {preparationLabel} · {ingredient.source.type === 'demo-simulated'
-                              ? 'Dados simulados'
+                              ? 'Base demonstrativa'
                               : ingredient.source.name}
                             {ingredient.source.verified || ingredient.source.type === 'demo-simulated'
                               ? ''

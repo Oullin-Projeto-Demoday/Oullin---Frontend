@@ -494,7 +494,6 @@ function AppContent() {
   useEffect(() => {
     if (!isFirebaseConfigured()) return undefined;
 
-    let isInitialAuthState = true;
     let auth;
     try {
       auth = getFirebaseAuth();
@@ -503,19 +502,7 @@ function AppContent() {
       return undefined;
     }
 
-    if (Platform.OS === 'web') {
-      getRedirectResult(auth).catch((error) => {
-        console.error('Não foi possível concluir o login social.', error);
-        const provider = error?.customData?.providerId === 'facebook.com'
-          ? 'Facebook'
-          : 'Google';
-        setSocialAuthNotice(getSocialAuthErrorMessage(error, provider));
-      });
-    }
-
-    const unsubscribe = onAuthStateChanged(auth, (authUser) => {
-      if (!isInitialAuthState) return;
-      isInitialAuthState = false;
+    function applyAuthenticatedUser(authUser) {
       if (!authUser) return;
 
       const nameParts = (authUser.displayName || '').trim().split(/\s+/).filter(Boolean);
@@ -537,9 +524,23 @@ function AppContent() {
       setSocialAuthNotice('');
       setFirstName(firstName);
       setRouteStack([ROUTES.home]);
-    }, (error) => {
+    }
+
+    const unsubscribe = onAuthStateChanged(auth, applyAuthenticatedUser, (error) => {
       console.error('Não foi possível restaurar a sessão do Firebase.', error);
     });
+
+    if (Platform.OS === 'web') {
+      getRedirectResult(auth).then((result) => {
+        if (result?.user) applyAuthenticatedUser(result.user);
+      }).catch((error) => {
+        console.error('Não foi possível concluir o login social.', error);
+        const provider = error?.customData?.providerId === 'facebook.com'
+          ? 'Facebook'
+          : 'Google';
+        setSocialAuthNotice(getSocialAuthErrorMessage(error, provider));
+      });
+    }
 
     return unsubscribe;
   }, []);

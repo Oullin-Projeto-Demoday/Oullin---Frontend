@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -26,7 +26,10 @@ export default function ProfileScreen({
   user = {},
   selections = {},
   onEditPreferences,
+  onSwitchAccount,
 }) {
+  const [switchingAccount, setSwitchingAccount] = useState(false);
+  const [accountError, setAccountError] = useState('');
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Seu nome';
   const email = user.email || 'E-mail não informado';
   const restrictions = Array.isArray(selections.restrictions) ? selections.restrictions : [];
@@ -37,6 +40,19 @@ export default function ProfileScreen({
   const crossContamination = Array.isArray(selections.crossContamination)
     ? selections.crossContamination
     : [];
+
+  async function switchAccount() {
+    setAccountError('');
+    setSwitchingAccount(true);
+    try {
+      await onSwitchAccount();
+    } catch (error) {
+      console.error('Não foi possível trocar de conta.', error);
+      setAccountError('Não foi possível sair da conta. Tente novamente.');
+    } finally {
+      setSwitchingAccount(false);
+    }
+  }
 
   return (
     <View style={styles.screen}>
@@ -95,6 +111,31 @@ export default function ProfileScreen({
               values={crossContamination}
             />
           </View>
+        </View>
+
+        <View style={styles.accountCard}>
+          <Text style={styles.accountTitle}>Conta</Text>
+          <Text style={styles.accountDescription}>
+            Ao trocar de conta, seu endereço, carrinho e preferências salvas neste aparelho serão limpos.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            disabled={switchingAccount}
+            onPress={switchAccount}
+            style={({ pressed }) => [
+              styles.switchAccountButton,
+              (pressed || switchingAccount) && styles.switchAccountPressed,
+            ]}
+          >
+            <Text style={styles.switchAccountText}>
+              {switchingAccount ? 'Saindo...' : 'Trocar conta'}
+            </Text>
+          </Pressable>
+          {!!accountError && (
+            <Text accessibilityRole="alert" style={styles.accountError}>
+              {accountError}
+            </Text>
+          )}
         </View>
       </ScrollView>
     </View>
@@ -161,6 +202,45 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 11,
     paddingVertical: 11,
+  },
+  accountCard: {
+    backgroundColor: '#F3F3F3',
+    borderRadius: 10,
+    marginTop: 14,
+    padding: 12,
+  },
+  accountTitle: {
+    color: '#111111',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  accountDescription: {
+    color: '#666666',
+    fontSize: 11,
+    marginTop: 5,
+  },
+  switchAccountButton: {
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#D5D5D5',
+    borderRadius: 8,
+    borderWidth: 1,
+    marginTop: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  switchAccountPressed: {
+    opacity: 0.65,
+  },
+  switchAccountText: {
+    color: '#124F8C',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  accountError: {
+    color: '#B42318',
+    fontSize: 11,
+    marginTop: 8,
   },
   editPreferencesButton: {
     alignItems: 'center',

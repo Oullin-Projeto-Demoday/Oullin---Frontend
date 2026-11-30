@@ -13,7 +13,7 @@ import {
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NavigationBar } from 'expo-navigation-bar';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 import AddressScreen from './AddressScreen';
 import BottomNavigation from './BottomNavigation';
 import CartScreen from './CartScreen';
@@ -470,6 +470,21 @@ function AppContent() {
     setRouteStack([route]);
   }
 
+  async function switchAccount() {
+    if (isFirebaseConfigured()) {
+      await signOut(getFirebaseAuth());
+    }
+
+    setUserProfile({});
+    setFirstName('');
+    setSelectedAddress(null);
+    setCartItems([]);
+    setSelectedPaymentMethod('apple');
+    setProfileSetupComplete(false);
+    setSelections({});
+    resetNavigation(ROUTES.onboarding);
+  }
+
   useEffect(() => {
     if (!isFirebaseConfigured()) return undefined;
 
@@ -734,6 +749,7 @@ function AppContent() {
         ) : currentRoute === ROUTES.profile ? (
           <ProfileScreen
             onEditPreferences={() => navigate(ROUTES.preferences)}
+            onSwitchAccount={switchAccount}
             selections={selections}
             user={userProfile}
           />

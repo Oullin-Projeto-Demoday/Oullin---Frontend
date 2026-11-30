@@ -148,6 +148,9 @@ O login social nativo usa redirecionamentos profundos e precisa de um
 development build; o Expo Go não permite testar esse fluxo. Depois de alterar
 IDs OAuth, reinicie o Expo e gere um novo build nativo.
 
+Na aba Perfil, a opção **Trocar conta** encerra a sessão atual, limpa carrinho,
+endereço e preferências locais e retorna ao cadastro para uma nova entrada.
+
 ## Project structure
 
 - `empreendedor-web/` contains the React/Vite entrepreneur portal, its

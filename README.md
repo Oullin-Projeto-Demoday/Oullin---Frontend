@@ -1,123 +1,72 @@
-🐨 Oullin — Alimentação inclusiva para todos!
+# Frontend da Oullin
 
+Este repositório contém o frontend do protótipo da Oullin, uma plataforma voltada para pessoas com restrições alimentares encontrarem estabelecimentos e refeições adequadas às suas necessidades.
 
+O frontend possui duas partes principais:
 
+- o aplicativo do cliente;
+- o portal do empreendedor.
 
+## Como o frontend funciona
 
-📋 Sobre o Projeto
+### Aplicativo do cliente
 
-A Oullin é uma plataforma digital de alimentação inclusiva que busca facilitar a conexão entre consumidores com restrições alimentares e microempreendedores do setor alimentício.
+O aplicativo foi desenvolvido com React Native e Expo. Ele permite que o usuário:
 
-O projeto tem como objetivo proporcionar uma experiência digital intuitiva e acessível, permitindo que pessoas com alergias, intolerâncias e diferentes escolhas alimentares encontrem opções mais adequadas às suas necessidades.
+- informe suas restrições alimentares e preferências;
+- navegue pelas opções disponíveis;
+- pesquise estabelecimentos;
+- visualize refeições e informações dos produtos;
+- confirme o endereço;
+- adicione itens ao carrinho;
+- acompanhe o fluxo de pedido;
+- gerencie o perfil da conta.
 
-Por meio de uma interface organizada e recursos de personalização, a Oullin valoriza a transparência das informações sobre os alimentos, seus ingredientes e características nutricionais.
+O usuário navega pelas principais áreas por meio de um menu inferior:
 
-"Mais possibilidades à mesa, para todos."
+- Início;
+- Buscar;
+- Pedidos;
+- Perfil.
 
-Conheça mais: Linktree Oullin
+O aplicativo usa dados locais e de demonstração para apresentar o protótipo. Algumas opções de autenticação podem usar contas fictícias ou Firebase, dependendo da configuração.
 
-🎯 Diretrizes Estratégicas
 
-A Oullin nasceu durante o Projeto Demoday do Instituto PROA, a partir da identificação das dificuldades enfrentadas por pessoas com restrições alimentares para encontrar alimentos adequados e informações acessíveis.
+### Portal do empreendedor
 
-Nossa proposta é utilizar a tecnologia para tornar essa experiência mais simples, conectando consumidores e pequenos empreendedores por meio de uma plataforma digital.
+O portal foi desenvolvido com React e Vite. Ele representa a área utilizada pelos estabelecimentos para participar da plataforma.
 
-Missão
+No protótipo, o empreendedor pode:
 
-Desenvolver uma experiência digital que facilite a busca por alimentos inclusivos, aproximando consumidores e microempreendedores e promovendo maior acesso à informação alimentar.
+- realizar o cadastro;
+- informar os dados do estabelecimento;
+- confirmar o endereço;
+- escolher um programa de entrega;
+- visualizar o resumo do contrato;
+- acessar um painel com Início, Avaliações, Pedidos e Cardápio;
+- buscar, filtrar e cadastrar itens de demonstração no cardápio.
 
-Visão
+Os arquivos principais ficam em `empreendedor-web/`.
 
-Contribuir para um mercado alimentício mais inclusivo, no qual diferentes necessidades e escolhas alimentares sejam consideradas.
+## Dados e navegação
 
-Valores
+As telas mostram dados simulados e não dependem de um backend completo. Parte das informações é armazenada apenas na memória ou no armazenamento local do dispositivo.
 
-Inclusão: Respeitar diferentes necessidades e escolhas alimentares.
+Algumas telas usam serviços externos para melhorar o protótipo:
 
-Acessibilidade: Desenvolver interfaces intuitivas e fáceis de utilizar.
+- ViaCEP para preencher endereço pelo CEP;
+- Geoapify para pesquisa de localização;
+- OpenStreetMap para exibição de mapas;
+- Firebase para autenticação social, quando configurado.
 
-Transparência: Valorizar informações claras sobre os alimentos.
 
-Segurança: Dar visibilidade aos ingredientes e cuidados relacionados ao preparo.
 
-Empreendedorismo: Aproximar pequenos fornecedores de novos consumidores.
+## Principais tecnologias
 
-Inovação: Utilizar a tecnologia para solucionar desafios do cotidiano.
-
-🛠️ Tecnologias Utilizadas
-
-O desenvolvimento do Front-end da Oullin utiliza tecnologias voltadas à construção de interfaces modernas, responsivas e funcionais.
-
-Desenvolvimento Mobile
-
-React Native: Construção das interfaces e funcionalidades da aplicação mobile.
-
-JavaScript: Lógica e interatividade da aplicação.
-
-Desenvolvimento Web
-
-HTML5: Estruturação das páginas e componentes.
-
-CSS3: Estilização, responsividade e identidade visual.
-
-JavaScript: Implementação de funcionalidades e interações.
-
-Design & Prototipagem
-
-Figma: Criação de interfaces, protótipos e planejamento da experiência do usuário.
-
-Versionamento
-
-Git: Controle de versão e acompanhamento das alterações.
-
-GitHub: Hospedagem dos repositórios e colaboração durante o desenvolvimento.
-
-💡 Funcionalidades
-
-A interface da Oullin está sendo desenvolvida para atender dois públicos principais: consumidores e microempreendedores.
-
-Para consumidores
-
-Interface de cadastro e acesso à plataforma.
-
-Personalização do perfil alimentar.
-
-Seleção de restrições e preferências alimentares.
-
-Busca e filtros de alimentos.
-
-Visualização de produtos e informações dos fornecedores.
-
-Consulta de ingredientes e informações nutricionais.
-
-Identificação de características alimentares dos produtos.
-
-Para microempreendedores
-
-Interfaces de cadastro e gerenciamento de produtos.
-
-Cadastro de ingredientes.
-
-Organização de informações nutricionais.
-
-Apresentação das características dos alimentos.
-
-Gerenciamento visual do catálogo de produtos.
-
-🎨 Identidade Visual
-
-A identidade visual da Oullin foi desenvolvida para transmitir confiança, simplicidade e acolhimento.
-
-A interface utiliza uma composição visual limpa, com predominância de branco e azul, priorizando a legibilidade, a organização das informações e a facilidade de navegação.
-
-O mascote Tito, um coala, representa a personalidade da marca e reforça sua proposta de proximidade e acolhimento.
-
-🌱 Nosso Propósito
-
-Acreditamos que encontrar alimentos adequados às próprias necessidades não deveria ser uma tarefa complicada.
-
-A Oullin utiliza o desenvolvimento de interfaces e a tecnologia para aproximar pessoas, facilitar o acesso à informação e contribuir para uma experiência alimentar mais inclusiva.
-
-Oullin — Mais segurança no prato menos peso na rotina.
-
-
+- React Native;
+- Expo;
+- React;
+- Vite;
+- JavaScript;
+- HTML;
+- CSS.

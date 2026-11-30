@@ -955,6 +955,33 @@ function normalizeHelpText(value) {
     .trim();
 }
 
+const helpArticleGuidance = {
+  'Como acompanhar o status de um pedido':
+    'Abra Pedidos para ver os pedidos agrupados em Novos, Em preparo, Prontos para sair e Concluídos. Os números no cabeçalho de cada etapa mostram quantos pedidos estão nela.',
+  'Aceitar e atualizar pedidos':
+    'Em Novos, selecione Aceitar. O pedido vai para Em preparo. Abra Ver preparo para conferir os dados e marque como pronto para liberar o despacho.',
+  'Dúvidas sobre entrega':
+    'Confira as regiões, prazos e taxas em Área de entrega. Quando o pedido estiver pronto, use Despachar para concluir a etapa do restaurante.',
+  'Entenda as taxas e os descontos':
+    'A tela Financeiro reúne faturamento bruto, taxas e descontos e saldo disponível. Consulte o extrato abaixo para ver as movimentações registradas.',
+  'Consultar repasses':
+    'Em Financeiro, selecione Ver repasses para consultar o valor e a previsão do próximo repasse cadastrados na demonstração.',
+  'Conferir o extrato de movimentações':
+    'O extrato da tela Financeiro lista as vendas e os descontos recentes, com data, tipo de movimentação e valor.',
+  'Cadastrar ou editar um produto':
+    'Use Novo prato para cadastrar um item. A edição de pratos existentes ainda não está disponível nesta demonstração.',
+  'Alterar preços e disponibilidade':
+    'No Cardápio, use o controle no cartão para ativar ou pausar a oferta. A alteração de preço ainda não está disponível nesta demonstração.',
+  'Organizar categorias do cardápio':
+    'Os pratos aparecem agrupados por categoria no Cardápio. Ao cadastrar ou editar um prato, escolha a categoria correspondente.',
+  'Atualizar dados do estabelecimento':
+    'Abra Perfil para consultar os dados cadastrados e gerenciar a foto do estabelecimento. A edição dos outros dados ainda não está disponível nesta demonstração.',
+  'Alterar informações de acesso':
+    'As informações de acesso são definidas no fluxo de cadastro. Esta demonstração não oferece alteração de senha nem autenticação conectada.',
+  'Proteger sua conta':
+    'Use uma senha exclusiva e não compartilhe seus dados de acesso. A autenticação desta demonstração não está conectada a uma conta real.',
+};
+
 function HelpContactDialog({ onClose }) {
   const [sent, setSent] = useState(false);
 
@@ -984,8 +1011,8 @@ function HelpContactDialog({ onClose }) {
         <h2 id="help-contact-title">Falar com suporte</h2>
         {sent ? (
           <div className="help-contact-success" role="status">
-            <p><strong>Solicitação registrada!</strong></p>
-            <p>Nossa equipe entrará em contato pelo e-mail cadastrado no estabelecimento.</p>
+            <p><strong>Envio simulado.</strong></p>
+            <p>Este formulário ainda não está conectado ao suporte. Nenhuma mensagem foi enviada.</p>
             <button type="button" onClick={onClose}>Concluir</button>
           </div>
         ) : (
@@ -1033,8 +1060,7 @@ function HelpArticleDialog({ article, onClose }) {
         <button type="button" aria-label="Fechar" onClick={onClose}>×</button>
         <h2 id="help-article-title">{article}</h2>
         <p>
-          Consulte as informações disponíveis no painel do restaurante. Para concluir esta ação,
-          use o menu correspondente e confirme os dados antes de salvar.
+          {helpArticleGuidance[article] || 'Ainda não há uma orientação disponível para este artigo.'}
         </p>
         <button type="button" onClick={onClose}>Entendi</button>
       </section>
@@ -1271,44 +1297,92 @@ function ReviewsPage() {
   );
 }
 
+const initialOrders = [
+  { id: '#1052', customer: 'Ana Paula', product: 'Pizza vegana', time: '12:42', total: 'R$ 58,90', stage: 'new' },
+  { id: '#1053', customer: 'Bruno Lima', product: 'Salada + suco', time: '12:45', total: 'R$ 42,00', stage: 'new' },
+  { id: '#1051', customer: 'João Pedro', product: 'Burger da casa', time: '12:38', total: 'R$ 46,50', stage: 'preparing' },
+  { id: '#1048', customer: 'Lucas Reis', product: 'Risoto de cogumelos', time: '12:25', total: 'R$ 52,00', stage: 'preparing' },
+  { id: '#1050', customer: 'Mariana Lima', product: 'Salada Caesar', time: '12:31', total: 'R$ 39,90', stage: 'ready' },
+  { id: '#1047', customer: 'Pedro Alves', product: 'Batata rústica', time: '12:18', total: 'R$ 28,00', stage: 'completed' },
+  { id: '#1046', customer: 'Julia Santos', product: 'Combo saudável', time: '12:10', total: 'R$ 64,00', stage: 'completed' },
+];
+
+const orderStages = [
+  { name: 'Novos', stage: 'new', className: 'new' },
+  { name: 'Em preparo', stage: 'preparing', className: 'preparing' },
+  { name: 'Prontos para sair', stage: 'ready', className: 'ready' },
+  { name: 'Concluídos', stage: 'completed', className: 'done' },
+];
+
+const orderStageLabels = {
+  new: 'Aguardando aceitação',
+  preparing: 'Em preparo',
+  ready: 'Pronto para sair',
+  completed: 'Despachado para entrega',
+};
+
+function OrderDetailsDialog({ order, onClose, onMarkReady }) {
+  useEffect(() => {
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [onClose]);
+
+  return (
+    <div className="help-dialog-backdrop" role="presentation" onClick={onClose}>
+      <section
+        className="order-details-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="order-details-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button type="button" aria-label="Fechar detalhes do pedido" onClick={onClose}>×</button>
+        <h2 id="order-details-title">Pedido {order.id}</h2>
+        <p className="order-details-status">{orderStageLabels[order.stage]}</p>
+        <dl>
+          <div><dt>Cliente</dt><dd>{order.customer}</dd></div>
+          <div><dt>Pedido</dt><dd>{order.product}</dd></div>
+          <div><dt>Horário</dt><dd>{order.time}</dd></div>
+          <div><dt>Total</dt><dd>{order.total}</dd></div>
+        </dl>
+        {order.stage === 'preparing' && (
+          <button className="order-details-primary" type="button" onClick={onMarkReady}>
+            Marcar pronto para sair
+          </button>
+        )}
+      </section>
+    </div>
+  );
+}
+
 function OrdersPage() {
-  const orderColumns = [
-    {
-      name: 'Novos',
-      count: '02',
-      className: 'new',
-      orders: [
-        ['#1052', 'Ana Paula', 'Pizza vegana', '12:42', 'R$ 58,90', 'Aceitar'],
-        ['#1053', 'Bruno Lima', 'Salada + suco', '12:45', 'R$ 42,00', 'Aceitar'],
-      ],
-    },
-    {
-      name: 'Em preparo',
-      count: '02',
-      className: 'preparing',
-      orders: [
-        ['#1051', 'João Pedro', 'Burger da casa', '12:38', 'R$ 46,50', 'Ver preparo'],
-        ['#1048', 'Lucas Reis', 'Risoto de cogumelos', '12:25', 'R$ 52,00', 'Ver preparo'],
-      ],
-    },
-    {
-      name: 'Prontos para sair',
-      count: '01',
-      className: 'ready',
-      orders: [
-        ['#1050', 'Mariana Lima', 'Salada Caesar', '12:31', 'R$ 39,90', 'Despachar'],
-      ],
-    },
-    {
-      name: 'Concluídos',
-      count: '02',
-      className: 'done',
-      orders: [
-        ['#1047', 'Pedro Alves', 'Batata rústica', '12:18', 'R$ 28,00', 'Detalhes'],
-        ['#1046', 'Julia Santos', 'Combo saudável', '12:10', 'R$ 64,00', 'Detalhes'],
-      ],
-    },
-  ];
+  const [orders, setOrders] = useState(initialOrders);
+  const [selectedOrderId, setSelectedOrderId] = useState('');
+  const [announcement, setAnnouncement] = useState('');
+  const selectedOrder = orders.find((order) => order.id === selectedOrderId);
+
+  function updateOrderStage(orderId, stage) {
+    setOrders((currentOrders) => currentOrders.map((order) => (
+      order.id === orderId ? { ...order, stage } : order
+    )));
+    setSelectedOrderId('');
+    setAnnouncement(`Pedido ${orderId}: ${orderStageLabels[stage]}.`);
+  }
+
+  function handleOrderAction(order) {
+    if (order.stage === 'new') {
+      updateOrderStage(order.id, 'preparing');
+      return;
+    }
+    if (order.stage === 'ready') {
+      updateOrderStage(order.id, 'completed');
+      return;
+    }
+    setSelectedOrderId(order.id);
+  }
 
   return (
     <main className="main orders-page">
@@ -1329,30 +1403,52 @@ function OrdersPage() {
       </section>
 
       <section className="board" aria-label="Pedidos por etapa">
-        {orderColumns.map((column) => (
-          <article
-            key={column.name}
-            className={`order-column ${column.className}`}
-          >
-            <header>
-              <h3>{column.name}</h3>
-              <strong>{column.count}</strong>
-            </header>
-            {column.orders.map(([id, customer, product, time, total, action]) => (
-              <div className="ticket" key={id}>
-                <b>{id}</b>
-                <strong>{customer}</strong>
-                <span>{product}</span>
-                <div>
-                  <span>{time}</span>
-                  <strong>{total}</strong>
+        {orderStages.map((column) => {
+          const columnOrders = orders.filter((order) => order.stage === column.stage);
+          return (
+            <article
+              key={column.name}
+              className={`order-column ${column.className}`}
+            >
+              <header>
+                <h3>{column.name}</h3>
+                <strong>{String(columnOrders.length).padStart(2, '0')}</strong>
+              </header>
+              {columnOrders.length === 0 && (
+                <p className="order-empty">Nenhum pedido nesta etapa.</p>
+              )}
+              {columnOrders.map((order) => (
+                <div className="ticket" key={order.id}>
+                  <b>{order.id}</b>
+                  <strong>{order.customer}</strong>
+                  <span>{order.product}</span>
+                  <div>
+                    <span>{order.time}</span>
+                    <strong>{order.total}</strong>
+                  </div>
+                  <button
+                    className="ticket-action"
+                    type="button"
+                    onClick={() => handleOrderAction(order)}
+                  >
+                    {order.stage === 'new' ? 'Aceitar' :
+                      order.stage === 'preparing' ? 'Ver preparo' :
+                        order.stage === 'ready' ? 'Despachar' : 'Detalhes'}
+                  </button>
                 </div>
-                <b>{action}</b>
-              </div>
-            ))}
-          </article>
-        ))}
+              ))}
+            </article>
+          );
+        })}
       </section>
+      <p className="visually-hidden" role="status" aria-live="polite">{announcement}</p>
+      {selectedOrder && (
+        <OrderDetailsDialog
+          order={selectedOrder}
+          onClose={() => setSelectedOrderId('')}
+          onMarkReady={() => updateOrderStage(selectedOrder.id, 'ready')}
+        />
+      )}
     </main>
   );
 }

@@ -132,10 +132,13 @@ sem gravá-la no repositório.
 
 ### Autenticação Google e Facebook
 
-O cadastro mobile usa Firebase Authentication para entrar com Google ou
-Facebook. Crie um projeto Firebase, registre um app Web e ative os dois
-provedores em **Authentication > Sign-in method**. Configure o App ID e o App
-Secret do Facebook no Firebase Console; o segredo não deve ser colocado no app.
+Por padrão, os botões Google e Facebook usam contas fictícias de demonstração,
+sem conectar provedores externos. Para autenticação real, defina
+`EXPO_PUBLIC_SOCIAL_AUTH_MODE=firebase` em `mobile/.env.local`.
+
+No modo Firebase, crie um projeto, registre um app Web e ative os provedores em
+**Authentication > Sign-in method**. Configure o App ID e o App Secret do
+Facebook no Firebase Console; o segredo não deve ser colocado no app.
 
 Copie os valores públicos do app Firebase e os IDs OAuth nativos para as
 variáveis correspondentes em `mobile/.env.local`, conforme
@@ -151,8 +154,8 @@ IDs OAuth, reinicie o Expo e gere um novo build nativo.
 Na aba Perfil, a opção **Trocar conta** encerra a sessão atual, limpa carrinho,
 endereço e preferências locais e retorna ao cadastro para uma nova entrada.
 
-No navegador, o login social redireciona para o provedor e retorna ao app após
-a autenticação, evitando depender de janelas pop-up.
+No modo Firebase, o login social no navegador redireciona para o provedor e
+retorna ao app após a autenticação, evitando depender de janelas pop-up.
 
 ## Project structure
 

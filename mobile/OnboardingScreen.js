@@ -17,8 +17,10 @@ import * as Facebook from 'expo-auth-session/providers/facebook';
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import {
+  getDemoSocialUser,
   getSocialAuthErrorMessage,
   getSocialAuthSetupMessage,
+  isSocialAuthDemoMode,
   signInWithSocialRedirect,
   signInWithSocialToken,
   updateSocialUserDisplayName,
@@ -115,6 +117,11 @@ function NativeSocialButtons({ busyProvider, onBusyChange, onAuthenticated, onNo
       return;
     }
 
+    if (isSocialAuthDemoMode()) {
+      onAuthenticated(getDemoSocialUser(provider), provider);
+      return;
+    }
+
     const request = provider === 'google' ? googleRequest : facebookRequest;
     if (!request) {
       onNotice(`Não foi possível preparar o acesso com ${provider}. Confira a configuração OAuth.`);
@@ -195,6 +202,11 @@ function RegistrationOptions({ authNotice, onContinue, onSocialAuthenticated }) 
     const setupMessage = getSocialAuthSetupMessage(provider);
     if (setupMessage) {
       setNotice(setupMessage);
+      return;
+    }
+
+    if (isSocialAuthDemoMode()) {
+      onSocialAuthenticated(getDemoSocialUser(provider), provider);
       return;
     }
 
@@ -300,7 +312,7 @@ function RegistrationOptions({ authNotice, onContinue, onSocialAuthenticated }) 
             <Text style={styles.orText}>ou</Text>
             <View style={styles.divider} />
           </View>
-          {Platform.OS === 'web' ? (
+          {Platform.OS === 'web' || isSocialAuthDemoMode() ? (
             <>
               <SocialButton
                 disabled={Boolean(busyProvider)}
@@ -322,6 +334,11 @@ function RegistrationOptions({ authNotice, onContinue, onSocialAuthenticated }) 
               onBusyChange={setBusyProvider}
               onNotice={setNotice}
             />
+          )}
+          {isSocialAuthDemoMode() && (
+            <Text style={styles.demoAuthNotice}>
+              Acesso simulado para apresentação; nenhuma conta externa é conectada.
+            </Text>
           )}
           <SocialButton label="Continue com email" onPress={onContinue} />
         </SafeAreaView>
@@ -397,6 +414,7 @@ function NameScreen({
   initialLastName = '',
   identityProvider = '',
   identityUid = '',
+  isDemo = false,
   onBack,
   onComplete,
 }) {
@@ -417,8 +435,9 @@ function NameScreen({
       ...(identityUid ? { uid: identityUid } : {}),
       firstName: firstName.trim(),
       lastName: lastName.trim(),
+      ...(isDemo ? { isDemo: true } : {}),
     };
-    if (identityProvider) {
+    if (identityProvider && !isDemo) {
       try {
         await updateSocialUserDisplayName(`${registration.firstName} ${registration.lastName}`);
       } catch (error) {
@@ -497,8 +516,10 @@ export default function OnboardingScreen({ authNotice = '', onComplete }) {
   const [socialName, setSocialName] = useState({ firstName: '', lastName: '' });
   const [socialProvider, setSocialProvider] = useState('');
   const [socialUid, setSocialUid] = useState('');
+  const [socialIsDemo, setSocialIsDemo] = useState(false);
 
   function completeSocialSignIn(user, provider) {
+    setSocialIsDemo(user.isDemo === true);
     const [firstName = '', ...lastNameParts] = (user.displayName || '')
       .trim()
       .split(/\s+/)
@@ -512,6 +533,7 @@ export default function OnboardingScreen({ authNotice = '', onComplete }) {
         firstName,
         lastName,
         uid: user.uid,
+        ...(user.isDemo ? { isDemo: true } : {}),
       });
       return;
     }
@@ -534,6 +556,7 @@ export default function OnboardingScreen({ authNotice = '', onComplete }) {
           setSocialProvider('');
           setSocialName({ firstName: '', lastName: '' });
           setSocialUid('');
+          setSocialIsDemo(false);
           setScreen('email');
         }}
         onSocialAuthenticated={completeSocialSignIn}
@@ -557,6 +580,7 @@ export default function OnboardingScreen({ authNotice = '', onComplete }) {
       initialFirstName={socialName.firstName}
       initialLastName={socialName.lastName}
       identityUid={socialUid}
+      isDemo={socialIsDemo}
       onBack={() => setScreen(socialProvider ? 'registration' : 'email')}
       onComplete={onComplete}
     />
@@ -737,6 +761,13 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 15,
     marginTop: 5,
+    textAlign: 'center',
+  },
+  demoAuthNotice: {
+    color: COLORS.blue,
+    fontSize: 10,
+    lineHeight: 14,
+    marginBottom: 4,
     textAlign: 'center',
   },
   dividerRow: {

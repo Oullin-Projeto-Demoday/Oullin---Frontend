@@ -1297,3 +1297,402 @@ html, body { margin: 0; min-height: 100%; }
     .tbca-form-actions { flex-direction: column-reverse; }
     .tbca-form-actions button { width: 100%; min-width: 0; max-width: 100%; }
   }
+
+  @media (min-width: 901px) {
+    .sidebar {
+      width: clamp(210px, 19vw, 280px);
+      min-width: 210px;
+      padding: 18px 20px;
+    }
+    .brand { width: 48px; height: 48px; margin-bottom: 8px; }
+    .restaurant-hours { padding-inline: 14px; font-size: 15px; }
+    .restaurant-hours strong { font-size: 15px; }
+    .sidebar nav { gap: 4px; padding-top: 6px; }
+    .sidebar nav > * { min-height: 40px; padding-inline: 15px; font-size: 15px; }
+    .main, .new-dish-page, .utensil-page, .ingredients-page, .technical-page, .tbca-page {
+      margin-left: clamp(210px, 19vw, 280px);
+      padding: 22px 24px;
+    }
+    .greeting { margin-bottom: 26px; }
+    .greeting h1, .new-dish-header h1, .utensil-page-header h1 { font-size: 34px; }
+    .greeting p { font-size: 16px; }
+    .dashboard-titu-mascot { width: 52px; height: 48px; }
+    .section-heading { margin-bottom: 16px; }
+    .metrics { gap: 16px; }
+    .metrics article { min-height: 108px; padding: 15px 18px; }
+    .metrics article > strong { margin-top: 8px; font-size: 22px; }
+    .metrics article > small { margin-top: 12px; }
+    .sales-card { min-height: 300px; margin: 16px 0 20px; padding: 20px 24px; }
+    .chart { height: 195px; }
+    .bottom-grid { gap: 20px; }
+    .white-card { padding: 18px 22px; }
+    .recent-row { min-height: 54px; font-size: 13px; }
+
+    .reviews-page .greeting, .orders-page .greeting { margin-bottom: 18px; }
+    .reviews-intro { margin-bottom: 16px; }
+    .reviews-intro h2 { font-size: 20px; }
+    .reviews-intro p, .orders-intro p { font-size: 15px; }
+    .review-summary { gap: 16px; margin-bottom: 20px; }
+    .review-summary > article { min-height: 210px; padding: 20px; }
+    .review-summary h3 { font-size: 15px; }
+    .score { margin-top: 10px; }
+    .score strong { font-size: 38px; }
+    .score span { font-size: 17px; }
+    .overall > p, .response > strong, .response > p { font-size: 15px; }
+    .overall > p { margin-top: 18px; }
+    .overall > b { margin-top: 22px; font-size: 15px; }
+    .distribution-rows { gap: 9px; margin-top: 15px; }
+    .distribution-rows > div { gap: 10px; font-size: 14px; }
+    .response h3 { margin-bottom: 16px; }
+    .response > p { margin-top: 16px; }
+    .recent-reviews h2 { font-size: 16px; }
+    .recent-reviews > p { font-size: 14px; }
+    .review-list { gap: 12px; margin-top: 12px; }
+    .review-list article { min-height: 88px; grid-template-columns: 58px minmax(0, 1fr) 130px; padding: 10px 24px; }
+    .review-body > div { gap: 18px; font-size: 14px; }
+    .review-body p, .review-body small { margin-top: 6px; font-size: 12px; }
+
+    .orders-intro { margin-bottom: 12px; }
+    .orders-intro h2 { font-size: 18px; }
+    .orders-intro p { margin-top: 6px; }
+    .totals { gap: 14px; margin-bottom: 16px; }
+    .totals article { min-height: 76px; font-size: 15px; }
+    .totals strong { font-size: 18px; }
+    .board { gap: 14px; }
+    .order-column { min-height: 0; }
+    .order-column > header { min-height: 56px; padding: 8px 14px 0; }
+    .order-column h3 { font-size: 15px; }
+    .ticket { min-height: 190px; padding: 12px 16px; }
+    .ticket > b:first-child { font-size: 16px; }
+    .ticket > strong, .ticket > span, .ticket > div, .ticket > b:last-child { font-size: 13px; }
+    .ticket > span { white-space: normal; }
+
+    .finance-page, .delivery-page, .profile-page, .performance-page, .help-page { padding-bottom: 18px; }
+    .finance-page-header, .help-page-header, .delivery-page-header, .profile-page-header,
+    .performance-page-header { margin-bottom: 16px; }
+    .finance-summary article { min-height: 84px; }
+    .finance-overview-grid { margin-top: 12px; }
+    .finance-chart-card { min-height: 205px; padding: 14px 16px 12px; }
+    .finance-month-chart { height: 135px; margin-top: 10px; }
+    .finance-transactions { margin-top: 12px; padding: 12px 16px 8px; }
+    .finance-transactions tbody td, .finance-transactions tbody th { height: 36px; }
+    .delivery-map-card, .delivery-regions-card { min-height: min(460px, calc(100vh - 190px)); }
+    .delivery-map-grid { min-height: min(300px, calc(100vh - 350px)); }
+    .profile-content-grid { gap: 16px; }
+    .profile-details-card { padding-block: 20px; }
+    .profile-fields { gap: 14px; }
+    .profile-side-column { gap: 14px; }
+    .profile-hours-card, .profile-identity-card { padding-block: 18px; }
+    .performance-summary { gap: 14px; }
+    .performance-summary article { min-height: 84px; }
+    .performance-content-grid { gap: 16px; margin-top: 14px; }
+    .performance-chart-card, .performance-products-card { min-height: 250px; padding-block: 16px; }
+    .performance-month-chart { height: 170px; }
+    .help-center { margin-bottom: 18px; }
+    .help-topic-grid { gap: 12px; }
+    .help-topic-card { min-height: 96px; padding-block: 14px; }
+
+    .menu-page { padding-bottom: 24px; }
+    .menu-page-header { margin-bottom: 18px; }
+    .menu-intro { margin-bottom: 12px; }
+    .menu-intro h2 { font-size: 19px; }
+    .menu-stats { gap: 14px; margin-bottom: 14px; }
+    .menu-stats article { min-height: 84px; padding: 12px 14px; }
+    .menu-stats article > strong { font-size: 22px; }
+    .menu-category { margin-top: 16px; }
+    .menu-product-grid { gap: 10px; }
+    .menu-product-card { min-height: 320px; }
+    .menu-product-photo { height: 120px; flex-basis: 120px; }
+    .menu-product-content { min-height: 195px; padding: 10px; }
+    .menu-product-description { min-height: 28px; margin: 6px 0 8px; }
+
+    .new-dish-header, .utensil-page-header { margin-bottom: 20px; }
+    .new-dish-layout, .utensil-workspace { gap: 16px; }
+    .new-dish-title { margin-bottom: 14px; }
+    .new-dish-form { gap: 12px; }
+    .new-dish-panel { gap: 12px; padding: 18px; }
+    .new-dish-field > input, .new-dish-field > select { min-height: 38px; padding-block: 8px; }
+    .new-dish-field > textarea { min-height: 72px; }
+    .new-dish-allergens { gap: 6px; }
+    .new-dish-allergen { min-height: 46px; padding: 6px 8px; }
+    .new-dish-preview-column { padding-top: 34px; }
+    .new-dish-preview-photo { height: 120px; }
+    .new-dish-preview-content { min-height: 120px; padding: 14px; }
+    .utensil-stepper { min-height: 42px; margin-bottom: 16px; }
+  }
+
+  @media (min-width: 901px) and (max-height: 800px) {
+    .main, .new-dish-page, .utensil-page, .ingredients-page, .technical-page, .tbca-page {
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+    .greeting { margin-bottom: 12px; }
+    .greeting h1, .new-dish-header h1, .utensil-page-header h1 { font-size: 28px; }
+    .greeting p { font-size: 14px; }
+    .dashboard-titu-mascot { width: 42px; height: 40px; }
+    .section-heading { margin-bottom: 8px; }
+    .metrics { gap: 10px; }
+    .metrics article { min-height: 76px; padding: 10px 12px; }
+    .metrics article > strong { margin-top: 5px; font-size: 19px; }
+    .metrics article > small { margin-top: 7px; }
+    .sales-card { min-height: 175px; margin: 8px 0 10px; padding: 10px 16px; }
+    .chart { height: 100px; }
+    .bottom-grid { gap: 12px; }
+    .white-card { padding: 12px 16px; }
+    .recent-row { min-height: 38px; font-size: 12px; }
+    .best > div { gap: 8px; margin-top: 14px; }
+
+    .reviews-page .greeting, .orders-page .greeting { margin-bottom: 10px; }
+    .reviews-intro { margin-bottom: 10px; }
+    .reviews-intro h2 { font-size: 18px; }
+    .reviews-intro p, .orders-intro p { font-size: 13px; }
+    .review-summary { gap: 10px; margin-bottom: 12px; }
+    .review-summary > article { min-height: 150px; padding: 13px 14px; }
+    .review-summary h3 { font-size: 13px; }
+    .score { margin-top: 6px; }
+    .score strong { font-size: 31px; }
+    .score span { font-size: 14px; }
+    .overall > p, .response > strong, .response > p { font-size: 13px; }
+    .overall > p { margin-top: 10px; }
+    .overall > b { margin: 12px 0 0 8px; font-size: 13px; }
+    .distribution-rows { gap: 5px; margin-top: 9px; }
+    .distribution-rows > div { gap: 6px; font-size: 12px; }
+    .distribution-rows i { height: 7px; }
+    .response h3 { margin-bottom: 8px; }
+    .response > p { margin-top: 8px; }
+    .recent-reviews h2 { font-size: 14px; }
+    .recent-reviews > p { margin-top: 4px; font-size: 12px; }
+    .review-list { gap: 7px; margin-top: 8px; }
+    .review-list article { min-height: 66px; grid-template-columns: 42px minmax(0, 1fr) 100px; padding: 6px 14px; }
+    .initial { width: 34px; height: 34px; }
+    .review-body > div { gap: 10px; font-size: 12px; }
+    .review-body > div span { font-size: 14px; }
+    .review-body p, .review-body small { margin-top: 3px; font-size: 11px; }
+    .review-list article > a, .review-list article > b:last-child { font-size: 12px; }
+
+    .orders-intro { margin-bottom: 8px; }
+    .orders-intro h2 { font-size: 16px; }
+    .orders-intro p { margin-top: 4px; }
+    .totals { gap: 10px; margin-bottom: 10px; }
+    .totals article { min-height: 58px; font-size: 13px; }
+    .totals strong { font-size: 16px; }
+    .board { gap: 10px; }
+    .order-column > header { min-height: 44px; padding: 6px 10px 0; }
+    .order-column h3 { font-size: 13px; }
+    .ticket { min-height: 150px; padding: 9px 10px; }
+    .ticket > b:first-child { font-size: 14px; }
+    .ticket > strong, .ticket > span, .ticket > div, .ticket > b:last-child { font-size: 11px; }
+    .ticket > div { flex-wrap: wrap; margin-top: 8px; }
+
+    .finance-page-header, .help-page-header, .delivery-page-header, .profile-page-header,
+    .performance-page-header { margin-bottom: 10px; }
+    .finance-intro, .delivery-intro { margin-bottom: 8px; }
+    .finance-summary { gap: 10px; }
+    .finance-summary article { min-height: 68px; padding-block: 9px; }
+    .finance-summary article > strong { font-size: 16px; }
+    .finance-overview-grid { gap: 10px; margin-top: 8px; }
+    .finance-chart-card { min-height: 160px; padding: 10px 12px; }
+    .finance-month-chart { height: 96px; margin-top: 7px; }
+    .finance-next-payout { gap: 7px; padding: 10px; }
+    .finance-next-payout > p { font-size: 11px; }
+    .finance-next-payout button { min-height: 32px; }
+    .finance-transactions { margin-top: 8px; padding: 9px 12px 6px; }
+    .finance-transactions > header { margin-bottom: 6px; }
+    .finance-transactions tbody td, .finance-transactions tbody th { height: 29px; }
+    .delivery-map-card, .delivery-regions-card { min-height: min(390px, calc(100vh - 150px)); }
+    .delivery-map-card { padding: 14px 18px; }
+    .delivery-map { padding: 20px 8px 10px; }
+    .delivery-map-grid { min-height: min(240px, calc(100vh - 290px)); }
+    .delivery-regions-card { padding-block: 14px; }
+    .delivery-region-list li { min-height: 46px; padding-block: 7px; }
+    .profile-intro { margin-bottom: 8px; }
+    .profile-intro h2 { font-size: 16px; }
+    .profile-intro p { font-size: 12px; }
+    .profile-content-grid { min-height: min(300px, calc(100vh - 180px)); gap: 10px; }
+    .profile-details-card { padding: 12px; }
+    .profile-restaurant-heading { gap: 12px; margin: 0 0 12px; }
+    .profile-restaurant-heading img, .profile-avatar-placeholder { width: 48px; height: 48px; }
+    .profile-restaurant-heading h2 { margin-bottom: 4px; font-size: 15px; }
+    .profile-restaurant-heading p, .profile-restaurant-heading strong { font-size: 12px; }
+    .profile-image-actions { gap: 5px; margin-top: 6px; }
+    .profile-image-actions button { padding: 4px 7px; font-size: 10px; }
+    .profile-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px; }
+    .profile-fields > div { gap: 3px; }
+    .profile-fields dt, .profile-fields dd { font-size: 11px; }
+    .profile-fields dd { margin-left: 0; overflow-wrap: anywhere; }
+    .profile-side-column { gap: 8px; }
+    .profile-hours-card, .profile-identity-card { padding: 10px 12px; }
+    .profile-hours-card h2, .profile-identity-card h2 { margin-bottom: 8px; font-size: 13px; }
+    .profile-hours-card dl > div { min-height: 27px; font-size: 11px; }
+    .profile-identity-card h2 { margin-bottom: 8px; }
+    .profile-identity-brand { margin-left: 8px; font-size: 12px; }
+    .profile-brand-colors { gap: 4px; font-size: 11px; }
+    .profile-brand-colors i { width: 20px; height: 20px; }
+    .performance-summary { gap: 10px; }
+    .performance-summary article { min-height: 68px; }
+    .performance-content-grid { gap: 10px; margin-top: 8px; }
+    .performance-chart-card, .performance-products-card { min-height: 190px; padding-block: 10px; }
+    .performance-month-chart { height: 120px; }
+    .help-center { margin: 8px 0 10px 10px; }
+    .help-center h2 { margin-bottom: 6px; }
+    .help-search { gap: 12px; margin-top: 10px; }
+    .help-search label { height: 36px; }
+    .help-search button { min-height: 34px; }
+    .help-topics > header { margin-bottom: 8px; }
+    .help-topic-grid { gap: 6px 10px; }
+    .help-topic-card { min-height: 60px; grid-template-columns: 38px minmax(0, 1fr); gap: 8px; padding: 7px 10px; }
+    .help-topic-icon { width: 36px; height: 36px; }
+    .help-topic-card h3 { margin-bottom: 3px; font-size: 12px; }
+    .help-topic-card p { margin-bottom: 3px; font-size: 11px; }
+    .help-topic-card details summary { font-size: 11px; }
+    .help-support { min-height: 76px; gap: 10px; margin-top: 10px; padding: 8px 14px; }
+    .help-support h2 { margin-bottom: 4px; font-size: 13px; }
+    .help-support p { font-size: 11px; }
+    .help-support-message { gap: 8px; }
+    .help-support-message img { width: 46px; height: 46px; }
+    .help-support button { min-width: 165px; min-height: 34px; font-size: 12px; }
+  }
+
+  @media (min-width: 901px) {
+    .orders-page .totals { gap: 16px; margin-bottom: 16px; }
+    .orders-page .totals article {
+      min-height: 66px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 15px;
+      text-align: center;
+    }
+    .orders-page .totals strong { font-size: 18px; }
+    .orders-page .board { gap: 16px; }
+    .orders-page .order-column {
+      min-height: 0;
+      overflow: visible;
+      border-top-width: 4px;
+      border-radius: 0;
+      background: transparent;
+    }
+    .orders-page .order-column > header {
+      min-height: 48px;
+      gap: 6px;
+      padding: 6px 8px 0;
+    }
+    .orders-page .order-column h3 {
+      font-size: clamp(12px, 1.3vw, 15px);
+      white-space: nowrap;
+    }
+    .orders-page .order-column > header > strong {
+      display: grid;
+      min-width: 32px;
+      height: 24px;
+      place-items: center;
+      padding: 0 6px;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 14px;
+    }
+    .orders-page .order-column.done > header > strong {
+      align-self: center;
+      margin-top: 0;
+      color: #155194;
+      font-size: 11px;
+    }
+    .orders-page .ticket {
+      min-height: 144px;
+      margin: 0 10px 12px;
+      padding: 12px 14px 10px;
+      border-radius: 11px;
+      background: #fff;
+    }
+    .orders-page .ticket > b:first-child { font-size: 16px; }
+    .orders-page .ticket > strong,
+    .orders-page .ticket > span,
+    .orders-page .ticket > div,
+    .orders-page .ticket > b:last-child { font-size: 14px; }
+    .orders-page .ticket > strong { margin-top: 7px; }
+    .orders-page .ticket > span {
+      margin-top: 7px;
+      padding-bottom: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .orders-page .ticket > div { flex-wrap: nowrap; margin-top: 10px; }
+    .orders-page .ticket > b:last-child { margin: 8px 0 0 10px; }
+  }
+
+  @media (min-width: 901px) and (max-height: 680px) {
+    .orders-page .totals { margin-bottom: 10px; }
+    .orders-page .totals article { min-height: 58px; font-size: 13px; }
+    .orders-page .totals strong { font-size: 16px; }
+    .orders-page .order-column > header { min-height: 42px; }
+    .orders-page .ticket { min-height: 136px; padding: 9px 10px 8px; }
+    .orders-page .ticket > b:first-child { font-size: 14px; }
+    .orders-page .ticket > strong,
+    .orders-page .ticket > span,
+    .orders-page .ticket > div,
+    .orders-page .ticket > b:last-child { font-size: 12px; }
+    .orders-page .ticket > div { margin-top: 8px; }
+    .orders-page .ticket > b:last-child { margin-top: 6px; }
+  }
+
+  .ticket-action {
+    align-self: flex-start;
+    margin: 10px 0 0 13px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .new .ticket-action { color: #155194; }
+  .preparing .ticket-action { color: #ff8500; }
+  .ticket-action:hover { text-decoration: underline; }
+  .ticket-action:focus-visible { outline: 2px solid #0d4889; outline-offset: 3px; }
+  .order-empty { margin: 0 12px; color: #68717d; font-size: 13px; }
+  .order-details-dialog {
+    position: relative;
+    width: min(440px, 100%);
+    padding: 26px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 18%);
+  }
+  .order-details-dialog > button:first-child {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    border: 0;
+    background: none;
+    color: #34383e;
+    font: inherit;
+    font-size: 26px;
+    cursor: pointer;
+  }
+  .order-details-dialog h2 { margin: 0 30px 8px 0; color: #30343a; font-size: 20px; }
+  .order-details-status { margin-bottom: 16px; color: #20589a; font-size: 14px; font-weight: 700; }
+  .order-details-dialog dl { display: grid; gap: 10px; margin: 0 0 20px; }
+  .order-details-dialog dl > div { display: flex; justify-content: space-between; gap: 16px; }
+  .order-details-dialog dt { color: #68717d; }
+  .order-details-dialog dd { margin: 0; color: #30343a; font-weight: 700; text-align: right; }
+  .order-details-dialog .order-details-primary {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 7px;
+    background: #ff8500;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .order-details-dialog .order-details-primary:hover { background: #e87500; }
+
+  @media (min-width: 901px) {
+    .orders-page .ticket-action { margin: 8px 0 0 10px; font-size: 14px; }
+  }
+  @media (min-width: 901px) and (max-height: 680px) {
+    .orders-page .ticket-action { margin-top: 6px; font-size: 12px; }
+  }

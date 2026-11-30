@@ -34,6 +34,7 @@ import {
   getFirebaseAuth,
   getSocialAuthErrorMessage,
   isFirebaseConfigured,
+  isSocialAuthDemoMode,
 } from './firebaseAuth';
 
 const COLORS = {
@@ -492,7 +493,7 @@ function AppContent() {
   }
 
   useEffect(() => {
-    if (!isFirebaseConfigured()) return undefined;
+    if (!isFirebaseConfigured() || isSocialAuthDemoMode()) return undefined;
 
     let auth;
     try {
@@ -611,7 +612,7 @@ function AppContent() {
         onComplete={(registration) => {
           setUserProfile(registration);
           setFirstName(registration.firstName);
-          resetNavigation(ROUTES.registrationComplete);
+          resetNavigation(registration.isDemo ? ROUTES.home : ROUTES.registrationComplete);
         }}
       />
     );

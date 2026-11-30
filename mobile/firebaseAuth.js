@@ -20,12 +20,39 @@ const firebaseConfig = {
 };
 
 const requiredFirebaseFields = ['apiKey', 'authDomain', 'projectId', 'appId'];
+const socialAuthMode = process.env.EXPO_PUBLIC_SOCIAL_AUTH_MODE || 'demo';
 
 export function isFirebaseConfigured() {
   return requiredFirebaseFields.every((field) => Boolean(firebaseConfig[field]));
 }
 
+export function isSocialAuthDemoMode() {
+  return socialAuthMode === 'demo';
+}
+
+export function getDemoSocialUser(provider) {
+  const demoUsers = {
+    facebook: {
+      displayName: '',
+      email: 'bruna.facebook@oullin.example',
+      uid: 'demo-facebook-user',
+    },
+    google: {
+      displayName: '',
+      email: 'ana.google@oullin.example',
+      uid: 'demo-google-user',
+    },
+  };
+  const user = demoUsers[provider];
+  if (!user) throw new Error(`Provedor de demonstração inválido: ${provider}`);
+  return { ...user, isDemo: true };
+}
+
 export function getSocialAuthSetupMessage(provider) {
+  if (isSocialAuthDemoMode()) return '';
+  if (socialAuthMode !== 'firebase') {
+    return 'EXPO_PUBLIC_SOCIAL_AUTH_MODE deve ser demo ou firebase.';
+  }
   if (!isFirebaseConfigured()) {
     return 'Configure as variáveis EXPO_PUBLIC_FIREBASE_* em mobile/.env.local e reinicie o Expo.';
   }

@@ -130,6 +130,24 @@ extraída; use essa abordagem apenas no protótipo e acompanhe o limite de uso.
 Para builds EAS, configure `EXPO_PUBLIC_GEOAPIFY_MOBILE_API_KEY` no ambiente EAS
 sem gravá-la no repositório.
 
+### Autenticação Google e Facebook
+
+O cadastro mobile usa Firebase Authentication para entrar com Google ou
+Facebook. Crie um projeto Firebase, registre um app Web e ative os dois
+provedores em **Authentication > Sign-in method**. Configure o App ID e o App
+Secret do Facebook no Firebase Console; o segredo não deve ser colocado no app.
+
+Copie os valores públicos do app Firebase e os IDs OAuth nativos para as
+variáveis correspondentes em `mobile/.env.local`, conforme
+`mobile/.env.example`. Cadastre os domínios de teste em **Authentication >
+Settings > Authorized domains**. Para builds nativos, configure também os
+clientes OAuth Android/iOS e os redirecionamentos exigidos pelos consoles do
+Google e do Facebook.
+
+O login social nativo usa redirecionamentos profundos e precisa de um
+development build; o Expo Go não permite testar esse fluxo. Depois de alterar
+IDs OAuth, reinicie o Expo e gere um novo build nativo.
+
 ## Project structure
 
 - `empreendedor-web/` contains the React/Vite entrepreneur portal, its

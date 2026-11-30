@@ -13,6 +13,7 @@ import {
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NavigationBar } from 'expo-navigation-bar';
+import { onAuthStateChanged } from 'firebase/auth';
 import AddressScreen from './AddressScreen';
 import BottomNavigation from './BottomNavigation';
 import CartScreen from './CartScreen';
@@ -29,6 +30,7 @@ import {
 } from './HomeScreens';
 import OnboardingScreen from './OnboardingScreen';
 import SearchScreen from './SearchScreen';
+import { getFirebaseAuth, isFirebaseConfigured } from './firebaseAuth';
 
 const COLORS = {
   amber: '#FFB400',
@@ -467,6 +469,48 @@ function AppContent() {
   function resetNavigation(route) {
     setRouteStack([route]);
   }
+
+  useEffect(() => {
+    if (!isFirebaseConfigured()) return undefined;
+
+    let isInitialAuthState = true;
+    let auth;
+    try {
+      auth = getFirebaseAuth();
+    } catch (error) {
+      console.error('Não foi possível iniciar o Firebase Authentication.', error);
+      return undefined;
+    }
+
+    const unsubscribe = onAuthStateChanged(auth, (authUser) => {
+      if (!isInitialAuthState) return;
+      isInitialAuthState = false;
+      if (!authUser) return;
+
+      const nameParts = (authUser.displayName || '').trim().split(/\s+/).filter(Boolean);
+      const emailName = authUser.email?.split('@')[0] || '';
+      const firstName = nameParts[0] || emailName || 'Usuário';
+      const authProvider = authUser.providerData
+        .map((provider) => provider.providerId)
+        .find((providerId) => providerId === 'google.com' || providerId === 'facebook.com')
+        ?.replace('.com', '');
+      const profile = {
+        ...(authUser.email ? { email: authUser.email } : {}),
+        ...(authProvider ? { authProvider } : {}),
+        firstName,
+        lastName: nameParts.slice(1).join(' '),
+        uid: authUser.uid,
+      };
+
+      setUserProfile(profile);
+      setFirstName(firstName);
+      setRouteStack([ROUTES.home]);
+    }, (error) => {
+      console.error('Não foi possível restaurar a sessão do Firebase.', error);
+    });
+
+    return unsubscribe;
+  }, []);
 
   function navigate(route) {
     setRouteStack((current) => [...current, route]);

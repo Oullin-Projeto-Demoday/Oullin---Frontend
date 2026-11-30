@@ -42,7 +42,8 @@
           "hidden": true,
           "style": "dark"
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "ios": {
       "bundleIdentifier": "br.com.oullin.app",

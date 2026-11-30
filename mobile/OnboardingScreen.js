@@ -13,8 +13,19 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import PhoneVerificationScreen from './PhoneVerificationScreen';
+import * as Facebook from 'expo-auth-session/providers/facebook';
+import * as Google from 'expo-auth-session/providers/google';
+import * as WebBrowser from 'expo-web-browser';
+import {
+  getSocialAuthErrorMessage,
+  getSocialAuthSetupMessage,
+  signInWithSocialPopup,
+  signInWithSocialToken,
+  updateSocialUserDisplayName,
+} from './firebaseAuth';
 import { isIosBrowser, isPwaInstalled, promptPwaInstall } from './pwaInstallation';
+
+WebBrowser.maybeCompleteAuthSession();
 
 const COLORS = {
   blue: '#174D76',
@@ -68,23 +79,89 @@ function Splash({ onContinue }) {
   );
 }
 
-function SocialButton({ label, iconSource, onPress }) {
+function SocialButton({ label, iconSource, onPress, disabled = false }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.socialButton}>
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.socialButton, disabled && styles.socialButtonDisabled]}
+    >
       {!!iconSource && <Image source={iconSource} style={styles.socialIcon} resizeMode="contain" />}
       <Text style={styles.socialText}>{label}</Text>
     </Pressable>
   );
 }
 
-function formatBrazilianPhone(phone) {
-  const digits = phone.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
-  return `+55${digits}`;
+function NativeSocialButtons({ busyProvider, onBusyChange, onAuthenticated, onNotice }) {
+  const googleAndroidClientId = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID;
+  const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+  const facebookAppId = process.env.EXPO_PUBLIC_FACEBOOK_APP_ID;
+  const [googleRequest, , promptGoogle] = Google.useIdTokenAuthRequest({
+    androidClientId: googleAndroidClientId || 'not-configured',
+    iosClientId: googleIosClientId || 'not-configured',
+    scopes: ['profile', 'email'],
+  });
+  const [facebookRequest, , promptFacebook] = Facebook.useAuthRequest({
+    clientId: facebookAppId || 'not-configured',
+    scopes: ['public_profile', 'email'],
+  });
+
+  async function signIn(provider) {
+    onNotice('');
+    const setupMessage = getSocialAuthSetupMessage(provider);
+    if (setupMessage) {
+      onNotice(setupMessage);
+      return;
+    }
+
+    const request = provider === 'google' ? googleRequest : facebookRequest;
+    if (!request) {
+      onNotice(`Não foi possível preparar o acesso com ${provider}. Confira a configuração OAuth.`);
+      return;
+    }
+
+    onBusyChange(provider);
+    try {
+      const result = await (provider === 'google' ? promptGoogle() : promptFacebook());
+      if (result.type !== 'success') return;
+
+      const token = provider === 'google'
+        ? result.params.id_token
+        : result.authentication?.accessToken || result.params.access_token;
+      const user = await signInWithSocialToken(provider, token);
+      onAuthenticated(user, provider);
+    } catch (error) {
+      console.error(`Não foi possível autenticar com ${provider}.`, error);
+      onNotice(getSocialAuthErrorMessage(error, provider));
+    } finally {
+      onBusyChange('');
+    }
+  }
+
+  return (
+    <>
+      <SocialButton
+        disabled={Boolean(busyProvider)}
+        iconSource={FACEBOOK_ICON}
+        label={busyProvider === 'facebook' ? 'Conectando...' : 'Continue com Facebook'}
+        onPress={() => signIn('facebook')}
+      />
+      <SocialButton
+        disabled={Boolean(busyProvider)}
+        iconSource={GOOGLE_ICON}
+        label={busyProvider === 'google' ? 'Conectando...' : 'Continue com Google'}
+        onPress={() => signIn('google')}
+      />
+    </>
+  );
 }
 
-function RegistrationOptions({ onContinue, onPhoneContinue, phone, onChangePhone }) {
+function RegistrationOptions({ onContinue, onSocialAuthenticated }) {
   const [notice, setNotice] = useState('');
   const [installNotice, setInstallNotice] = useState('');
+  const [phone, setPhone] = useState('');
+  const [busyProvider, setBusyProvider] = useState('');
   const [showInstallButton, setShowInstallButton] = useState(
     Platform.OS === 'web' && !isPwaInstalled(),
   );
@@ -106,8 +183,27 @@ function RegistrationOptions({ onContinue, onPhoneContinue, phone, onChangePhone
       setNotice('Digite um telefone com DDD para continuar.');
       return;
     }
+    setNotice('O cadastro por SMS ainda não está configurado. Use Google, Facebook ou email.');
+  }
+
+  async function signInOnWeb(provider) {
     setNotice('');
-    onPhoneContinue(formatBrazilianPhone(phone));
+    const setupMessage = getSocialAuthSetupMessage(provider);
+    if (setupMessage) {
+      setNotice(setupMessage);
+      return;
+    }
+
+    setBusyProvider(provider);
+    try {
+      const user = await signInWithSocialPopup(provider);
+      onSocialAuthenticated(user, provider);
+    } catch (error) {
+      console.error(`Não foi possível autenticar com ${provider}.`, error);
+      setNotice(getSocialAuthErrorMessage(error, provider));
+    } finally {
+      setBusyProvider('');
+    }
   }
 
   async function installApp() {
@@ -181,7 +277,7 @@ function RegistrationOptions({ onContinue, onPhoneContinue, phone, onChangePhone
               accessibilityLabel="Telefone"
               autoComplete="tel"
               keyboardType="phone-pad"
-              onChangeText={onChangePhone}
+              onChangeText={setPhone}
               placeholder="+55 (11) 90028-9222"
               placeholderTextColor="#333333"
               style={styles.phoneInput}
@@ -201,16 +297,29 @@ function RegistrationOptions({ onContinue, onPhoneContinue, phone, onChangePhone
             <Text style={styles.orText}>ou</Text>
             <View style={styles.divider} />
           </View>
-          <SocialButton
-            iconSource={FACEBOOK_ICON}
-            label="Continue com Facebook"
-            onPress={() => setNotice('Facebook sign-in is not configured yet. Continue with email.')}
-          />
-          <SocialButton
-            iconSource={GOOGLE_ICON}
-            label="Continue com Google"
-            onPress={() => setNotice('Google sign-in is not configured yet. Continue with email.')}
-          />
+          {Platform.OS === 'web' ? (
+            <>
+              <SocialButton
+                disabled={Boolean(busyProvider)}
+                iconSource={FACEBOOK_ICON}
+                label={busyProvider === 'facebook' ? 'Conectando...' : 'Continue com Facebook'}
+                onPress={() => signInOnWeb('facebook')}
+              />
+              <SocialButton
+                disabled={Boolean(busyProvider)}
+                iconSource={GOOGLE_ICON}
+                label={busyProvider === 'google' ? 'Conectando...' : 'Continue com Google'}
+                onPress={() => signInOnWeb('google')}
+              />
+            </>
+          ) : (
+            <NativeSocialButtons
+              busyProvider={busyProvider}
+              onAuthenticated={onSocialAuthenticated}
+              onBusyChange={setBusyProvider}
+              onNotice={setNotice}
+            />
+          )}
           <SocialButton label="Continue com email" onPress={onContinue} />
         </SafeAreaView>
       </View>
@@ -279,24 +388,43 @@ function EmailScreen({ email, onChangeEmail, onBack, onContinue }) {
   );
 }
 
-function NameScreen({ email, phone, onBack, onComplete }) {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
+function NameScreen({
+  email,
+  initialFirstName = '',
+  initialLastName = '',
+  identityProvider = '',
+  identityUid = '',
+  onBack,
+  onComplete,
+}) {
+  const [firstName, setFirstName] = useState(initialFirstName);
+  const [lastName, setLastName] = useState(initialLastName);
   const [error, setError] = useState('');
   const { width } = useWindowDimensions();
   const isWide = Platform.OS === 'web' && width >= 768;
 
-  function completeRegistration() {
+  async function completeRegistration() {
     if (!firstName.trim() || !lastName.trim()) {
       setError('Informe seu nome e sobrenome para continuar.');
       return;
     }
-    onComplete({
+    const registration = {
       ...(email.trim() ? { email: email.trim() } : {}),
-      ...(phone ? { phone } : {}),
+      ...(identityProvider ? { authProvider: identityProvider } : {}),
+      ...(identityUid ? { uid: identityUid } : {}),
       firstName: firstName.trim(),
       lastName: lastName.trim(),
-    });
+    };
+    if (identityProvider) {
+      try {
+        await updateSocialUserDisplayName(`${registration.firstName} ${registration.lastName}`);
+      } catch (error) {
+        console.error('Não foi possível salvar o nome na conta social.', error);
+        setError('Não foi possível salvar seu nome na conta. Tente novamente.');
+        return;
+      }
+    }
+    onComplete(registration);
   }
 
   return (
@@ -335,7 +463,13 @@ function NameScreen({ email, phone, onBack, onComplete }) {
           style={styles.input}
           value={lastName}
         />
-        <Text style={styles.emailSummary}>{phone ? `Telefone: ${phone}` : `Email: ${email}`}</Text>
+        {!!(email || identityProvider) && (
+          <Text style={styles.emailSummary}>
+            {email
+              ? `Email: ${email}`
+              : `Conta ${identityProvider === 'google' ? 'Google' : 'Facebook'}`}
+          </Text>
+        )}
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
         <View style={styles.formActions}>
           <Pressable accessibilityRole="button" onPress={onBack} style={styles.backButton}>
@@ -357,7 +491,34 @@ function NameScreen({ email, phone, onBack, onComplete }) {
 export default function OnboardingScreen({ onComplete }) {
   const [screen, setScreen] = useState('splash');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [socialName, setSocialName] = useState({ firstName: '', lastName: '' });
+  const [socialProvider, setSocialProvider] = useState('');
+  const [socialUid, setSocialUid] = useState('');
+
+  function completeSocialSignIn(user, provider) {
+    const [firstName = '', ...lastNameParts] = (user.displayName || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    const lastName = lastNameParts.join(' ');
+
+    if (firstName && lastName) {
+      onComplete({
+        ...(user.email ? { email: user.email } : {}),
+        authProvider: provider,
+        firstName,
+        lastName,
+        uid: user.uid,
+      });
+      return;
+    }
+
+    setEmail(user.email || '');
+    setSocialName({ firstName, lastName });
+    setSocialProvider(provider);
+    setSocialUid(user.uid);
+    setScreen('name');
+  }
 
   if (screen === 'splash') {
     return <Splash onContinue={() => setScreen('registration')} />;
@@ -366,24 +527,12 @@ export default function OnboardingScreen({ onComplete }) {
     return (
       <RegistrationOptions
         onContinue={() => {
-          setPhone('');
+          setSocialProvider('');
+          setSocialName({ firstName: '', lastName: '' });
+          setSocialUid('');
           setScreen('email');
         }}
-        phone={phone}
-        onChangePhone={setPhone}
-        onPhoneContinue={(value) => {
-          setPhone(value);
-          setScreen('phoneVerification');
-        }}
-      />
-    );
-  }
-  if (screen === 'phoneVerification') {
-    return (
-      <PhoneVerificationScreen
-        phone={phone}
-        onBack={() => setScreen('registration')}
-        onVerify={async () => setScreen('name')}
+        onSocialAuthenticated={completeSocialSignIn}
       />
     );
   }
@@ -400,8 +549,11 @@ export default function OnboardingScreen({ onComplete }) {
   return (
     <NameScreen
       email={email}
-      phone={phone}
-      onBack={() => setScreen(phone ? 'phoneVerification' : 'email')}
+      identityProvider={socialProvider}
+      initialFirstName={socialName.firstName}
+      initialLastName={socialName.lastName}
+      identityUid={socialUid}
+      onBack={() => setScreen(socialProvider ? 'registration' : 'email')}
       onComplete={onComplete}
     />
   );
@@ -607,6 +759,9 @@ const styles = StyleSheet.create({
     height: 34,
     justifyContent: 'center',
     marginBottom: 8,
+  },
+  socialButtonDisabled: {
+    opacity: 0.65,
   },
   socialIcon: {
     height: 16,

@@ -20,6 +20,10 @@ import {
   isFoodCompatibleWithProfile,
   orderFoodsByFavorites,
 } from './dietaryProfile';
+import {
+  INGREDIENT_SCREEN_DATA,
+  TECHNICAL_SHEET_DATA,
+} from './productInformationData';
 import { useCustomerMenuItems } from './sharedMenuItems';
 
 export { filterMealsForProfile, getDietaryProfileRules };
@@ -427,7 +431,7 @@ const SEARCH_HISTORY_STORAGE_KEY = '@oullin/search-history';
 const PRODUCT_INFORMATION_FEATURES = [
   { type: 'utensils', label: 'Utensílios utilizados' },
   { type: 'ingredients', label: 'Ingredientes atualizados' },
-  { type: 'nutrition', label: 'Ficha nutricional' },
+  { type: 'nutrition', label: 'Ficha técnica' },
 ];
 
 const MEAL_FEATURES = PRODUCT_INFORMATION_FEATURES;
@@ -480,7 +484,7 @@ const SAUDAVEL_LIFE_CHICKEN_FILTERS = ['Sem Glúten', 'Sem Lactose', 'Proteico',
 const SAUDAVEL_LIFE_CHICKEN_FEATURES = [
   { type: 'utensils', label: 'Utensílios dedicados' },
   { type: 'ingredients', label: 'Ingredientes atualizados' },
-  { type: 'nutrition', label: 'Ficha nutricional' },
+  { type: 'nutrition', label: 'Ficha técnica' },
 ];
 
 const CHICKEN_UTENSILS = [
@@ -1231,6 +1235,68 @@ function normalizeSearchTerm(value) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLocaleLowerCase('pt-BR')
     .trim();
+}
+
+const MENU_PRODUCT_NAME_ALIASES = {
+  'coca cola': 'coca cola original garrafa',
+  'refrigerante de cola': 'coca cola original garrafa',
+  'refrigerante cola': 'coca cola original garrafa',
+  cola: 'coca cola original garrafa',
+  'coca cola zero': 'coca cola zero lata 350ml',
+  'refrigerante cola zero': 'coca cola zero lata 350ml',
+  'refrigerante zero': 'coca cola zero lata 350ml',
+  'cola zero': 'coca cola zero lata 350ml',
+  'penne especial': 'penne legumes salada',
+  'pizza grande': 'pizza margherita',
+  'carne com pure': 'marmita carne moida pure',
+  'marmita de frango': 'marmita frango grelhado',
+  'marmita simples': 'marmita frango grelhado',
+  'marmita 200g': 'marmita frango grelhado',
+  'brigadeiro': 'brigadeiros',
+  'brigadeiros fit': 'brigadeiros',
+  'doce da casa': 'rocambole chocolate morango',
+  'sobremesa especial': 'rocambole frutas vermelhas',
+  'massa da casa': 'massa molho tomate manjericao',
+  'donuts de chocolate': 'donuts chocolate granulado',
+  pastel: 'pastel queijo',
+  'pastel de feira': 'pastel queijo',
+  'batata crocante': 'batata frita',
+  'hamburguer artesanal': 'hamburguer ovo queijo',
+  'burger da casa': 'hamburguer ovo queijo',
+  'pizza marguerita': 'pizza margherita',
+  'meal chicken': 'marmita frango grelhado',
+  fries: 'batata frita',
+  'doce abraco brigadeiros fit': 'brigadeiros',
+  'doce abraco fatia bolo': 'rocambole frutas vermelhas',
+  'doce abraco donuts': 'donuts chocolate granulado',
+};
+
+function normalizeMenuProductName(value) {
+  return normalizeSearchTerm(value || '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function getMenuProductKey(item, screenData) {
+  const productNames = [item?.detailName, item?.name, item?.id];
+
+  for (const productName of productNames) {
+    const normalizedName = normalizeMenuProductName(productName);
+    const productKey = MENU_PRODUCT_NAME_ALIASES[normalizedName] || normalizedName;
+    if (screenData[productKey]) return productKey;
+  }
+
+  return null;
+}
+
+function getIngredientScreenData(item) {
+  const screenName = getMenuProductKey(item, INGREDIENT_SCREEN_DATA);
+  return screenName ? INGREDIENT_SCREEN_DATA[screenName] : null;
+}
+
+function getTechnicalSheetData(item) {
+  const screenName = getMenuProductKey(item, TECHNICAL_SHEET_DATA);
+  return screenName ? TECHNICAL_SHEET_DATA[screenName] : null;
 }
 
 function getImageSource(source) {
@@ -2135,6 +2201,7 @@ function findNutritionValue(entries, labels) {
 function FoodNutritionInfoScreen({ item, onBack, screenWidth }) {
   const { height: screenHeight } = useWindowDimensions();
   const [showQuestionHelp, setShowQuestionHelp] = useState(false);
+  const technicalSheetData = getTechnicalSheetData(item);
   const scale = Math.min(
     screenWidth / 320,
     Math.max(0.9, screenHeight / 674),
@@ -2142,30 +2209,37 @@ function FoodNutritionInfoScreen({ item, onBack, screenWidth }) {
   );
   const size = (value) => value * scale;
   const nutritionValue = item.nutritionInfo || item.nutritionalInfo || item.nutrients;
-  const nutritionEntries = getNutritionEntries(nutritionValue);
-  const energyValue = findNutritionValue(nutritionEntries, [
-    'energia',
-    'energy',
-    'calorias',
-    'calorie',
-  ]);
-  const servingValue = findNutritionValue(nutritionEntries, ['porcao', 'serving']);
-  const summary = [
-    [findNutritionValue(nutritionEntries, ['carboidratos', 'carbohydrate']), 'Carboidratos'],
-    [findNutritionValue(nutritionEntries, ['proteinas', 'protein']), 'Proteínas'],
-    [findNutritionValue(nutritionEntries, ['gorduras totais', 'gorduras', 'fat']), 'Gorduras'],
-  ];
-  const nutrients = nutritionEntries.filter(([label]) => {
-    const normalizedLabel = normalizeSearchTerm(label);
-    return !normalizedLabel.includes('energia') &&
-      !normalizedLabel.includes('energy') &&
-      !normalizedLabel.includes('calorias') &&
-      !normalizedLabel.includes('calorie') &&
-      !normalizedLabel.includes('porcao') &&
-      !normalizedLabel.includes('serving');
-  });
+  const nutritionEntries = technicalSheetData
+    ? technicalSheetData.nutrients
+    : getNutritionEntries(nutritionValue);
+  const energyValue = technicalSheetData?.energy || findNutritionValue(
+    nutritionEntries,
+    ['energia', 'energy', 'calorias', 'calorie'],
+  );
+  const servingValue = technicalSheetData?.serving || findNutritionValue(
+    nutritionEntries,
+    ['porcao', 'serving'],
+  );
+  const summary = technicalSheetData
+    ? technicalSheetData.macros.map(({ label, value }) => [value, label])
+    : [
+        [findNutritionValue(nutritionEntries, ['carboidratos', 'carbohydrate']), 'Carboidratos'],
+        [findNutritionValue(nutritionEntries, ['proteinas', 'protein']), 'Proteínas'],
+        [findNutritionValue(nutritionEntries, ['gorduras totais', 'gorduras', 'fat']), 'Gorduras'],
+      ];
+  const nutrients = technicalSheetData
+    ? technicalSheetData.nutrients
+    : nutritionEntries.filter(([label]) => {
+        const normalizedLabel = normalizeSearchTerm(label);
+        return !normalizedLabel.includes('energia') &&
+          !normalizedLabel.includes('energy') &&
+          !normalizedLabel.includes('calorias') &&
+          !normalizedLabel.includes('calorie') &&
+          !normalizedLabel.includes('porcao') &&
+          !normalizedLabel.includes('serving');
+      });
   const nutrientRows = nutrients.length ? nutrients : [['Nutrientes', 'Não informados']];
-  const hasNutritionData = nutritionEntries.length > 0;
+  const hasNutritionData = Boolean(technicalSheetData) || nutritionEntries.length > 0;
 
   return (
     <View style={styles.chickenNutritionInfoScreen}>
@@ -2189,7 +2263,7 @@ function FoodNutritionInfoScreen({ item, onBack, screenWidth }) {
             },
           ]}
         >
-          Informações nutricionais
+          Ficha técnica
         </Text>
         <Text
           style={[
@@ -2352,9 +2426,11 @@ function FoodNutritionInfoScreen({ item, onBack, screenWidth }) {
               },
             ]}
           >
-            {hasNutritionData
-              ? 'Confirme os valores com o estabelecimento antes de consumir.'
-              : 'Dados nutricionais não informados pelo estabelecimento.'}
+            {technicalSheetData?.disclaimer || (
+              hasNutritionData
+                ? 'Confirme os valores com o estabelecimento antes de consumir.'
+                : 'Dados nutricionais não informados pelo estabelecimento.'
+            )}
           </Text>
         </View>
       </ScrollView>
@@ -2488,7 +2564,8 @@ function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
     setShowQuestionHelp(false);
   };
   const productName = item?.detailName || item?.name || 'marmita';
-  const ingredientCards = getIngredientCards(item || {});
+  const ingredientScreenData = getIngredientScreenData(item);
+  const ingredientCards = ingredientScreenData?.ingredients || getIngredientCards(item || {});
   const allergenInfo = [
     'Glúten',
     'Leite',
@@ -2505,6 +2582,10 @@ function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
     'Sulfitos',
     'Tremoço',
   ];
+  const allergenRows = ingredientScreenData?.allergens || allergenInfo.map((name) => ({
+    name,
+    status: getAllergenStatus(item, name),
+  }));
 
   if (selectedIngredient) {
     return (
@@ -2551,7 +2632,7 @@ function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
             },
           ]}
         >
-          Confira a composição descrita no cardápio.
+          {ingredientScreenData?.subtitle || 'Confira a composição descrita no cardápio.'}
         </Text>
 
         <View
@@ -2574,7 +2655,7 @@ function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
               },
             ]}
           >
-            {`Composição: ${productName}`}
+            {ingredientScreenData?.compositionTitle || `Composição: ${productName}`}
           </Text>
           {ingredientCards.length ? ingredientCards.map((ingredient) => (
             <View
@@ -2661,7 +2742,9 @@ function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
               },
             ]}
           >
-            Lista do cardápio não verificada; confirme a composição completa com o estabelecimento.
+            {ingredientScreenData?.ingredientNote || (
+              'Lista do cardápio não verificada; confirme a composição completa com o estabelecimento.'
+            )}
           </Text>
         </View>
 
@@ -2687,46 +2770,46 @@ function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
           >
             Confira antes de consumir
           </Text>
-          {allergenInfo.map((allergen) => {
-            const allergenStatus = getAllergenStatus(item, allergen);
-            const hasAllergenRisk = allergenStatus === 'Contém' || allergenStatus === 'Pode conter traços';
+          {allergenRows.map(({ name: allergen, status: allergenStatus }) => {
+            const hasAllergenRisk =
+              allergenStatus === 'Contém' || allergenStatus === 'Pode conter traços';
 
             return (
-            <View
-              key={allergen}
-              style={[
-                styles.chickenAllergenRow,
-                {
-                  minHeight: size(22),
-                },
-              ]}
-            >
-              <Text
+              <View
+                key={allergen}
                 style={[
-                  styles.chickenAllergenName,
+                  styles.chickenAllergenRow,
                   {
-                    fontSize: size(8),
-                    lineHeight: size(10),
+                    minHeight: size(22),
                   },
                 ]}
               >
-                {allergen}
-              </Text>
-              <Text
-                accessibilityLabel={`${allergen}: ${allergenStatus.toLocaleLowerCase('pt-BR')}`}
-                style={{
-                  backgroundColor: hasAllergenRisk ? '#FFF0D9' : '#EEEEEE',
-                  borderRadius: size(9),
-                  color: hasAllergenRisk ? '#9A5C00' : '#555555',
-                  fontSize: size(7),
-                  overflow: 'hidden',
-                  paddingHorizontal: size(7),
-                  paddingVertical: size(3),
-                }}
-              >
-                {allergenStatus}
-              </Text>
-            </View>
+                <Text
+                  style={[
+                    styles.chickenAllergenName,
+                    {
+                      fontSize: size(8),
+                      lineHeight: size(10),
+                    },
+                  ]}
+                >
+                  {allergen}
+                </Text>
+                <Text
+                  accessibilityLabel={`${allergen}: ${allergenStatus.toLocaleLowerCase('pt-BR')}`}
+                  style={{
+                    backgroundColor: hasAllergenRisk ? '#FFF0D9' : '#EEEEEE',
+                    borderRadius: size(9),
+                    color: hasAllergenRisk ? '#9A5C00' : '#555555',
+                    fontSize: size(7),
+                    overflow: 'hidden',
+                    paddingHorizontal: size(7),
+                    paddingVertical: size(3),
+                  }}
+                >
+                  {allergenStatus}
+                </Text>
+              </View>
             );
           })}
           <Text
@@ -2739,9 +2822,11 @@ function ChickenIngredientsScreen({ item, onBack, screenWidth }) {
               },
             ]}
           >
-            {item.crossContaminationSafe
-              ? 'O estabelecimento declarou controle de contaminação cruzada.'
-              : 'O risco de contaminação cruzada não foi confirmado; consulte o estabelecimento antes de consumir.'}
+            {ingredientScreenData?.disclaimer || (
+              item.crossContaminationSafe
+                ? 'O estabelecimento declarou controle de contaminação cruzada.'
+                : 'O risco de contaminação cruzada não foi confirmado; consulte o estabelecimento antes de consumir.'
+            )}
           </Text>
         </View>
       </ScrollView>
@@ -3270,7 +3355,7 @@ export function FoodDetailsScreen({
                     </Pressable>
                   ) : isSaudavelChicken && feature.type === 'nutrition' ? (
                     <Pressable
-                      accessibilityLabel="Abrir ficha nutricional"
+                      accessibilityLabel="Abrir ficha técnica"
                       accessibilityRole="button"
                       onPress={() => setShowChickenNutrition(true)}
                     >

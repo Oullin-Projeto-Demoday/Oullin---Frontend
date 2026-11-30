@@ -66,7 +66,7 @@ const PROMOTIONS = [
 const HOME_FOOD_FEATURES = [
   { type: 'utensils', label: 'Utensílios utilizados' },
   { type: 'ingredientCard', label: 'Ingredientes atualizados' },
-  { type: 'nutrition', label: 'Ficha nutricional' },
+  { type: 'nutrition', label: 'Ficha técnica' },
 ];
 
 const HOME_FOOD_DETAILS = {

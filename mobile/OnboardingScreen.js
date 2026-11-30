@@ -19,7 +19,7 @@ import * as WebBrowser from 'expo-web-browser';
 import {
   getSocialAuthErrorMessage,
   getSocialAuthSetupMessage,
-  signInWithSocialPopup,
+  signInWithSocialRedirect,
   signInWithSocialToken,
   updateSocialUserDisplayName,
 } from './firebaseAuth';
@@ -157,8 +157,8 @@ function NativeSocialButtons({ busyProvider, onBusyChange, onAuthenticated, onNo
   );
 }
 
-function RegistrationOptions({ onContinue, onSocialAuthenticated }) {
-  const [notice, setNotice] = useState('');
+function RegistrationOptions({ authNotice, onContinue, onSocialAuthenticated }) {
+  const [notice, setNotice] = useState(authNotice);
   const [installNotice, setInstallNotice] = useState('');
   const [phone, setPhone] = useState('');
   const [busyProvider, setBusyProvider] = useState('');
@@ -168,6 +168,10 @@ function RegistrationOptions({ onContinue, onSocialAuthenticated }) {
   const { width, height } = useWindowDimensions();
   const isWide = Platform.OS === 'web' && width >= 768;
   const isShort = height < 700;
+
+  useEffect(() => {
+    if (authNotice) setNotice(authNotice);
+  }, [authNotice]);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return undefined;
@@ -196,8 +200,7 @@ function RegistrationOptions({ onContinue, onSocialAuthenticated }) {
 
     setBusyProvider(provider);
     try {
-      const user = await signInWithSocialPopup(provider);
-      onSocialAuthenticated(user, provider);
+      await signInWithSocialRedirect(provider);
     } catch (error) {
       console.error(`Não foi possível autenticar com ${provider}.`, error);
       setNotice(getSocialAuthErrorMessage(error, provider));
@@ -488,7 +491,7 @@ function NameScreen({
   );
 }
 
-export default function OnboardingScreen({ onComplete }) {
+export default function OnboardingScreen({ authNotice = '', onComplete }) {
   const [screen, setScreen] = useState('splash');
   const [email, setEmail] = useState('');
   const [socialName, setSocialName] = useState({ firstName: '', lastName: '' });
@@ -526,6 +529,7 @@ export default function OnboardingScreen({ onComplete }) {
   if (screen === 'registration') {
     return (
       <RegistrationOptions
+        authNotice={authNotice}
         onContinue={() => {
           setSocialProvider('');
           setSocialName({ firstName: '', lastName: '' });

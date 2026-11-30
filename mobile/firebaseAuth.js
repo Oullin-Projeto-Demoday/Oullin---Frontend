@@ -1,9 +1,10 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   FacebookAuthProvider,
+  getRedirectResult,
   GoogleAuthProvider,
   signInWithCredential,
-  signInWithPopup,
+  signInWithRedirect,
   updateProfile,
 } from 'firebase/auth';
 import { Platform } from 'react-native';
@@ -61,9 +62,8 @@ function getProvider(provider) {
   throw new Error(`Provedor de autenticação inválido: ${provider}`);
 }
 
-export async function signInWithSocialPopup(provider) {
-  const result = await signInWithPopup(getFirebaseAuth(), getProvider(provider));
-  return result.user;
+export async function signInWithSocialRedirect(provider) {
+  await signInWithRedirect(getFirebaseAuth(), getProvider(provider));
 }
 
 export async function signInWithSocialToken(provider, token) {

@@ -13,7 +13,7 @@ import {
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NavigationBar } from 'expo-navigation-bar';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { getRedirectResult, onAuthStateChanged, signOut } from 'firebase/auth';
 import AddressScreen from './AddressScreen';
 import BottomNavigation from './BottomNavigation';
 import CartScreen from './CartScreen';
@@ -30,7 +30,11 @@ import {
 } from './HomeScreens';
 import OnboardingScreen from './OnboardingScreen';
 import SearchScreen from './SearchScreen';
-import { getFirebaseAuth, isFirebaseConfigured } from './firebaseAuth';
+import {
+  getFirebaseAuth,
+  getSocialAuthErrorMessage,
+  isFirebaseConfigured,
+} from './firebaseAuth';
 
 const COLORS = {
   amber: '#FFB400',
@@ -409,6 +413,7 @@ function AppContent() {
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [userProfile, setUserProfile] = useState({});
+  const [socialAuthNotice, setSocialAuthNotice] = useState('');
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [cartItems, setCartItems] = useState([]);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('apple');
@@ -475,6 +480,7 @@ function AppContent() {
       await signOut(getFirebaseAuth());
     }
 
+    setSocialAuthNotice('');
     setUserProfile({});
     setFirstName('');
     setSelectedAddress(null);
@@ -495,6 +501,16 @@ function AppContent() {
     } catch (error) {
       console.error('Não foi possível iniciar o Firebase Authentication.', error);
       return undefined;
+    }
+
+    if (Platform.OS === 'web') {
+      getRedirectResult(auth).catch((error) => {
+        console.error('Não foi possível concluir o login social.', error);
+        const provider = error?.customData?.providerId === 'facebook.com'
+          ? 'Facebook'
+          : 'Google';
+        setSocialAuthNotice(getSocialAuthErrorMessage(error, provider));
+      });
     }
 
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
@@ -518,6 +534,7 @@ function AppContent() {
       };
 
       setUserProfile(profile);
+      setSocialAuthNotice('');
       setFirstName(firstName);
       setRouteStack([ROUTES.home]);
     }, (error) => {
@@ -589,6 +606,7 @@ function AppContent() {
   if (currentRoute === ROUTES.onboarding) {
     return (
       <OnboardingScreen
+        authNotice={socialAuthNotice}
         onComplete={(registration) => {
           setUserProfile(registration);
           setFirstName(registration.firstName);

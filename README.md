@@ -151,6 +151,9 @@ IDs OAuth, reinicie o Expo e gere um novo build nativo.
 Na aba Perfil, a opção **Trocar conta** encerra a sessão atual, limpa carrinho,
 endereço e preferências locais e retorna ao cadastro para uma nova entrada.
 
+No navegador, o login social redireciona para o provedor e retorna ao app após
+a autenticação, evitando depender de janelas pop-up.
+
 ## Project structure
 
 - `empreendedor-web/` contains the React/Vite entrepreneur portal, its

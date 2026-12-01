@@ -158,109 +158,59 @@ const QUESTIONS = [
 ];
 
 function SelectionField({ question, selected, onToggle }) {
-  const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState('');
-  const selectedSummary = selected.length
-    ? `${selected[0]}${selected.length > 1 ? ` + ${selected.length - 1}` : ''}`
-    : 'Pesquisar';
   const filteredOptions = question.options.filter((option) =>
     option.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR')),
   );
-
-  function toggleExpanded() {
-    setExpanded((isExpanded) => !isExpanded);
-    setSearch('');
-  }
 
   return (
     <View style={styles.question}>
       <Text style={styles.questionTitle}>{question.title}</Text>
       <Text style={styles.fieldLabel}>{question.label}</Text>
       <View style={styles.dropdown}>
-        {expanded ? (
-          <View style={styles.searchRow}>
-            <TextInput
-              accessibilityLabel={`Pesquisar em ${question.label.toLocaleLowerCase('pt-BR')}`}
-              autoCapitalize="none"
-              onChangeText={setSearch}
-              placeholder="Pesquisar"
-              placeholderTextColor={COLORS.muted}
-              returnKeyType="search"
-              style={styles.searchInput}
-              value={search}
-            />
-            <Pressable
-              accessibilityLabel="Fechar opções"
-              accessibilityRole="button"
-              accessibilityState={{ expanded: true }}
-              onPress={toggleExpanded}
-              style={styles.chevronButton}
-            >
-              <View style={[styles.chevron, styles.chevronUp]}>
-                <View style={[styles.chevronArm, styles.chevronArmLeft]} />
-                <View style={[styles.chevronArm, styles.chevronArmRight]} />
-              </View>
-            </Pressable>
-          </View>
-        ) : (
-          <Pressable
-            accessibilityLabel={selected.length
-              ? `Selecionadas: ${selected.join(', ')}`
-              : 'Pesquisar opções'}
-            accessibilityRole="button"
-            accessibilityState={{ expanded }}
-            onPress={toggleExpanded}
-            style={styles.collapsedField}
-          >
-            <Text
-              numberOfLines={1}
-              style={[styles.collapsedText, selected.length > 0 && styles.selectedSummary]}
-            >
-              {selectedSummary}
-            </Text>
-            <View style={styles.chevron}>
-              <View style={[styles.chevronArm, styles.chevronArmLeft]} />
-              <View style={[styles.chevronArm, styles.chevronArmRight]} />
-            </View>
-          </Pressable>
-        )}
-        {expanded && (
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            nestedScrollEnabled
-            style={styles.optionsList}
-          >
-            {filteredOptions.length ? (
-              filteredOptions.map((option) => {
-                const checked = selected.includes(option);
-                return (
-                  <Pressable
-                    accessibilityRole={question.singleSelect ? 'radio' : 'checkbox'}
-                    accessibilityState={{ checked }}
-                    key={option}
-                    onPress={() => onToggle(option)}
-                    style={styles.optionRow}
+        <View style={styles.searchRow}>
+          <TextInput
+            accessibilityLabel={`Pesquisar em ${question.label.toLocaleLowerCase('pt-BR')}`}
+            autoCapitalize="none"
+            onChangeText={setSearch}
+            placeholder="Pesquisar"
+            placeholderTextColor={COLORS.muted}
+            returnKeyType="search"
+            style={styles.searchInput}
+            value={search}
+          />
+        </View>
+        <View>
+          {filteredOptions.length ? (
+            filteredOptions.map((option) => {
+              const checked = selected.includes(option);
+              return (
+                <Pressable
+                  accessibilityRole={question.singleSelect ? 'radio' : 'checkbox'}
+                  accessibilityState={{ checked }}
+                  key={option}
+                  onPress={() => onToggle(option)}
+                  style={styles.optionRow}
+                >
+                  <View
+                    style={[
+                      styles.checkbox,
+                      question.singleSelect && styles.radio,
+                      checked && (question.singleSelect ? styles.radioChecked : styles.checkboxChecked),
+                    ]}
                   >
-                    <View
-                      style={[
-                        styles.checkbox,
-                        question.singleSelect && styles.radio,
-                        checked && (question.singleSelect ? styles.radioChecked : styles.checkboxChecked),
-                      ]}
-                    >
-                      {checked && question.singleSelect
-                        ? <View style={styles.radioDot} />
-                        : checked && <Text style={styles.checkmark}>✓</Text>}
-                    </View>
-                    <Text style={styles.optionText}>{option}</Text>
-                  </Pressable>
-                );
-              })
-            ) : (
-              <Text style={styles.emptySearch}>Nenhuma opção encontrada.</Text>
-            )}
-          </ScrollView>
-        )}
+                    {checked && question.singleSelect
+                      ? <View style={styles.radioDot} />
+                      : checked && <Text style={styles.checkmark}>✓</Text>}
+                  </View>
+                  <Text style={styles.optionText}>{option}</Text>
+                </Pressable>
+              );
+            })
+          ) : (
+            <Text style={styles.emptySearch}>Nenhuma opção encontrada.</Text>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -946,22 +896,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
   },
-  collapsedField: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    height: 36,
-    justifyContent: 'space-between',
-    paddingHorizontal: 13,
-  },
-  collapsedText: {
-    color: COLORS.muted,
-    flex: 1,
-    fontSize: 12,
-    marginRight: 12,
-  },
-  selectedSummary: {
-    color: COLORS.text,
-  },
   searchRow: {
     alignItems: 'center',
     borderBottomColor: '#E7E7E7',
@@ -976,39 +910,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     height: '100%',
     paddingVertical: 0,
-  },
-  chevronButton: {
-    alignItems: 'center',
-    height: 38,
-    justifyContent: 'center',
-    width: 40,
-  },
-  chevron: {
-    height: 8,
-    position: 'relative',
-    width: 10,
-  },
-  chevronUp: {
-    transform: [{ rotate: '180deg' }],
-  },
-  chevronArm: {
-    backgroundColor: COLORS.muted,
-    borderRadius: 0.75,
-    height: 1.5,
-    position: 'absolute',
-    top: 2.5,
-    width: 6,
-  },
-  chevronArmLeft: {
-    left: 0,
-    transform: [{ rotate: '45deg' }],
-  },
-  chevronArmRight: {
-    right: 0,
-    transform: [{ rotate: '-45deg' }],
-  },
-  optionsList: {
-    maxHeight: 220,
   },
   optionRow: {
     alignItems: 'center',

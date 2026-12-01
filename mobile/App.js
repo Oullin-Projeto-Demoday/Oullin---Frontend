@@ -114,7 +114,7 @@ const QUESTIONS = [
   {
     id: 'sensitivity',
     title: 'Qual é o seu nível de sensibilidade para esses ingredientes?',
-    label: 'Escolha um nível para cada restrição selecionada',
+    label: 'Selecione as opções',
     options: [
       'Severa / Anafilaxia / Celíaca',
       'Intolerância Moderada',
@@ -157,20 +157,26 @@ const QUESTIONS = [
   },
 ];
 
-function SelectionField({ question, selected, onToggle }) {
+function OptionDropdown({
+  label,
+  options,
+  selected,
+  onToggle,
+  singleSelect = false,
+  disabled = false,
+}) {
+  const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState('');
-  const filteredOptions = question.options.filter((option) =>
+  const filteredOptions = options.filter((option) =>
     option.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR')),
   );
 
   return (
-    <View style={styles.question}>
-      <Text style={styles.questionTitle}>{question.title}</Text>
-      <Text style={styles.fieldLabel}>{question.label}</Text>
-      <View style={styles.dropdown}>
+    <View style={styles.dropdown}>
+      {expanded ? (
         <View style={styles.searchRow}>
           <TextInput
-            accessibilityLabel={`Pesquisar em ${question.label.toLocaleLowerCase('pt-BR')}`}
+            accessibilityLabel={`Pesquisar em ${label.toLocaleLowerCase('pt-BR')}`}
             autoCapitalize="none"
             onChangeText={setSearch}
             placeholder="Pesquisar"
@@ -179,27 +185,75 @@ function SelectionField({ question, selected, onToggle }) {
             style={styles.searchInput}
             value={search}
           />
+          <Pressable
+            accessibilityLabel="Fechar opções"
+            accessibilityRole="button"
+            accessibilityState={{ expanded: true }}
+            onPress={() => {
+              setExpanded(false);
+              setSearch('');
+            }}
+            style={styles.chevronButton}
+          >
+            <View style={[styles.chevron, styles.chevronUp]}>
+              <View style={[styles.chevronArm, styles.chevronArmLeft]} />
+              <View style={[styles.chevronArm, styles.chevronArmRight]} />
+            </View>
+          </Pressable>
         </View>
-        <View>
+      ) : (
+        <Pressable
+          accessibilityLabel={selected.length ? selected.join(', ') : 'Pesquisar opções'}
+          accessibilityRole="button"
+          accessibilityState={{ disabled, expanded }}
+          disabled={disabled}
+          onPress={() => setExpanded(true)}
+          style={styles.collapsedField}
+        >
+          <Text numberOfLines={1} style={styles.collapsedText}>
+            {selected.length
+              ? singleSelect
+                ? selected[0]
+                : `${selected.length} selecionada${selected.length > 1 ? 's' : ''}`
+              : 'Pesquisar'}
+          </Text>
+          <View style={styles.chevron}>
+            <View style={[styles.chevronArm, styles.chevronArmLeft]} />
+            <View style={[styles.chevronArm, styles.chevronArmRight]} />
+          </View>
+        </Pressable>
+      )}
+      {expanded && (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled
+          style={styles.optionsList}
+        >
           {filteredOptions.length ? (
             filteredOptions.map((option) => {
               const checked = selected.includes(option);
               return (
                 <Pressable
-                  accessibilityRole={question.singleSelect ? 'radio' : 'checkbox'}
+                  accessibilityRole={singleSelect ? 'radio' : 'checkbox'}
                   accessibilityState={{ checked }}
                   key={option}
-                  onPress={() => onToggle(option)}
+                  onPress={() => {
+                    onToggle(option);
+                    if (singleSelect) {
+                      setExpanded(false);
+                      setSearch('');
+                    }
+                  }}
                   style={styles.optionRow}
                 >
                   <View
                     style={[
                       styles.checkbox,
-                      question.singleSelect && styles.radio,
-                      checked && (question.singleSelect ? styles.radioChecked : styles.checkboxChecked),
+                      singleSelect && styles.radio,
+                      checked && (singleSelect ? styles.radioChecked : styles.checkboxChecked),
                     ]}
                   >
-                    {checked && question.singleSelect
+                    {checked && singleSelect
                       ? <View style={styles.radioDot} />
                       : checked && <Text style={styles.checkmark}>✓</Text>}
                   </View>
@@ -210,8 +264,24 @@ function SelectionField({ question, selected, onToggle }) {
           ) : (
             <Text style={styles.emptySearch}>Nenhuma opção encontrada.</Text>
           )}
-        </View>
-      </View>
+        </ScrollView>
+      )}
+    </View>
+  );
+}
+
+function SelectionField({ question, selected, onToggle }) {
+  return (
+    <View style={styles.question}>
+      <Text style={styles.questionTitle}>{question.title}</Text>
+      <Text style={styles.fieldLabel}>{question.label}</Text>
+      <OptionDropdown
+        label={question.label}
+        onToggle={onToggle}
+        options={question.options}
+        selected={selected}
+        singleSelect={question.singleSelect}
+      />
     </View>
   );
 }
@@ -222,35 +292,33 @@ function SensitivityField({ question, restrictions, values, onSelect }) {
       <Text style={styles.questionTitle}>{question.title}</Text>
       <Text style={styles.fieldLabel}>{question.label}</Text>
       {restrictions.length ? restrictions.map((restriction) => {
-        const selectedLevel = Array.isArray(values)
-          ? values[0]
-          : values[restriction];
+        const selectedLevel = Array.isArray(values) ? values[0] : values[restriction];
         return (
           <View key={restriction} style={styles.sensitivityGroup}>
             <Text style={styles.sensitivityRestriction}>{restriction}</Text>
-            {question.options.map((level) => {
-              const selected = selectedLevel === level;
-              return (
-                <Pressable
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected }}
-                  key={level}
-                  onPress={() => onSelect(restriction, level)}
-                  style={styles.sensitivityOption}
-                >
-                  <View style={[styles.radio, selected && styles.radioSelected]}>
-                    {selected && <View style={styles.radioDot} />}
-                  </View>
-                  <Text style={styles.sensitivityOptionText}>{level}</Text>
-                </Pressable>
-              );
-            })}
+            <OptionDropdown
+              label={`sensibilidade para ${restriction}`}
+              onToggle={(level) => onSelect(restriction, level)}
+              options={question.options}
+              selected={selectedLevel ? [selectedLevel] : []}
+              singleSelect
+            />
           </View>
         );
       }) : (
-        <Text style={styles.sensitivityEmpty}>
-          Selecione primeiro as restrições alimentares.
-        </Text>
+        <>
+          <OptionDropdown
+            disabled
+            label={question.label}
+            onToggle={() => {}}
+            options={question.options}
+            selected={[]}
+            singleSelect
+          />
+          <Text style={styles.sensitivityEmpty}>
+            Selecione primeiro as restrições alimentares.
+          </Text>
+        </>
       )}
     </View>
   );
@@ -896,6 +964,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
   },
+  collapsedField: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    height: 34,
+    justifyContent: 'space-between',
+    paddingHorizontal: 13,
+  },
+  collapsedText: {
+    color: COLORS.muted,
+    flex: 1,
+    fontSize: 12,
+    marginRight: 12,
+  },
   searchRow: {
     alignItems: 'center',
     borderBottomColor: '#E7E7E7',
@@ -910,6 +991,39 @@ const styles = StyleSheet.create({
     fontSize: 12,
     height: '100%',
     paddingVertical: 0,
+  },
+  chevronButton: {
+    alignItems: 'center',
+    height: 38,
+    justifyContent: 'center',
+    width: 40,
+  },
+  chevron: {
+    height: 8,
+    position: 'relative',
+    width: 10,
+  },
+  chevronUp: {
+    transform: [{ rotate: '180deg' }],
+  },
+  chevronArm: {
+    backgroundColor: COLORS.muted,
+    borderRadius: 0.75,
+    height: 1.5,
+    position: 'absolute',
+    top: 2.5,
+    width: 6,
+  },
+  chevronArmLeft: {
+    left: 0,
+    transform: [{ rotate: '45deg' }],
+  },
+  chevronArmRight: {
+    right: 0,
+    transform: [{ rotate: '-45deg' }],
+  },
+  optionsList: {
+    maxHeight: 220,
   },
   optionRow: {
     alignItems: 'center',

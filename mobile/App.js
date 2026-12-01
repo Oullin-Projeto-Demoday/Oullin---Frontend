@@ -959,6 +959,7 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   dropdown: {
+    backgroundColor: COLORS.white,
     borderColor: COLORS.border,
     borderRadius: 4,
     borderWidth: 1,
@@ -1059,10 +1060,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   sensitivityGroup: {
-    backgroundColor: '#F7F7F7',
+    backgroundColor: COLORS.white,
     borderRadius: 8,
     marginBottom: 10,
-    padding: 12,
+    paddingHorizontal: 0,
+    paddingVertical: 12,
   },
   sensitivityRestriction: {
     color: COLORS.text,

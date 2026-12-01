@@ -172,6 +172,24 @@ export function getDietaryProfileRules(profileSelections = {}) {
 }
 
 export function isFoodCompatibleWithProfile(food, rules) {
+  const compatibility = getFoodCompatibility(food);
+  return rules.every((rule) => compatibility[rule.key] === true);
+}
+
+export function getFoodProfileCompatibility(food, rules) {
+  if (!rules.length) return 'unfiltered';
+
+  const compatibility = getFoodCompatibility(food);
+  if (rules.some((rule) => compatibility[rule.key] === false)) {
+    return 'incompatible';
+  }
+  if (rules.every((rule) => compatibility[rule.key] === true)) {
+    return 'compatible';
+  }
+  return 'unconfirmed';
+}
+
+function getFoodCompatibility(food) {
   const compatibility = { ...(food?.dietaryCompatibility || {}) };
   [
     ...(Array.isArray(food?.filters) ? food.filters : []),
@@ -181,12 +199,33 @@ export function isFoodCompatibleWithProfile(food, rules) {
     const key = FILTER_KEYS_BY_LABEL.get(normalizeLabel(label));
     if (key) compatibility[key] = true;
   });
-  return rules.every((rule) => compatibility[rule.key] === true);
+  return compatibility;
 }
 
 export function filterMealsForProfile(meals, rules) {
   if (!rules.length) return meals;
   return meals.filter((meal) => isFoodCompatibleWithProfile(meal, rules));
+}
+
+export function prioritizeMealsForProfile(meals, rules) {
+  if (!Array.isArray(meals) || !rules.length) return meals || [];
+
+  const rank = {
+    compatible: 0,
+    unconfirmed: 1,
+    incompatible: 2,
+  };
+
+  return meals
+    .map((meal, index) => ({
+      compatibility: getFoodProfileCompatibility(meal, rules),
+      index,
+      meal,
+    }))
+    .sort((left, right) => (
+      rank[left.compatibility] - rank[right.compatibility] || left.index - right.index
+    ))
+    .map(({ meal }) => meal);
 }
 
 export function getDietaryFilterLabels(food = {}) {

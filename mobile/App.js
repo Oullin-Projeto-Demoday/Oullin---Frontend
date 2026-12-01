@@ -160,6 +160,9 @@ const QUESTIONS = [
 function SelectionField({ question, selected, onToggle }) {
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState('');
+  const selectedSummary = selected.length
+    ? `${selected[0]}${selected.length > 1 ? ` + ${selected.length - 1}` : ''}`
+    : 'Pesquisar';
   const filteredOptions = question.options.filter((option) =>
     option.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR')),
   );
@@ -201,14 +204,19 @@ function SelectionField({ question, selected, onToggle }) {
           </View>
         ) : (
           <Pressable
-            accessibilityLabel={selected.length ? `${selected.length} selecionadas` : 'Pesquisar opções'}
+            accessibilityLabel={selected.length
+              ? `Selecionadas: ${selected.join(', ')}`
+              : 'Pesquisar opções'}
             accessibilityRole="button"
             accessibilityState={{ expanded }}
             onPress={toggleExpanded}
             style={styles.collapsedField}
           >
-            <Text style={[styles.collapsedText, selected.length > 0 && styles.selectedSummary]}>
-              {selected.length ? `${selected.length} selecionada${selected.length > 1 ? 's' : ''}` : 'Pesquisar'}
+            <Text
+              numberOfLines={1}
+              style={[styles.collapsedText, selected.length > 0 && styles.selectedSummary]}
+            >
+              {selectedSummary}
             </Text>
             <View style={styles.chevron}>
               <View style={[styles.chevronArm, styles.chevronArmLeft]} />
@@ -947,7 +955,9 @@ const styles = StyleSheet.create({
   },
   collapsedText: {
     color: COLORS.muted,
+    flex: 1,
     fontSize: 12,
+    marginRight: 12,
   },
   selectedSummary: {
     color: COLORS.text,

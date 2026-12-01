@@ -19,14 +19,16 @@ import {
   getDietaryProfileRules,
   isFoodCompatibleWithProfile,
   orderFoodsByFavorites,
+  prioritizeMealsForProfile,
 } from './dietaryProfile';
+import ProfileCompatibilityBadge from './ProfileCompatibilityBadge';
 import {
   INGREDIENT_SCREEN_DATA,
   TECHNICAL_SHEET_DATA,
 } from './productInformationData';
 import { useCustomerMenuItems } from './sharedMenuItems';
 
-export { filterMealsForProfile, getDietaryProfileRules };
+export { filterMealsForProfile, getDietaryProfileRules, prioritizeMealsForProfile };
 
 const COLORS = {
   orange: '#FF8500',
@@ -1309,11 +1311,10 @@ function getRestaurantWithProfileItems(restaurant, rules) {
   const sections = (restaurant.sections || [])
     .map((section) => ({
       ...section,
-      items: filterMealsForProfile(section.items || [], rules),
+      items: prioritizeMealsForProfile(section.items || [], rules),
     }))
-    .filter((section) => section.items.length > 0);
 
-  return sections.length ? { ...restaurant, sections } : null;
+  return { ...restaurant, sections };
 }
 
 function getSearchPriceValue(price) {
@@ -3300,9 +3301,10 @@ export function FoodDetailsScreen({
             ))}
           </View>
         )}
+        <ProfileCompatibilityBadge food={item} rules={profileRules} />
         {!!profileRules.length && !isSaudavelChicken && !homeReferenceLayout && (
           <Text style={styles.foodProfileNote}>
-            Confirme ingredientes e risco de contaminação cruzada com a loja antes de pedir.
+            Os pratos continuam visíveis; confirme a compatibilidade e o risco de contaminação cruzada com a loja antes de pedir.
           </Text>
         )}
 
@@ -3482,6 +3484,10 @@ export function FoodDetailsScreen({
                     >
                       {recommendation.name}
                     </Text>
+                    <ProfileCompatibilityBadge
+                      food={recommendation}
+                      rules={profileRules}
+                    />
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -3548,6 +3554,7 @@ function RestaurantProductRow({
   items,
   screenWidth,
   onSelectItem,
+  profileRules = [],
 }) {
   const cardWidth = Math.min(128, (screenWidth - 48) / 3);
 
@@ -3595,6 +3602,7 @@ function RestaurantProductRow({
                     );
                   })}
                 </View>
+                <ProfileCompatibilityBadge food={item} rules={profileRules} />
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -3626,13 +3634,12 @@ export function RestaurantDetailScreen({
   const scrollRef = useRef(null);
   const restaurantSections = Array.isArray(restaurant.sections) ? restaurant.sections : [];
   const profileRules = getDietaryProfileRules(profileSelections);
-  const compatibleSections = restaurantSections
+  const profileRankedSections = restaurantSections
     .map((section) => ({
       ...section,
-      items: filterMealsForProfile(section.items || [], profileRules),
-    }))
-    .filter((section) => section.items.length > 0);
-  const recommendations = compatibleSections.flatMap((section) => section.items);
+      items: prioritizeMealsForProfile(section.items || [], profileRules),
+    }));
+  const recommendations = profileRankedSections.flatMap((section) => section.items);
   const preparationFeatures = DEFAULT_RESTAURANT_FEATURES;
   const hasConfirmedCompatibility = Boolean(restaurant.compatibilityText);
   const compatibilityText = restaurant.compatibilityText || (
@@ -3642,7 +3649,7 @@ export function RestaurantDetailScreen({
   );
   const normalizedRestaurantQuery = normalizeSearchTerm(restaurantSearchQuery);
   const filteredSections = normalizedRestaurantQuery
-    ? compatibleSections.map((section) => ({
+    ? profileRankedSections.map((section) => ({
         ...section,
         items: section.items.filter((item) => {
         const ingredients = Array.isArray(item.ingredients)
@@ -3665,7 +3672,7 @@ export function RestaurantDetailScreen({
           return haystack.includes(normalizedRestaurantQuery);
         }),
       })).filter((section) => section.items.length > 0)
-    : restaurantSections;
+    : profileRankedSections;
 
   useEffect(() => {
     onStatusBarBackgroundChange?.(selectedItem ? COLORS.white : COLORS.orange);
@@ -3884,6 +3891,7 @@ export function RestaurantDetailScreen({
             key={section.title}
             items={section.items}
             onSelectItem={selectProduct}
+            profileRules={profileRules}
             screenWidth={screenWidth}
             title={section.title}
           />
@@ -3891,9 +3899,7 @@ export function RestaurantDetailScreen({
         {!recommendations.length && !normalizedRestaurantQuery && (
           <View style={styles.restaurantSearchEmpty}>
             <Text style={styles.restaurantSearchEmptyText}>
-              {profileRules.length
-                ? 'Nenhum prato tem compatibilidade confirmada com o seu perfil alimentar.'
-                : 'Cardápio ainda não cadastrado. As informações da loja serão atualizadas quando disponíveis.'}
+              Cardápio ainda não cadastrado. As informações da loja serão atualizadas quando disponíveis.
             </Text>
           </View>
         )}
@@ -3902,7 +3908,13 @@ export function RestaurantDetailScreen({
   );
 }
 
-function MarmitaSearchResults({ items, onBack, onOpenRestaurant, onSelectFood }) {
+function MarmitaSearchResults({
+  items,
+  onBack,
+  onOpenRestaurant,
+  onSelectFood,
+  profileRules = [],
+}) {
   const [favorite, setFavorite] = useState(false);
 
   return (
@@ -3916,7 +3928,7 @@ function MarmitaSearchResults({ items, onBack, onOpenRestaurant, onSelectFood })
         </Pressable>
         <View>
           <Text style={styles.mealResultsTitle}>{'Marmitas para voc\u00ea'}</Text>
-          <Text style={styles.mealResultsSubtitle}>Opções de acordo com seu perfil alimentar</Text>
+          <Text style={styles.mealResultsSubtitle}>Pratos para você; compatíveis aparecem primeiro</Text>
         </View>
       </View>
       <View style={styles.mealStoreHeader}>
@@ -3989,6 +4001,7 @@ function MarmitaSearchResults({ items, onBack, onOpenRestaurant, onSelectFood })
                     );
                   })}
                 </View>
+                <ProfileCompatibilityBadge food={item} rules={profileRules} />
               </View>
             </Pressable>
             <Pressable
@@ -4001,8 +4014,8 @@ function MarmitaSearchResults({ items, onBack, onOpenRestaurant, onSelectFood })
           </View>
         )) : (
           <View style={styles.mealEmptyState}>
-            <Text style={styles.mealProductName}>Ainda não encontramos marmitas compatíveis.</Text>
-            <Text style={styles.mealListDescription}>Revise seu perfil alimentar ou confira outras opções com a loja.</Text>
+            <Text style={styles.mealProductName}>Nenhuma marmita cadastrada no momento.</Text>
+            <Text style={styles.mealListDescription}>Tente novamente mais tarde ou confira outras opções com a loja.</Text>
           </View>
         )}
     </ScrollView>
@@ -4159,6 +4172,7 @@ function ProductSearchResults({
   onBack,
   screenWidth,
   heading = 'Opções encontradas',
+  profileRules = [],
 }) {
   const scale = screenWidth / 393;
   const isWeb = Platform.OS === 'web';
@@ -4201,6 +4215,11 @@ function ProductSearchResults({
           {heading}
         </Text>
       </View>
+      {!!profileRules.length && (
+        <Text style={styles.foodProfileNote}>
+          Compatíveis aparecem primeiro. Os demais continuam visíveis; confirme com a loja antes de pedir.
+        </Text>
+      )}
       {items.length ? (
         items.map((item) => {
           const filters = getDietaryFilterLabels(item);
@@ -4255,6 +4274,7 @@ function ProductSearchResults({
                     );
                   })}
                 </View>
+                <ProfileCompatibilityBadge food={item} rules={profileRules} />
                 <Text
                   numberOfLines={1}
                   ellipsizeMode="clip"
@@ -4358,7 +4378,7 @@ export default function SearchScreen({
     return () => onCompactNavigationChange?.(false);
   }, [onCompactNavigationChange, selectedProduct]);
   const profileRules = useMemo(() => getDietaryProfileRules(profileSelections), [profileSelections]);
-  const compatibleMealItems = useMemo(() => {
+  const profileRankedMealItems = useMemo(() => {
     const sharedMeals = customerMenuItems
       .filter((item) => normalizeSearchTerm(item.category).includes('marmita'))
       .map((item) => ({
@@ -4368,7 +4388,7 @@ export default function SearchScreen({
         price: item.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
         filters: item.filters?.length ? item.filters : getDietaryFilterLabels(item),
       }));
-    return filterMealsForProfile([...MEAL_SEARCH_ITEMS, ...sharedMeals], profileRules);
+    return prioritizeMealsForProfile([...MEAL_SEARCH_ITEMS, ...sharedMeals], profileRules);
   }, [customerMenuItems, profileRules]);
   const visibleRecentSearches = recentSearches.filter((item) =>
     item.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR')),
@@ -4381,14 +4401,14 @@ export default function SearchScreen({
     selectedCategory !== 'Todos';
   const normalizedQuery = normalizeSearchTerm(query);
   const normalizedSelectedFilter = normalizeSearchTerm(selectedSearchFilter);
-  const compatibleRestaurants = useMemo(
+  const profileRankedRestaurants = useMemo(
     () => RESTAURANT_DIRECTORY
       .map((restaurant) => getRestaurantWithProfileItems(restaurant, profileRules))
       .filter(Boolean),
     [profileRules],
   );
   const catalogSearchProducts = useMemo(
-    () => compatibleRestaurants.flatMap((restaurant) => (
+    () => profileRankedRestaurants.flatMap((restaurant) => (
       (restaurant.sections || []).flatMap((section, sectionIndex) => (
         section.items.map((item, itemIndex) => ({
           ...item,
@@ -4403,7 +4423,7 @@ export default function SearchScreen({
         }))
       ))
     )),
-    [compatibleRestaurants],
+    [profileRankedRestaurants],
   );
   const homeSearchProducts = useMemo(
     () => [
@@ -4472,22 +4492,22 @@ export default function SearchScreen({
     ],
     [catalogSearchProducts, homeSearchProducts, sharedMenuProducts],
   );
-  const compatibleSearchableProducts = useMemo(
-    () => filterMealsForProfile(searchableProducts, profileRules),
+  const profileRankedSearchableProducts = useMemo(
+    () => prioritizeMealsForProfile(searchableProducts, profileRules),
     [profileRules, searchableProducts],
   );
-  const personalizedProducts = useMemo(
-    () => orderFoodsByFavorites(
-      compatibleSearchableProducts,
-      profileSelections.favoriteFoods,
+  const profileRankedProducts = useMemo(
+    () => prioritizeMealsForProfile(
+      orderFoodsByFavorites(profileRankedSearchableProducts, profileSelections.favoriteFoods),
+      profileRules,
     ),
-    [compatibleSearchableProducts, profileSelections.favoriteFoods],
+    [profileRankedSearchableProducts, profileRules, profileSelections.favoriteFoods],
   );
   const visibleSearchResults = useMemo(() => {
     const searchTerms = normalizedQuery.split(/\s+/).filter(Boolean);
     if (!searchTerms.length) return [];
 
-    const matchedProducts = personalizedProducts.filter((item) => {
+    const matchedProducts = profileRankedProducts.filter((item) => {
       const searchableText = normalizeSearchTerm([
         item.name,
         item.detailName,
@@ -4508,13 +4528,13 @@ export default function SearchScreen({
       seenProducts.add(key);
       return true;
     });
-  }, [normalizedQuery, personalizedProducts]);
+  }, [normalizedQuery, profileRankedProducts]);
   const filteredCategoryProducts = useMemo(() => {
     const category = normalizeSearchTerm(selectedCategory);
     const searchTerms = CATEGORY_SEARCH_TERMS[category] || [category];
     const seenProducts = new Set();
 
-    return personalizedProducts.filter((item) => {
+    return profileRankedProducts.filter((item) => {
       const searchableText = normalizeSearchTerm([
         item.name,
         item.detailName,
@@ -4530,9 +4550,9 @@ export default function SearchScreen({
       seenProducts.add(key);
       return true;
     });
-  }, [personalizedProducts, selectedCategory]);
+  }, [profileRankedProducts, selectedCategory]);
   const filteredCatalogProducts = useMemo(() => {
-    let products = personalizedProducts;
+    let products = profileRankedProducts;
     if (normalizedSelectedFilter === 'bebidas') {
       products = products.filter((item) =>
         /\b(bebida|bebidas|suco|sucos|refri|refrigerante|refrigerantes|agua|cha|cafe)\b/.test(
@@ -4546,9 +4566,9 @@ export default function SearchScreen({
       );
     }
     return products;
-  }, [normalizedSelectedFilter, personalizedProducts]);
+  }, [normalizedSelectedFilter, profileRankedProducts]);
   const matchingRestaurants = normalizedQuery
-    ? compatibleRestaurants.filter((restaurant) =>
+    ? profileRankedRestaurants.filter((restaurant) =>
         normalizeSearchTerm(restaurant.name).includes(normalizedQuery),
       )
     : [];
@@ -4638,7 +4658,7 @@ export default function SearchScreen({
           : getDietaryFilterLabels(item),
       recommendations: isSaudavelChicken
         ? item.recommendations || SAUDAVEL_LIFE_CHICKEN_RECOMMENDATIONS
-        : compatibleMealItems.filter((meal) => meal.id !== item.id),
+        : profileRankedMealItems.filter((meal) => meal.id !== item.id),
       restaurantName: saudavelLifeRestaurant.name,
     });
   }
@@ -4707,7 +4727,7 @@ export default function SearchScreen({
     );
   }
 
-  const selectedRestaurant = compatibleRestaurants.find(
+  const selectedRestaurant = profileRankedRestaurants.find(
     (restaurant) => restaurant.id === selectedRestaurantId,
   );
 
@@ -4899,7 +4919,7 @@ export default function SearchScreen({
         <RestaurantSearchResults
           onSelectRestaurant={setSelectedRestaurantId}
           onSelectFood={selectRestaurantFood}
-          restaurants={compatibleRestaurants.filter((restaurant) => restaurant.verified)}
+          restaurants={profileRankedRestaurants.filter((restaurant) => restaurant.verified)}
           screenWidth={screenWidth}
           heading={normalizedSelectedFilter === 'regiao' ? 'Lojas da região' : 'Restaurantes'}
           notice={
@@ -4910,15 +4930,17 @@ export default function SearchScreen({
         />
       ) : filterApplied && normalizedSelectedFilter === 'perfil alimentar' ? (
         <ProductSearchResults
-          items={personalizedProducts}
+          items={profileRankedProducts}
           onSelectProduct={selectSearchResultProduct}
+          profileRules={profileRules}
           screenWidth={screenWidth}
-          heading="Opções compatíveis com seu perfil alimentar"
+          heading="Pratos para o seu perfil"
         />
       ) : filterApplied && ['todo oullin', 'bebidas', 'menor preco'].includes(normalizedSelectedFilter) ? (
         <ProductSearchResults
           items={filteredCatalogProducts}
           onSelectProduct={selectSearchResultProduct}
+          profileRules={profileRules}
           screenWidth={screenWidth}
           heading={
             normalizedSelectedFilter === 'menor preco'
@@ -4996,6 +5018,7 @@ export default function SearchScreen({
         <ProductSearchResults
           items={visibleSearchResults}
           onSelectProduct={selectSearchResultProduct}
+          profileRules={profileRules}
           screenWidth={screenWidth}
         />
       ) : matchingRestaurants.length > 0 ? (
@@ -5007,19 +5030,21 @@ export default function SearchScreen({
         />
       ) : showSaudavelLife ? (
         <MarmitaSearchResults
-          items={compatibleMealItems}
+          items={profileRankedMealItems}
           onBack={() => {
             setSelectedCategory('Todos');
             setQuery('');
           }}
           onOpenRestaurant={() => setSelectedRestaurantId('saudavel-life')}
           onSelectFood={selectSaudavelFood}
+          profileRules={profileRules}
         />
       ) : selectedCategory !== 'Todos' ? (
         <ProductSearchResults
           items={filteredCategoryProducts}
           onBack={() => setSelectedCategory('Todos')}
           onSelectProduct={selectSearchResultProduct}
+          profileRules={profileRules}
           screenWidth={screenWidth}
           heading={`Opções de ${selectedCategory}`}
         />
@@ -5027,6 +5052,7 @@ export default function SearchScreen({
         <ProductSearchResults
           items={visibleSearchResults}
           onSelectProduct={selectSearchResultProduct}
+          profileRules={profileRules}
           screenWidth={screenWidth}
         />
       ) : (
@@ -5181,7 +5207,6 @@ export default function SearchScreen({
             })}
           </ScrollView>
         </View>
-
         <Text
           style={[
             styles.categoryHeading,

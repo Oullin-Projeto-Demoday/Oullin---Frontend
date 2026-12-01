@@ -14,11 +14,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  filterMealsForProfile,
   getDietaryFilterLabels,
   getDietaryProfileRules,
   orderFoodsByFavorites,
+  prioritizeMealsForProfile,
 } from './dietaryProfile';
+import ProfileCompatibilityBadge from './ProfileCompatibilityBadge';
 import {
   FoodDetailsScreen,
   getDietaryTagColors,
@@ -163,7 +164,7 @@ const HOME_FOOD_DETAILS = {
 
 function getHomeFoodDetails(food, profileRules) {
   const foodDetails = HOME_FOOD_DETAILS[food.name] || HOME_FOOD_DETAILS[food.detailName] || {};
-  const recommendations = filterMealsForProfile(
+  const recommendations = prioritizeMealsForProfile(
     FOODS
       .filter((candidate) => candidate.name !== food.name)
       .map((candidate) => ({
@@ -310,7 +311,7 @@ function BellIcon() {
   );
 }
 
-function FoodCard({ food, onPress }) {
+function FoodCard({ food, onPress, profileRules }) {
   const filters = getDietaryFilterLabels(food);
   const imageSource = typeof food.image === 'string' ? { uri: food.image } : food.image;
 
@@ -350,6 +351,7 @@ function FoodCard({ food, onPress }) {
             );
           })}
         </View>
+        <ProfileCompatibilityBadge food={food} rules={profileRules} />
         <Text numberOfLines={1} style={styles.foodSeller}>{food.seller}</Text>
         <View style={styles.foodRatingRow}>
           <Text style={styles.foodRating}>{food.rating}</Text>
@@ -456,9 +458,9 @@ export function HomeScreen({
     ];
   }, [customerMenuItems]);
   const personalizedHomeFoods = useMemo(
-    () => orderFoodsByFavorites(
-      filterMealsForProfile(homeFoodItems, profileRules),
-      profileSelections.favoriteFoods,
+    () => prioritizeMealsForProfile(
+      orderFoodsByFavorites(homeFoodItems, profileSelections.favoriteFoods),
+      profileRules,
     ),
     [homeFoodItems, profileRules, profileSelections.favoriteFoods],
   );
@@ -579,13 +581,15 @@ export function HomeScreen({
           <View>
             <Text style={styles.foodSectionTitle}>
               {profileRules.length
-                ? 'Compatíveis com seu perfil'
+                ? 'Pratos para o seu perfil'
                 : profileSelections.favoriteFoods?.length
                   ? 'Seus favoritos'
                   : 'Em alta'}
             </Text>
             <Text style={styles.foodSectionSubtitle}>
-              {profileSelections.favoriteFoods?.length
+              {profileRules.length
+                ? 'Compatíveis primeiro; confirme os demais com a loja'
+                : profileSelections.favoriteFoods?.length
                 ? 'Priorizamos o que você gosta'
                 : 'Confira os mais acessados'}
             </Text>
@@ -602,73 +606,73 @@ export function HomeScreen({
             <FoodCard
               key={food.id || food.name}
               food={food}
+              profileRules={profileRules}
               onPress={() => setSelectedFood(getHomeFoodDetails(food, profileRules))}
             />
           ))}
           {!personalizedHomeFoods.length && (
             <Text style={styles.profileNoFoods}>
-              Ainda não há pratos com compatibilidade confirmada para as restrições do seu perfil.
+              Nenhum prato cadastrado no momento.
             </Text>
           )}
         </ScrollView>
 
-        {!profileRules.length && (
-          <>
-            <View style={styles.recommendedSection}>
-              <Text style={styles.recommendedHeading}>Recomendados com base no seu perfil</Text>
-              <ScrollView
-                contentContainerStyle={styles.recommendationFilters}
-                horizontal
-                nestedScrollEnabled
-                showsHorizontalScrollIndicator={false}
+        <View style={styles.recommendedSection}>
+          <Text style={styles.recommendedHeading}>Lojas para explorar</Text>
+          <Text style={styles.nearbySubtitle}>
+            Consulte cada estabelecimento para confirmar a compatibilidade.
+          </Text>
+          <ScrollView
+            contentContainerStyle={styles.recommendationFilters}
+            horizontal
+            nestedScrollEnabled
+            showsHorizontalScrollIndicator={false}
+          >
+            {RECOMMENDATION_FILTERS.map((filter) => (
+              <View
+                key={filter.label}
+                style={[styles.recommendationFilter, { width: size(filter.width) }]}
               >
-                {RECOMMENDATION_FILTERS.map((filter) => (
-                  <View
-                    key={filter.label}
-                    style={[styles.recommendationFilter, { width: size(filter.width) }]}
-                  >
-                    <Text style={styles.recommendationFilterText}>{filter.label}</Text>
-                  </View>
-                ))}
-              </ScrollView>
-              <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}>
-                <View style={styles.recommendationGrid}>
-                  {[0, 1, 2].map((row) => (
-                    <View key={row} style={styles.recommendationRow}>
-                      {RECOMMENDED_RESTAURANTS.slice(row * 3, row * 3 + 3).map((restaurant) => (
-                        <RecommendedRestaurantCard
-                          key={restaurant.id}
-                          onPress={() => setSelectedRestaurant(restaurant)}
-                          restaurant={restaurant}
-                          showDivider={row < 2}
-                        />
-                      ))}
-                    </View>
+                <Text style={styles.recommendationFilterText}>{filter.label}</Text>
+              </View>
+            ))}
+          </ScrollView>
+          <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}>
+            <View style={styles.recommendationGrid}>
+              {[0, 1, 2].map((row) => (
+                <View key={row} style={styles.recommendationRow}>
+                  {RECOMMENDED_RESTAURANTS.slice(row * 3, row * 3 + 3).map((restaurant) => (
+                    <RecommendedRestaurantCard
+                      key={restaurant.id}
+                      onPress={() => setSelectedRestaurant(restaurant)}
+                      restaurant={restaurant}
+                      showDivider={row < 2}
+                    />
                   ))}
                 </View>
-              </ScrollView>
+              ))}
             </View>
+          </ScrollView>
+        </View>
 
-            <View style={styles.nearbySection}>
-              <Text style={styles.nearbyHeading}>Oullin indica</Text>
-              <Text style={styles.nearbySubtitle}>Os melhores perto de você</Text>
-              <ScrollView
-                contentContainerStyle={styles.nearbyRestaurantList}
-                horizontal
-                nestedScrollEnabled
-                showsHorizontalScrollIndicator={false}
-              >
-                {NEARBY_RESTAURANTS.map((restaurant) => (
-                  <NearbyRestaurantCard
-                    key={restaurant.name}
-                    onPress={() => setSelectedRestaurant(restaurant)}
-                    restaurant={restaurant}
-                  />
-                ))}
-              </ScrollView>
-            </View>
-          </>
-        )}
+        <View style={styles.nearbySection}>
+          <Text style={styles.nearbyHeading}>Oullin indica</Text>
+          <Text style={styles.nearbySubtitle}>Sugestões para conhecer; confirme restrições com a loja.</Text>
+          <ScrollView
+            contentContainerStyle={styles.nearbyRestaurantList}
+            horizontal
+            nestedScrollEnabled
+            showsHorizontalScrollIndicator={false}
+          >
+            {NEARBY_RESTAURANTS.map((restaurant) => (
+              <NearbyRestaurantCard
+                key={restaurant.name}
+                onPress={() => setSelectedRestaurant(restaurant)}
+                restaurant={restaurant}
+              />
+            ))}
+          </ScrollView>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

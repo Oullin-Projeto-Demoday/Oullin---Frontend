@@ -41,6 +41,7 @@ test('merges signup steps into a backend-ready entrepreneur profile', () => {
     business: {
       legalName: 'Ana Silva Refeições',
       cnpj: '12.345.678/0001-90',
+      deliveryProgram: 'own',
     },
   }, storage);
 
@@ -54,6 +55,7 @@ test('merges signup steps into a backend-ready entrepreneur profile', () => {
   assert.equal(profile.business.address.state, 'SP');
   assert.equal(profile.business.legalName, 'Ana Silva Refeições');
   assert.equal(profile.business.cnpj, '12.345.678/0001-90');
+  assert.equal(profile.business.deliveryProgram, 'own');
   assert.equal(profile.schemaVersion, 1);
   assert.equal(JSON.parse(storage.getItem(entrepreneurProfileStorageKey)).entrepreneur.phone, '');
 });
@@ -62,6 +64,7 @@ test('keeps empty profiles serializable and rejects malformed stored data', () =
   const storage = createStorage();
   const emptyProfile = readEntrepreneurProfile(storage);
   assert.equal(emptyProfile.business.displayName, '');
+  assert.equal(emptyProfile.business.deliveryProgram, 'oullin');
   assert.equal(getEntrepreneurName(emptyProfile), 'empreendedor');
   storage.setItem(entrepreneurProfileStorageKey, '{');
   const originalConsoleError = console.error;
@@ -77,5 +80,11 @@ test('keeps empty profiles serializable and rejects malformed stored data', () =
   assert.equal(
     buildEntrepreneurProfilePayload({ business: { displayName: ' Loja ' } }).business.displayName,
     'Loja',
+  );
+  assert.equal(
+    buildEntrepreneurProfilePayload({
+      business: { deliveryProgram: 'invalid' },
+    }).business.deliveryProgram,
+    'oullin',
   );
 });

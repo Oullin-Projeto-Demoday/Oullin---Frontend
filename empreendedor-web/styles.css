@@ -663,7 +663,7 @@ h1 span {
   flex: 0 0 clamp(60px, 12.5vh, 96px);
   align-items: center;
   justify-content: flex-end;
-  padding: 22px 3vw 0;
+  padding: 0 3vw;
 }
 
 .continue-button {

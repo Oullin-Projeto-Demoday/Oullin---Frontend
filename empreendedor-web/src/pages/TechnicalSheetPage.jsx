@@ -110,7 +110,9 @@ function NutritionSummary({ nutrition, hasPortionCount }) {
   );
 }
 
-function PreviewDialog({ dishName, nutrition, onClose }) {
+function PreviewDialog({ dishName, nutrition, ingredients, hasPortionCount, onClose }) {
+  const values = hasPortionCount ? nutrition.perPortion : nutrition.total;
+
   return (
     <div className="technical-preview-backdrop" role="presentation" onClick={onClose}>
       <section
@@ -122,30 +124,55 @@ function PreviewDialog({ dishName, nutrition, onClose }) {
       >
         <div className="mobile-preview-screen technical-app-preview">
           <header>
-            <h2 id="technical-preview-title">Informações nutricionais</h2>
-            <p>{dishName}</p>
+            <h2 id="technical-preview-title">Ficha técnica</h2>
+            <p>{dishName} · {ingredients.length} {ingredients.length === 1 ? 'ingrediente' : 'ingredientes'}</p>
           </header>
+          <section className="technical-app-ingredient-list" aria-label="Ingredientes e quantidades">
+            <h3>Ingredientes da receita</h3>
+            <ul>
+              {ingredients.map((ingredient) => {
+                const amount = Number(ingredient.amountGrams);
+                const amountLabel = Number.isFinite(amount) && amount > 0
+                  ? `${formatNumber(amount)} g`
+                  : 'Quantidade não informada';
+                return (
+                  <li key={ingredient.id}>
+                    <span>{ingredient.name || 'Ingrediente sem nome'}</span>
+                    <strong>{amountLabel}</strong>
+                  </li>
+                );
+              })}
+              {ingredients.length === 0 && <li>Nenhum ingrediente cadastrado.</li>}
+            </ul>
+            <p>Esta prévia acompanha as quantidades e os cálculos da ficha.</p>
+          </section>
           <section className="technical-app-nutrients">
             <table>
               <thead>
-                <tr><th>Nutriente</th><th>Por porção</th></tr>
+                <tr>
+                  <th>Nutriente</th>
+                  <th>{hasPortionCount ? 'Por porção' : 'No prato'}</th>
+                </tr>
               </thead>
               <tbody>
                 {nutrientFields.map(({ key, label, unit }) => (
                   <tr key={key}>
                     <td>{label}</td>
-                    <td>{formatResult(nutrition.perPortion[key], unit)}</td>
+                    <td>{formatResult(values[key], unit)}</td>
                   </tr>
                 ))}
                 {nutrition.additionalNutrients.map((nutrient) => (
                   <tr key={nutrient.id || `${nutrient.name}-${nutrient.unit}`}>
                     <td>{nutrient.name}</td>
-                    <td>{formatResult(nutrient.perPortion, nutrient.unit)}</td>
+                    <td>{formatResult(
+                      hasPortionCount ? nutrient.perPortion : nutrient.total,
+                      nutrient.unit,
+                    )}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p>* Valores parciais. Valores não informados são exibidos como indisponíveis.</p>
+            <p>* Valores parciais. “—” indica que a informação não foi preenchida.</p>
           </section>
           <footer className="mobile-preview-actions">
             <button type="button" onClick={onClose}>Entendi</button>
@@ -436,6 +463,8 @@ export default function TechnicalSheetPage() {
         <PreviewDialog
           dishName={dishName}
           nutrition={nutrition}
+          ingredients={ingredients}
+          hasPortionCount={hasPortionCount}
           onClose={() => setPreviewOpen(false)}
         />
       )}

@@ -58,7 +58,7 @@ Construir uma plataforma reconhecida por facilitar o acesso à alimentação seg
 ### Integrações e serviços
 
 - Firebase Authentication
-- Geoapify Geocoding API
+- Photon Geocoding API (sem chave)
 - OpenStreetMap
 - ViaCEP
 

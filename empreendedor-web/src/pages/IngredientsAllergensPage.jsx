@@ -9,26 +9,24 @@ import {
 } from './dishFlowStorage.js';
 
 const allergenOptions = [
-  { id: 'gluten', label: 'Glúten', status: 'unknown' },
-  { id: 'milk', label: 'Leite', status: 'unknown' },
-  { id: 'eggs', label: 'Ovos', status: 'unknown' },
-  { id: 'fish', label: 'Peixes', status: 'unknown' },
-  { id: 'crustaceans', label: 'Crustáceos', status: 'unknown' },
-  { id: 'mollusks', label: 'Moluscos', status: 'unknown' },
-  { id: 'peanuts', label: 'Amendoim', status: 'unknown' },
-  { id: 'nuts', label: 'Castanhas e nozes', status: 'unknown' },
-  { id: 'soy', label: 'Soja', status: 'unknown' },
-  { id: 'sesame', label: 'Gergelim', status: 'unknown' },
-  { id: 'mustard', label: 'Mostarda', status: 'unknown' },
-  { id: 'celery', label: 'Aipo', status: 'unknown' },
-  { id: 'sulfites', label: 'Sulfitos', status: 'unknown' },
-  { id: 'lupin', label: 'Tremoço', status: 'unknown' },
+  { id: 'gluten', label: 'Glúten' },
+  { id: 'milk', label: 'Leite' },
+  { id: 'eggs', label: 'Ovos' },
+  { id: 'fish', label: 'Peixes' },
+  { id: 'crustaceans', label: 'Crustáceos' },
+  { id: 'mollusks', label: 'Moluscos' },
+  { id: 'peanuts', label: 'Amendoim' },
+  { id: 'nuts', label: 'Castanhas e nozes' },
+  { id: 'soy', label: 'Soja' },
+  { id: 'sesame', label: 'Gergelim' },
+  { id: 'mustard', label: 'Mostarda' },
+  { id: 'celery', label: 'Aipo' },
+  { id: 'sulfites', label: 'Sulfitos' },
+  { id: 'lupin', label: 'Tremoço' },
 ];
 
 const allergenStatusOptions = [
-  { value: 'unknown', label: 'Não informado' },
   { value: 'none', label: 'Não contém' },
-  { value: 'traces', label: 'Pode conter' },
   { value: 'contains', label: 'Contém' },
 ];
 
@@ -39,13 +37,16 @@ const legacyAllergenIds = {
 };
 
 function getAllergenStates(savedStates) {
-  return Object.fromEntries(allergenOptions.map(({ id, status }) => {
+  return Object.fromEntries(allergenOptions.map(({ id }) => {
     const savedStatus = savedStates?.[id] ?? savedStates?.[legacyAllergenIds[id]];
-    return [id, allergenStatusOptions.some((option) => option.value === savedStatus) ? savedStatus : status];
+    return [
+      id,
+      allergenStatusOptions.some((option) => option.value === savedStatus) ? savedStatus : null,
+    ];
   }));
 }
 
-function Stepper({ dishName }) {
+function Stepper({ dishName, onContinue }) {
   const dishQuery = `?prato=${encodeURIComponent(dishName)}`;
   const technicalSheetUrl = `./ficha-tecnica.html${dishQuery}`;
   const tbcaUrl = `./tabela-tbca.html${dishQuery}&origem=ingredientes`;
@@ -59,8 +60,8 @@ function Stepper({ dishName }) {
       <li className="is-current" aria-current="step">
         <span>2</span><strong>Ingredientes e alergênicos</strong>
       </li>
-      <li><a href={technicalSheetUrl}><span>3</span>Ficha técnica</a></li>
-      <li><a href={tbcaUrl}><span>4</span>Tabela TBCA</a></li>
+      <li><a href={technicalSheetUrl} onClick={onContinue}><span>3</span>Ficha técnica</a></li>
+      <li><a href={tbcaUrl} onClick={onContinue}><span>4</span>Tabela TBCA</a></li>
     </ol>
   );
 }
@@ -126,22 +127,13 @@ function IngredientsPreviewDialog({
   customerIngredients,
   onClose,
 }) {
-  const [expandedIngredients, setExpandedIngredients] = useState([]);
   const [showHelp, setShowHelp] = useState(false);
+  const previewIngredients = ingredients.filter((ingredient) => ingredient.name?.trim());
+  const completeIngredientText = customerIngredients.trim();
   const statusLabels = {
-    unknown: 'Não informado',
     none: 'Não contém',
-    traces: 'Pode conter',
     contains: 'Contém',
   };
-
-  function toggleIngredient(id) {
-    setExpandedIngredients((current) => (
-      current.includes(id)
-        ? current.filter((ingredientId) => ingredientId !== id)
-        : [...current, id]
-    ));
-  }
 
   return (
     <div className="ingredients-preview-backdrop" role="presentation" onClick={onClose}>
@@ -155,32 +147,33 @@ function IngredientsPreviewDialog({
         <div className="mobile-preview-screen ingredients-app-preview">
           <header className="ingredients-app-preview-header">
             <h2 id="ingredients-preview-title">Ingredientes e alergênicos</h2>
-            <p>Saiba exatamente o que compõe sua refeição.</p>
+            <p>{dishName} · prévia atualizada conforme você edita</p>
           </header>
           <section className="ingredients-app-preview-card" aria-labelledby="composition-preview-title">
-            <h3 id="composition-preview-title">Composição da marmita</h3>
+            <h3 id="composition-preview-title">Composição do prato</h3>
             <ul className="ingredients-app-preview-list">
-              {ingredients.map((ingredient) => {
-                const isExpanded = expandedIngredients.includes(ingredient.id);
+              {previewIngredients.map((ingredient) => {
+                const rawAmount = ingredient.amountGrams ?? ingredient.amount;
+                const amount = Number(rawAmount);
                 return (
                   <li key={ingredient.id}>
                     <span aria-hidden="true">•</span>
-                    <div>
-                      <strong>{ingredient.name}</strong>
-                      <button type="button" onClick={() => toggleIngredient(ingredient.id)}>
-                        {isExpanded ? 'Ver menos' : 'Ver mais'}
-                      </button>
-                      {isExpanded && (
-                        <small>{ingredient.amountGrams ?? ingredient.amount ?? '—'} g na porção.</small>
-                      )}
-                    </div>
+                    <strong>{ingredient.name}</strong>
+                    {rawAmount !== '' && Number.isFinite(amount) && amount > 0 && (
+                      <small>{amount.toLocaleString('pt-BR')} g</small>
+                    )}
                   </li>
                 );
               })}
             </ul>
-            <p className="ingredients-app-preview-note">
-              Ingredientes completos informados pelo responsável: {customerIngredients}
-            </p>
+            {previewIngredients.length === 0 && (
+              <p className="ingredients-app-preview-empty">Adicione ingredientes para visualizar a composição.</p>
+            )}
+            {completeIngredientText && (
+              <p className="ingredients-app-preview-note">
+                Ingredientes completos: {completeIngredientText}.
+              </p>
+            )}
           </section>
 
           <section className="ingredients-app-preview-card" aria-labelledby="allergens-preview-title">
@@ -242,7 +235,10 @@ export default function IngredientsAllergensPage() {
     }
   }, [dishName, ingredients, allergenStates, customerIngredients]);
 
-  const containedCount = Object.values(allergenStates).filter((status) => status === 'contains').length;
+  const completedAllergenCount = allergenOptions.filter(({ id }) => (
+    allergenStatusOptions.some((option) => option.value === allergenStates[id])
+  )).length;
+  const allergensComplete = completedAllergenCount === allergenOptions.length;
   const dishQuery = `?prato=${encodeURIComponent(dishName)}`;
 
   function updateIngredientAmount(id, amount) {
@@ -257,6 +253,7 @@ export default function IngredientsAllergensPage() {
 
   function updateAllergen(id, status) {
     setAllergenStates((current) => ({ ...current, [id]: status }));
+    setError('');
   }
 
   function persistIngredients() {
@@ -271,8 +268,21 @@ export default function IngredientsAllergensPage() {
   }
 
   function saveAndContinue() {
+    if (!allergensComplete) {
+      setError('Defina um status para cada alergênico antes de continuar.');
+      return;
+    }
     if (!persistIngredients()) return;
     window.location.assign(`./ficha-tecnica.html?prato=${encodeURIComponent(dishName)}`);
+  }
+
+  function continueToStep(event) {
+    if (!allergensComplete) {
+      event.preventDefault();
+      setError('Defina um status para cada alergênico antes de continuar.');
+      return;
+    }
+    if (!persistIngredients()) event.preventDefault();
   }
 
   function goBackToUtensils(event) {
@@ -290,19 +300,24 @@ export default function IngredientsAllergensPage() {
             </p>
             <h1>Ingredientes e alergênicos</h1>
             <p>
-              Informe o que compõe a marmita. O cliente vê isso como “Saiba exatamente o que compõe sua refeição”.
+              Informe os ingredientes e alergênicos de {dishName}. O cliente verá essas informações antes de pedir.
             </p>
           </div>
-          <button type="button" onClick={() => setPreviewOpen(true)}>
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            disabled={!allergensComplete}
+            aria-describedby={!allergensComplete ? 'allergen-completion-hint' : undefined}
+          >
             Pré-visualizar no app
           </button>
         </header>
 
-        <Stepper dishName={dishName} />
+        <Stepper dishName={dishName} onContinue={continueToStep} />
 
         <div className="ingredients-workspace">
           <section className="ingredients-composition" aria-labelledby="composition-title">
-            <h2 id="composition-title">Composição da marmita</h2>
+            <h2 id="composition-title">Composição do prato</h2>
             <p className="ingredient-hint">
               Para cadastrar uma composição com quantidade, preparo, nutrientes e fonte, use o formulário da ficha nutricional.
             </p>
@@ -339,8 +354,8 @@ export default function IngredientsAllergensPage() {
           <section className="ingredients-allergens" aria-labelledby="allergen-title">
             <h2 id="allergen-title">Confira antes de consumir</h2>
             <div className="allergen-legend">
+              <span><i className="is-none" />Não contém</span>
               <span><i className="is-contained" />Contém</span>
-              <span><i className="is-traces" />Pode conter traços (contaminação cruzada)</span>
             </div>
             <ul>
               {allergenOptions.map((allergen) => (
@@ -352,6 +367,11 @@ export default function IngredientsAllergensPage() {
                 />
               ))}
             </ul>
+            {!allergensComplete && (
+              <p className="allergen-completion-hint" id="allergen-completion-hint" role="status">
+                Defina Contém ou Não contém para cada alergênico antes de pré-visualizar e continuar.
+              </p>
+            )}
             <p className="allergen-warning">
               Informações de alergênicos e risco de contaminação cruzada devem ser confirmadas com o responsável.
             </p>
@@ -362,8 +382,8 @@ export default function IngredientsAllergensPage() {
 
         <footer className="ingredients-page-footer">
           <span>
-            {ingredients.length} {ingredients.length === 1 ? 'ingrediente' : 'ingredientes'} · {containedCount}{' '}
-            {containedCount === 1 ? 'item marcado' : 'itens marcados'} como “Contém”
+            {ingredients.length} {ingredients.length === 1 ? 'ingrediente' : 'ingredientes'} · {completedAllergenCount} de{' '}
+            {allergenOptions.length} alergênicos definidos
           </span>
           <div>
             <a href={`./utensilios.html${dishQuery}`} onClick={goBackToUtensils}>Voltar</a>
@@ -372,7 +392,7 @@ export default function IngredientsAllergensPage() {
         </footer>
       </main>
 
-      {previewOpen && (
+      {previewOpen && allergensComplete && (
         <IngredientsPreviewDialog
           dishName={dishName}
           ingredients={ingredients}

@@ -1,27 +1,91 @@
 import React, { useEffect, useState } from 'react';
 import { Sidebar } from './DashboardPages.jsx';
-import cuttingBoardImage from '../../assets/dedicated-cutting-board.png';
-import fryingPanImage from '../../assets/dedicated-frying-pan.png';
-import servingToolsImage from '../../assets/dedicated-serving-tools.png';
+import cuttingBoardImage from '../../assets/utensils/dedicated-cutting-board.png';
+import kitchenKnifeImage from '../../assets/utensils/dedicated-kitchen-knife.png';
+import fryingPanImage from '../../assets/utensils/dedicated-frying-pan.png';
+import servingToolsImage from '../../assets/utensils/dedicated-serving-tools.png';
+import servingTongsImage from '../../assets/utensils/dedicated-serving-tongs.png';
+import spatulaImage from '../../assets/utensils/dedicated-spatula.png';
+import mixingBowlImage from '../../assets/utensils/dedicated-mixing-bowl.png';
+import bakingDishImage from '../../assets/utensils/dedicated-baking-dish.png';
 import uploadImageIcon from '../../assets/dedicated-utensil-upload.png';
 
 const stages = [
-  { value: 'raw', label: 'Frango cru' },
+  { value: 'raw', label: 'Ingredientes crus' },
   { value: 'prep', label: 'Preparo' },
   { value: 'serve', label: 'Servir' },
 ];
 
 const utensilImages = {
   board: cuttingBoardImage,
+  knife: kitchenKnifeImage,
   pan: fryingPanImage,
   serving: servingToolsImage,
+  tongs: servingTongsImage,
+  spatula: spatulaImage,
+  bowl: mixingBowlImage,
+  bakingDish: bakingDishImage,
 };
+
+const utensilCatalogAssets = import.meta.glob('../../assets/utensils/library/*.png', {
+  eager: true,
+  import: 'default',
+});
+
+const utensilCatalog = [
+  { id: 'pot', name: 'Panela', file: 'pot.png', icon: 'pan' },
+  { id: 'colander', name: 'Escorredor', file: 'colander.png', icon: 'bowl' },
+  { id: 'fine-sieve', name: 'Peneira', file: 'fine-sieve.png', icon: 'bowl' },
+  { id: 'mixing-bowl', name: 'Tigela de inox', file: 'mixing-bowl.png', icon: 'bowl' },
+  { id: 'grater', name: 'Ralador', file: 'grater.png', icon: 'spatula' },
+  { id: 'peeler', name: 'Descascador', file: 'peeler.png', icon: 'knife' },
+  { id: 'whisk', name: 'Batedor de arame', file: 'whisk.png', icon: 'serving' },
+  { id: 'wooden-spoon', name: 'Colher de madeira', file: 'wooden-spoon.png', icon: 'spatula' },
+  { id: 'ladle', name: 'Concha', file: 'ladle.png', icon: 'serving' },
+  { id: 'kitchen-scissors', name: 'Tesoura culinária', file: 'kitchen-scissors.png', icon: 'knife' },
+  { id: 'frying-pan', name: 'Frigideira', file: 'frying-pan.png', icon: 'pan' },
+  { id: 'fryer-basket', name: 'Cesto para fritura', file: 'fryer-basket.png', icon: 'pan' },
+  { id: 'skimmer', name: 'Escumadeira', file: 'skimmer.png', icon: 'serving' },
+  { id: 'griddle', name: 'Chapa', file: 'griddle.png', icon: 'pan' },
+  { id: 'grill-rack', name: 'Grelha', file: 'grill-rack.png', icon: 'bakingDish' },
+  { id: 'oven', name: 'Forno elétrico', file: 'oven.png', icon: 'bakingDish' },
+  { id: 'baking-dish', name: 'Assadeira retangular', file: 'baking-dish.png', icon: 'bakingDish' },
+  { id: 'round-pan', name: 'Forma redonda', file: 'round-pan.png', icon: 'bakingDish' },
+  { id: 'glass-container', name: 'Pote de vidro', file: 'glass-container.png', icon: 'bowl' },
+  { id: 'rolling-pin', name: 'Rolo de massa', file: 'rolling-pin.png', icon: 'spatula' },
+  { id: 'basting-brush', name: 'Pincel culinário', file: 'basting-brush.png', icon: 'serving' },
+  { id: 'pastry-bag', name: 'Saco de confeitar', file: 'pastry-bag.png', icon: 'serving' },
+  { id: 'metal-spatula', name: 'Espátula metálica', file: 'metal-spatula.png', icon: 'spatula' },
+  { id: 'pizza-cutter', name: 'Cortador de pizza', file: 'pizza-cutter.png', icon: 'knife' },
+  { id: 'deep-colander', name: 'Escorredor com alças', file: 'deep-colander.png', icon: 'bowl' },
+  { id: 'silicone-tongs', name: 'Pegador de silicone', file: 'silicone-tongs.png', icon: 'tongs' },
+  { id: 'rice-spoon', name: 'Colher para servir', file: 'rice-spoon.png', icon: 'serving' },
+  { id: 'chef-knife', name: 'Faca de chef', file: 'chef-knife.png', icon: 'knife' },
+  { id: 'bamboo-mat', name: 'Esteira de bambu', file: 'bamboo-mat.png', icon: 'board' },
+  { id: 'rice-paddle', name: 'Colher para arroz', file: 'rice-paddle.png', icon: 'serving' },
+  { id: 'chopsticks', name: 'Hashis', file: 'chopsticks.png', icon: 'serving' },
+  { id: 'can-opener', name: 'Abridor de latas', file: 'can-opener.png', icon: 'knife' },
+  { id: 'corkscrew', name: 'Saca-rolhas', file: 'corkscrew.png', icon: 'knife' },
+  { id: 'blender-cup', name: 'Copo de liquidificador', file: 'blender-cup.png', icon: 'bowl' },
+  { id: 'cocktail-shaker', name: 'Coqueteleira', file: 'cocktail-shaker.png', icon: 'bowl' },
+  { id: 'coffee-maker', name: 'Cafeteira', file: 'coffee-maker.png', icon: 'bowl' },
+  { id: 'kettle', name: 'Chaleira', file: 'kettle.png', icon: 'bowl' },
+  { id: 'dinner-plate', name: 'Prato', file: 'dinner-plate.png', icon: 'bakingDish' },
+  { id: 'ceramic-bowl', name: 'Tigela', file: 'ceramic-bowl.png', icon: 'bowl' },
+  { id: 'oval-platter', name: 'Travessa oval', file: 'oval-platter.png', icon: 'bakingDish' },
+  { id: 'baking-tray', name: 'Bandeja de forno', file: 'baking-tray.png', icon: 'bakingDish' },
+  { id: 'metal-tongs', name: 'Pegador de alimentos', file: 'metal-tongs.png', icon: 'tongs' },
+  { id: 'food-container', name: 'Pote com tampa', file: 'food-container.png', icon: 'bowl' },
+].map((utensil) => ({
+  ...utensil,
+  src: utensilCatalogAssets[`../../assets/utensils/library/${utensil.file}`],
+}));
 
 const initialUtensils = [
   {
     id: 'cutting-board',
     name: 'Tábua de corte',
-    description: 'Usada para apoiar e cortar o frango cru.',
+    description: 'Usada para apoiar e preparar os ingredientes do prato.',
     stage: 'raw',
     exclusive: true,
     icon: 'board',
@@ -29,15 +93,15 @@ const initialUtensils = [
   {
     id: 'kitchen-knife',
     name: 'Faca de cozinha',
-    description: 'Usada para cortar e preparar o filé de frango.',
+    description: 'Usada para cortar e preparar os ingredientes do prato.',
     stage: 'raw',
     exclusive: true,
     icon: 'knife',
   },
   {
     id: 'frying-pan',
-    name: 'Frigideira',
-    description: 'Usada para grelhar o frango.',
+    name: 'Panela ou frigideira',
+    description: 'Usada durante o preparo do prato.',
     stage: 'prep',
     exclusive: true,
     icon: 'pan',
@@ -45,7 +109,7 @@ const initialUtensils = [
   {
     id: 'serving-tools',
     name: 'Pegador e espátula',
-    description: 'Usados para virar e retirar o frango da frigideira.',
+    description: 'Usados para montar e servir o prato.',
     stage: 'serve',
     exclusive: true,
     icon: 'serving',
@@ -53,9 +117,9 @@ const initialUtensils = [
 ];
 
 const initialCareSteps = [
-  'Separar o frango cru dos outros ingredientes.',
+  'Separar ingredientes crus dos alimentos prontos.',
   'Higienizar tábua, faca e superfícies após o uso.',
-  'Usar utensílios limpos para retirar e servir o frango.',
+  'Usar utensílios limpos para montar e servir o prato.',
 ];
 const utensilsStorageKey = 'oullin-dedicated-utensils';
 
@@ -79,19 +143,28 @@ function readSavedUtensils(dishName) {
   }
 }
 
-function UtensilArtwork({ utensil, photo }) {
-  if (photo) return <img className="utensil-art" src={photo} alt="" />;
-  if (utensil.icon !== 'knife') {
-    return <img className="utensil-art" src={utensilImages[utensil.icon]} alt="" />;
-  }
+function getDefaultUtensilImage(utensil) {
+  const name = utensil.name.toLocaleLowerCase('pt-BR');
 
+  if (name.includes('faca')) return utensilImages.knife;
+  if (name.includes('tábua')) return utensilImages.board;
+  if (name.includes('frigideira') || name.includes('panela')) return utensilImages.pan;
+  if (name.includes('tigela')) return utensilImages.bowl;
+  if (name.includes('assadeira')) return utensilImages.bakingDish;
+  if (name.includes('pegador') && name.includes('espátula')) return utensilImages.serving;
+  if (name.includes('pegador')) return utensilImages.tongs;
+  if (name.includes('espátula')) return utensilImages.spatula;
+
+  return utensilImages[utensil.icon] || utensilImages.board;
+}
+
+function UtensilArtwork({ utensil, photo }) {
   return (
-    <div className="utensil-art utensil-knife-art" aria-hidden="true">
-      <svg viewBox="0 0 363 104">
-        <path d="M193 65 219 39c5-5 11-2 10 4l-6 15-18 17-11-10Z" />
-        <path d="m193 65-10 10 8 8 14-8" />
-      </svg>
-    </div>
+    <img
+      className="utensil-art"
+      src={photo || getDefaultUtensilImage(utensil)}
+      alt=""
+    />
   );
 }
 
@@ -139,6 +212,26 @@ export default function UtensilsPage() {
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [librarySearch, setLibrarySearch] = useState('');
+  const draftUtensil = {
+    id: editingId || 'draft-utensil',
+    name: form.name.trim() || 'Novo utensílio',
+    description: form.description.trim() || 'Descrição ainda não informada.',
+    stage: form.stage,
+    exclusive: form.exclusive,
+    icon: form.icon,
+    photo,
+  };
+  const hasDraftContent = Boolean(form.name.trim() || form.description.trim() || photo);
+  const previewUtensils = editingId
+    ? utensils.map((utensil) => (utensil.id === editingId ? draftUtensil : utensil))
+    : hasDraftContent
+      ? [...utensils, draftUtensil]
+      : utensils;
+  const matchingUtensils = utensilCatalog.filter((utensil) => (
+    utensil.name.toLocaleLowerCase('pt-BR').includes(librarySearch.trim().toLocaleLowerCase('pt-BR'))
+  ));
 
   useEffect(() => {
     try {
@@ -184,10 +277,23 @@ export default function UtensilsPage() {
     reader.readAsDataURL(file);
   }
 
+  function chooseCatalogImage(utensil) {
+    setPhoto(utensil.src);
+    setForm((current) => ({
+      ...current,
+      name: current.name.trim() ? current.name : utensil.name,
+      icon: utensil.icon,
+    }));
+    setLibraryOpen(false);
+    setLibrarySearch('');
+    setError('');
+  }
+
   function resetForm() {
     setForm({ name: '', description: '', stage: 'raw', exclusive: true, icon: 'board' });
     setPhoto('');
     setEditingId(null);
+    setLibraryOpen(false);
   }
 
   function saveUtensil(event) {
@@ -336,6 +442,16 @@ export default function UtensilsPage() {
                 </>
               )}
             </label>
+            <button
+              type="button"
+              className="utensil-library-button"
+              onClick={() => {
+                setLibrarySearch('');
+                setLibraryOpen(true);
+              }}
+            >
+              Escolher imagem da grade
+            </button>
 
             <label className="utensil-form-field">
               <span>Nome do utensílio</span>
@@ -354,7 +470,7 @@ export default function UtensilsPage() {
                 rows={2}
                 value={form.description}
                 onChange={(event) => updateForm('description', event.target.value)}
-                placeholder="Ex.: Usada para apoiar e cortar o frango cru."
+                placeholder="Ex.: Usada para apoiar e preparar os ingredientes do prato."
               />
             </label>
 
@@ -415,12 +531,18 @@ export default function UtensilsPage() {
             <div className="mobile-preview-screen utensil-app-preview">
               <h2 id="utensil-preview-title">Utensílios para {dishName.toLowerCase()}</h2>
               <div className="utensil-app-preview-list">
-                {utensils.map((utensil) => (
+                {previewUtensils.map((utensil) => (
                   <article className="utensil-app-preview-card" key={utensil.id}>
                     <UtensilArtwork utensil={utensil} photo={utensil.photo} />
                     <div>
-                      <strong>{utensil.name}</strong>
+                      <header>
+                        <strong>{utensil.name}</strong>
+                        <span className={`utensil-stage-tag is-${utensil.stage}`}>
+                          {stages.find((stage) => stage.value === utensil.stage)?.label}
+                        </span>
+                      </header>
                       <p>{utensil.description}</p>
+                      <small>{utensil.exclusive ? 'Uso exclusivo' : 'Uso compartilhado'}</small>
                     </div>
                   </article>
                 ))}
@@ -434,6 +556,61 @@ export default function UtensilsPage() {
                 </ol>
               </section>
               <MobilePreviewActions onClose={() => setPreviewOpen(false)} />
+            </div>
+          </section>
+        </div>
+      )}
+
+      {libraryOpen && (
+        <div
+          className="utensil-image-library-backdrop"
+          role="presentation"
+          onClick={() => setLibraryOpen(false)}
+        >
+          <section
+            className="utensil-image-library-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="utensil-image-library-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header>
+              <div>
+                <h2 id="utensil-image-library-title">Imagens de utensílios</h2>
+                <p>Escolha uma imagem da grade ou envie uma foto própria.</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Fechar biblioteca de imagens"
+                onClick={() => setLibraryOpen(false)}
+              >
+                ×
+              </button>
+            </header>
+            <label className="utensil-image-library-search">
+              <span>Buscar utensílio</span>
+              <input
+                type="search"
+                value={librarySearch}
+                onChange={(event) => setLibrarySearch(event.target.value)}
+                placeholder="Ex.: panela"
+              />
+            </label>
+            <div className="utensil-image-library-grid">
+              {matchingUtensils.map((utensil) => (
+                <button
+                  type="button"
+                  key={utensil.id}
+                  className={`utensil-image-option${photo === utensil.src ? ' is-selected' : ''}`}
+                  aria-pressed={photo === utensil.src}
+                  aria-label={`Selecionar ${utensil.name}`}
+                  onClick={() => chooseCatalogImage(utensil)}
+                >
+                  <img src={utensil.src} alt="" />
+                  <span>{utensil.name}</span>
+                </button>
+              ))}
+              {matchingUtensils.length === 0 && <p role="status">Nenhum utensílio encontrado.</p>}
             </div>
           </section>
         </div>

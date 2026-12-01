@@ -75,6 +75,8 @@ export default function BottomNavigation({
   bottomInset = 0,
   compact = false,
   onSelectTab,
+  paymentLayout = false,
+  deliveryLayout = false,
 }) {
   const compactWebNavigation = compact && Platform.OS === 'web';
   const displayedActiveTab = compactWebNavigation ? 'Pedidos' : activeTab;
@@ -84,6 +86,7 @@ export default function BottomNavigation({
       style={[
         styles.bottomNav,
         compactWebNavigation && styles.compactBottomNav,
+        (paymentLayout || deliveryLayout) && styles.expandedBottomNav,
         { paddingBottom: compactWebNavigation ? 2 : Math.max(bottomInset + 6, 14) },
       ]}
     >
@@ -130,6 +133,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     minHeight: 68,
     paddingTop: 6,
+  },
+  expandedBottomNav: {
+    minHeight: 72,
   },
   compactBottomNav: {
     backgroundColor: '#0D4889',

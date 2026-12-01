@@ -18,8 +18,8 @@ import * as Location from 'expo-location';
 import MapView from './AddressMap';
 import {
   normalizeText,
-  reverseGeoapifyAddress,
-  searchGeoapifyAddresses,
+  reverseGeocodedAddress,
+  searchAddresses,
 } from './addressGeocoding';
 
 const COLORS = {
@@ -348,11 +348,13 @@ function AddressSearchMap({
   loading,
   onBack,
   onChangeQuery,
+  onSearch,
   onSelect,
   query,
   suggestions,
 }) {
   const mapRef = useRef(null);
+  const searchInput = useRef(null);
   const [region, setRegion] = useState(DEFAULT_MAP_REGION);
 
   useEffect(() => {
@@ -382,12 +384,16 @@ function AddressSearchMap({
         <View style={styles.mapSearchBox}>
           <TextInput
             accessibilityLabel="Buscar endereço no mapa"
-            autoFocus
             autoCapitalize="words"
             onChangeText={onChangeQuery}
+            onSubmitEditing={() => {
+              searchInput.current?.blur();
+              onSearch();
+            }}
             placeholder="Pesquise endereço ou lugar"
             placeholderTextColor={COLORS.muted}
             returnKeyType="search"
+            ref={searchInput}
             style={styles.mapSearchInput}
             value={query}
           />
@@ -400,6 +406,17 @@ function AddressSearchMap({
               <Text style={styles.mapSearchClearText}>×</Text>
             </Pressable>
           )}
+          <Pressable
+            accessibilityLabel="Pesquisar endereço"
+            accessibilityRole="button"
+            onPress={() => {
+              searchInput.current?.blur();
+              onSearch();
+            }}
+            style={styles.mapSearchClear}
+          >
+            <AddressSearchIcon />
+          </Pressable>
         </View>
       </View>
       <View style={styles.searchMap}>
@@ -477,6 +494,11 @@ function AddressSearchMap({
                     .filter(Boolean)
                     .join(', ')}
                 </Text>
+                {suggestion.numberNeedsConfirmation && (
+                  <Text numberOfLines={1} style={styles.searchMapMessage}>
+                    Número {suggestion.requestedNumber} não localizado; confira no mapa.
+                  </Text>
+                )}
               </View>
             </Pressable>
           ))}
@@ -589,6 +611,7 @@ export default function AddressScreen({
   const [searchSuggestions, setSearchSuggestions] = useState([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState('');
+  const [addressMapVisible, setAddressMapVisible] = useState(false);
   const [editorVisible, setEditorVisible] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
   const [locationLoading, setLocationLoading] = useState(false);
@@ -609,14 +632,19 @@ export default function AddressScreen({
       return;
     }
 
+    setAddressMapVisible(true);
     setSearchLoading(true);
     try {
-      const suggestions = await searchGeoapifyAddresses(query, Platform.OS);
+      const suggestions = await searchAddresses(query);
       if (requestId !== searchRequestId.current) return;
       setSearchSuggestions(suggestions);
       if (!suggestions.length) {
         setSearchError(
           'Não encontramos o número exato nessa rua e cidade. Confira os dados ou tente cadastrar o endereço manualmente.',
+        );
+      } else if (suggestions.some((suggestion) => suggestion.numberNeedsConfirmation)) {
+        setSearchError(
+          'A rua foi encontrada, mas o número não. Ajuste o marcador no mapa antes de confirmar.',
         );
       }
     } catch (error) {
@@ -626,10 +654,9 @@ export default function AddressScreen({
       setSearchError(
         message.startsWith('Informe o endereço') ||
           message.startsWith('Inclua a cidade/UF') ||
-          message.startsWith('Configure EXPO_PUBLIC_GEOAPIFY_') ||
-          message.startsWith('A chave da Geoapify') ||
-          message.startsWith('A Geoapify recusou a chave') ||
-          message.startsWith('O limite de buscas da Geoapify')
+          message.startsWith('A busca de endereços') ||
+          message.startsWith('A consulta de endereço') ||
+          message.startsWith('O serviço de busca')
           ? message
           : 'Não foi possível conectar à busca de endereços. Verifique a conexão e tente novamente.',
       );
@@ -779,10 +806,7 @@ export default function AddressScreen({
   async function confirmAddressOnMap() {
     setConfirmingAddress(true);
     try {
-      const place = await reverseGeoapifyAddress(
-        pendingAddress.coordinates,
-        Platform.OS,
-      );
+      const place = await reverseGeocodedAddress(pendingAddress.coordinates);
       const confirmedAddress = place
         ? {
             ...pendingAddress,
@@ -810,6 +834,7 @@ export default function AddressScreen({
       ...suggestion,
       id: `address-${Date.now()}`,
     });
+    setAddressMapVisible(false);
     setShowStreetSuggestions(false);
     setSearch('');
     setSearchSubmitted(false);
@@ -864,7 +889,7 @@ export default function AddressScreen({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         };
-        const place = await reverseGeoapifyAddress(coordinates, Platform.OS);
+        const place = await reverseGeocodedAddress(coordinates);
         if (!place) {
           throw new Error('Não foi possível encontrar um endereço para esta localização.');
         }
@@ -902,7 +927,7 @@ export default function AddressScreen({
         latitude: position.coords.latitude,
         longitude: position.coords.longitude,
       };
-      const place = await reverseGeoapifyAddress(coordinates, Platform.OS);
+      const place = await reverseGeocodedAddress(coordinates);
       if (!place) {
         throw new Error('Não foi possível encontrar um endereço para esta localização.');
       }
@@ -969,6 +994,28 @@ export default function AddressScreen({
     );
   }
 
+  if (addressMapVisible) {
+    return (
+      <AddressSearchMap
+        error={searchError}
+        loading={searchLoading}
+        onBack={() => setAddressMapVisible(false)}
+        onChangeQuery={(value) => {
+          searchRequestId.current += 1;
+          setSearch(value);
+          setSearchSubmitted(false);
+          setSearchSuggestions([]);
+          setSearchError('');
+          setSearchLoading(false);
+        }}
+        onSearch={() => void runAddressSearch()}
+        onSelect={selectSearchSuggestion}
+        query={search}
+        suggestions={searchSuggestions}
+      />
+    );
+  }
+
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
@@ -1030,7 +1077,10 @@ export default function AddressScreen({
           accessibilityRole="button"
           onPress={() => {
             if (!search.trim()) searchInput.current?.focus();
-            else runAddressSearch();
+            else {
+              searchInput.current?.blur();
+              runAddressSearch();
+            }
           }}
           style={styles.searchAction}
         >
@@ -1104,10 +1154,12 @@ export default function AddressScreen({
             Busca de endereços por{' '}
             <Text
               accessibilityRole="link"
-              onPress={() => openAttributionLink('https://www.geoapify.com/')}
+              onPress={() =>
+                openAttributionLink('https://github.com/komoot/photon')
+              }
               style={styles.searchAttributionLink}
             >
-              Geoapify
+              Photon
             </Text>
             {' · Dados © '}
             <Text

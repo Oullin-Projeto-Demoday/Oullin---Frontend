@@ -164,13 +164,13 @@ export default function BusinessPage() {
                 : 'Mostrar localização no mapa'}
             </button>
             <p className="map-privacy-note">
-              Ao buscar, o endereço será consultado pela Geoapify.{' '}
+              A busca de endereços usa Photon. Os dados do mapa são do OpenStreetMap.{' '}
               <a
-                href="https://www.geoapify.com/"
+                href="https://github.com/komoot/photon"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Powered by Geoapify
+                Sobre o Photon
               </a>{' '}
               · Mapa ©{' '}
               <a
@@ -191,7 +191,7 @@ export default function BusinessPage() {
                   className="business-map-frame"
                   id="business-map"
                   title="Mapa do endereço do estabelecimento"
-                  loading="lazy"
+                  loading="eager"
                   referrerPolicy="strict-origin-when-cross-origin"
                   src={mapUrl}
                 />

@@ -45,8 +45,6 @@ jobs:
 
       - name: Build Expo web
         working-directory: mobile
-        env:
-          EXPO_PUBLIC_GEOAPIFY_WEB_API_KEY: ${{ secrets.GEOAPIFY || secrets.GEOAPIFY_API_KEY }}
         run: npm run export:web
 
       - name: Assemble Pages site
@@ -54,15 +52,6 @@ jobs:
           mkdir -p site/cliente
           cp -R mobile/dist/. site/cliente/
           cp -R empreendedor-web/dist/. site/
-
-      - name: Configure Geoapify key
-        env:
-          GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY || secrets.GEOAPIFY_API_KEY }}
-        run: |
-          if [ -z "$GEOAPIFY_API_KEY" ]; then
-            echo "::warning::GEOAPIFY or GEOAPIFY_API_KEY secret is not configured. Address search will be unavailable."
-          fi
-          node -e "require('node:fs').writeFileSync('site/geoapify-config.js', 'window.OULLIN_GEOAPIFY_API_KEY = ' + JSON.stringify(process.env.GEOAPIFY_API_KEY || '') + ';\\n')"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

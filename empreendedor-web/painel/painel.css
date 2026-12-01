@@ -650,9 +650,7 @@ html, body { margin: 0; min-height: 100%; }
 .utensil-list-column { min-width: 0; }
 .utensil-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .utensil-card { display: flex; min-width: 0; min-height: 220px; flex-direction: column; padding: 16px; border-radius: 10px; background: #fff; }
-.utensil-art { display: block; width: 100%; aspect-ratio: 3.49; flex: 0 0 auto; overflow: hidden; border-radius: 5px; object-fit: cover; }
-.utensil-knife-art { display: grid; place-items: center; background: #edf2f9; }
-.utensil-knife-art svg { width: 100%; height: 100%; fill: none; stroke: #20589a; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+.utensil-art { display: block; width: 100%; aspect-ratio: 3.49; flex: 0 0 auto; overflow: hidden; border-radius: 5px; background: #f7f8fa; object-fit: contain; }
 .utensil-card-heading { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .utensil-card-heading h3 { overflow: hidden; margin: 0; color: #292929; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .utensil-stage-tag { flex: 0 0 auto; padding: 4px 8px; border-radius: 12px; background: #ffead8; color: #a64e00; font-size: 10px; line-height: 1.2; }
@@ -680,6 +678,24 @@ html, body { margin: 0; min-height: 100%; }
 .utensil-upload strong { font-size: 13px; }
 .utensil-upload span { color: #858b94; font-size: 12px; }
 .utensil-upload-preview { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: contain; }
+.utensil-library-button { min-height: 38px; border: 1px solid #20589a; border-radius: 7px; background: #fff; color: #20589a; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.utensil-library-button:hover { background: #f2f6fb; }
+.utensil-library-button:focus-visible, .utensil-image-library-dialog button:focus-visible, .utensil-image-library-search input:focus-visible { outline: 3px solid rgb(32 88 154 / 30%); outline-offset: 2px; }
+.utensil-image-library-backdrop { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(20 30 42 / 55%); }
+.utensil-image-library-dialog { display: grid; width: min(760px, 100%); max-height: 90vh; grid-template-rows: auto auto minmax(0, 1fr); gap: 14px; padding: 22px; border-radius: 12px; background: #fff; box-shadow: 0 16px 48px rgb(0 0 0 / 22%); }
+.utensil-image-library-dialog > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.utensil-image-library-dialog h2 { margin: 0; color: #292929; font-size: 20px; }
+.utensil-image-library-dialog header p { margin: 5px 0 0; color: #718198; font-size: 13px; line-height: 1.4; }
+.utensil-image-library-dialog header button { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 6px; background: #f4f6f8; color: #34383e; font-size: 26px; line-height: 1; cursor: pointer; }
+.utensil-image-library-search { display: grid; gap: 6px; color: #34383e; font-size: 13px; font-weight: 700; }
+.utensil-image-library-search input { width: 100%; min-width: 0; height: 40px; padding: 0 11px; border: 1px solid #e2e6ec; border-radius: 7px; background: #fff; color: #34383e; font: inherit; font-size: 14px; font-weight: 400; }
+.utensil-image-library-grid { display: grid; min-height: 0; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); align-content: start; gap: 10px; overflow-y: auto; padding: 2px; }
+.utensil-image-option { display: grid; min-width: 0; min-height: 116px; grid-template-rows: 76px auto; align-content: center; justify-items: center; gap: 6px; padding: 8px; border: 1px solid #e1e5eb; border-radius: 8px; background: #fff; color: #34383e; cursor: pointer; }
+.utensil-image-option:hover { border-color: #ffad52; background: #fffaf5; }
+.utensil-image-option.is-selected { border-color: #ff8500; background: #fff6ec; box-shadow: 0 0 0 1px #ff8500; }
+.utensil-image-option img { width: 100%; height: 76px; border-radius: 5px; background: #f7f8fa; object-fit: contain; }
+.utensil-image-option span { overflow: hidden; max-width: 100%; color: inherit; font-size: 12px; line-height: 1.25; text-align: center; text-overflow: ellipsis; }
+.utensil-image-library-grid > p { grid-column: 1 / -1; margin: 0; padding: 12px; color: #718198; font-size: 13px; }
 .utensil-form-field { display: grid; gap: 6px; color: #34383e; font-size: 13px; font-weight: 700; }
 .utensil-form-field > input, .utensil-form-field > textarea { width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid #e2e6ec; border-radius: 7px; background: #fff; color: #34383e; font: inherit; font-size: 14px; font-weight: 400; }
 .utensil-form-field > input { height: 40px; }
@@ -704,30 +720,32 @@ html, body { margin: 0; min-height: 100%; }
 .utensil-preview-dialog p, .utensil-preview-dialog li { color: #667386; font-size: 13px; line-height: 1.5; }
 .utensil-preview-dialog ul { display: grid; gap: 8px; padding-left: 20px; }
 .mobile-preview-dialog { max-height: 90vh; overflow: hidden; padding: 0; border: 1px solid #dedede; border-radius: 7px; background: #fff; box-shadow: 0 16px 48px rgb(0 0 0 / 18%); }
-.mobile-preview-screen { max-height: 90vh; overflow-y: auto; padding: 16px 15px; color: #242424; background: #fff; font-family: inherit; }
+.mobile-preview-screen { max-height: 90vh; overflow-y: auto; padding: 20px; color: #242424; background: #fff; font-family: inherit; }
 .mobile-preview-screen h2, .mobile-preview-screen h3, .mobile-preview-screen p { margin-top: 0; }
-.mobile-preview-screen h2 { margin-bottom: 4px; color: #252525; font-size: 12px; line-height: 1.25; }
-.mobile-preview-screen h3 { margin-bottom: 7px; color: #303030; font-size: 9px; line-height: 1.3; }
-.mobile-preview-actions { display: flex; gap: 6px; margin-top: 16px; }
-.mobile-preview-actions button { min-width: 0; min-height: 28px; flex: 1; padding: 0 6px; border: 1px solid #ff9500; border-radius: 8px; background: #fff; color: #222; font: inherit; font-size: 8px; cursor: pointer; }
+.mobile-preview-screen h2 { margin-bottom: 6px; color: #252525; font-size: 20px; line-height: 1.3; }
+.mobile-preview-screen h3 { margin-bottom: 10px; color: #303030; font-size: 16px; line-height: 1.4; }
+.mobile-preview-actions { display: flex; gap: 10px; margin-top: 18px; }
+.mobile-preview-actions button { min-width: 0; min-height: 44px; flex: 1; padding: 0 12px; border: 1px solid #ff9500; border-radius: 8px; background: #fff; color: #222; font: inherit; font-size: 14px; cursor: pointer; }
 .mobile-preview-actions button:last-child { border-color: #ffb400; background: #ffb400; font-weight: 700; }
-.mobile-preview-help { margin: 10px 0 0; padding: 7px; border-radius: 6px; background: #fff7e2; color: #604400; font-size: 8px; line-height: 1.4; }
-.utensil-preview-dialog.mobile-preview-dialog { width: min(260px, calc(100vw - 32px)); }
-.utensil-app-preview { padding: 20px 15px 16px; }
-.utensil-app-preview h2 { margin-bottom: 13px; }
-.utensil-app-preview-list { display: grid; gap: 5px; }
-.utensil-app-preview-card { display: grid; min-height: 59px; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 9px; padding: 7px 8px; border: 1px solid #ffad52; border-radius: 8px; }
-.utensil-app-preview-card .utensil-art { width: 42px; height: 32px; aspect-ratio: auto; border-radius: 0; object-fit: contain; }
-.utensil-app-preview-card .utensil-knife-art { background: transparent; }
-.utensil-app-preview-card .utensil-knife-art svg { stroke: #777; stroke-width: 4; }
+.mobile-preview-help { margin: 12px 0 0; padding: 10px; border-radius: 6px; background: #fff7e2; color: #604400; font-size: 13px; line-height: 1.5; }
+.utensil-preview-dialog.mobile-preview-dialog { width: min(440px, calc(100vw - 32px)); max-height: 96vh; }
+.utensil-preview-dialog.mobile-preview-dialog .mobile-preview-screen { max-height: 96vh; }
+.utensil-app-preview { padding: 14px 18px 10px; }
+.utensil-app-preview h2 { margin-bottom: 10px; }
+.utensil-app-preview-list { display: grid; gap: 6px; }
+.utensil-app-preview-card { display: grid; min-height: 90px; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px; border: 1px solid #ffad52; border-radius: 10px; }
+.utensil-app-preview-card .utensil-art { width: 78px; height: 58px; aspect-ratio: auto; border-radius: 6px; object-fit: contain; padding: 4px; }
 .utensil-app-preview-card > div:last-child { min-width: 0; }
-.utensil-app-preview-card strong { display: block; color: #292929; font-size: 8px; line-height: 1.25; }
-.utensil-app-preview-card p { margin: 2px 0 0; color: #7b8189; font-size: 7px; line-height: 1.3; }
-.utensil-app-preview-care { min-height: 105px; margin-top: 6px; padding: 10px 8px; border: 1px solid #ffad52; border-radius: 8px; }
-.utensil-app-preview-care h3 { margin-bottom: 6px; font-size: 8px; }
-.utensil-app-preview-care ol { display: grid; gap: 4px; margin: 0; padding-left: 13px; color: #424242; font-size: 7px; line-height: 1.35; }
-.utensil-app-preview-care li { font-size: 7px; }
-.utensil-app-preview .mobile-preview-actions { margin-top: 16px; }
+.utensil-app-preview-card > div:last-child header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.utensil-app-preview-card strong { display: block; color: #292929; font-size: 15px; line-height: 1.35; }
+.utensil-app-preview-card .utensil-stage-tag { flex: 0 0 auto; padding: 4px 7px; border-radius: 12px; background: #f0f3f6; color: #34383e; font-size: 11px; }
+.utensil-app-preview-card p { margin: 5px 0 3px; color: #4f5965; font-size: 13px; line-height: 1.45; }
+.utensil-app-preview-card small { color: #28633e; font-size: 12px; font-weight: 600; }
+.utensil-app-preview-care { margin-top: 6px; padding: 10px; border: 1px solid #ffad52; border-radius: 10px; }
+.utensil-app-preview-care h3 { margin-bottom: 4px; font-size: 16px; }
+.utensil-app-preview-care ol { display: grid; gap: 5px; margin: 0; padding-left: 20px; color: #424242; font-size: 13px; line-height: 1.5; }
+.utensil-app-preview-care li { font-size: 13px; }
+.utensil-app-preview .mobile-preview-actions { margin-top: 10px; }
 @media (max-width: 1250px) {
   .utensil-page { margin-left: 245px; padding: 30px 30px 32px 28px; }
   .utensil-workspace { grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; }
@@ -746,6 +764,9 @@ html, body { margin: 0; min-height: 100%; }
   .utensil-page-header { align-items: flex-start; flex-direction: column; gap: 10px; }
   .utensil-card-grid { grid-template-columns: minmax(0, 1fr); }
   .utensil-page-footer { align-items: flex-start; flex-direction: column; }
+  .utensil-image-library-backdrop { padding: 10px; }
+  .utensil-image-library-dialog { max-height: calc(100vh - 20px); padding: 16px; }
+  .utensil-image-library-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
 }
 .utensil-stepper li a { display: flex; min-width: 0; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
 .utensil-stepper li a:hover { color: #20589a; }
@@ -759,6 +780,7 @@ html, body { margin: 0; min-height: 100%; }
 .ingredients-page-header h1 { margin: 0; color: #292929; font-size: 40px; line-height: 1.1; letter-spacing: -1px; }
 .ingredients-page-header > div > p:last-child { max-width: 660px; margin: 8px 0 0; color: #718198; font-size: 14px; line-height: 1.5; }
 .ingredients-page-header > button { min-height: 42px; flex: 0 0 auto; padding: 0 18px; border: 1px solid #ff8500; border-radius: 8px; background: transparent; color: #ff8500; font: inherit; font-size: 14px; cursor: pointer; }
+.ingredients-page-header > button:disabled { border-color: #cdd3dc; background: #f2f4f7; color: #78818d; cursor: not-allowed; }
 .ingredient-stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; min-height: 48px; gap: 12px; margin: 0 0 22px; padding: 0 16px; border-radius: 9px; background: #fff; list-style: none; }
 .ingredient-stepper li { position: relative; display: flex; min-width: 0; align-items: center; gap: 8px; color: #7a7f86; font-size: 13px; white-space: nowrap; }
 .ingredient-stepper li:not(:last-child)::after { height: 1px; flex: 1 1 auto; background: #dce1e8; content: ''; }
@@ -790,14 +812,15 @@ html, body { margin: 0; min-height: 100%; }
 .allergen-legend { display: grid; gap: 8px; margin: -4px 0 16px; color: #68717d; font-size: 13px; }
 .allergen-legend span { display: flex; align-items: center; gap: 8px; }
 .allergen-legend i { width: 10px; height: 10px; border-radius: 50%; background: #31734a; }
-.allergen-legend i.is-traces { background: #edaa38; }
+.allergen-legend i.is-contained { background: #c84c3a; }
+.allergen-legend i.is-none { background: #31734a; }
 .ingredient-allergen-row { display: grid; grid-template-columns: minmax(90px, 1fr) auto; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #edf0f3; }
 .ingredient-allergen-row > strong { color: #34383e; font-size: 14px; font-weight: 600; }
 .ingredient-allergen-row > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
 .ingredient-allergen-row button { min-height: 32px; padding: 0 9px; border: 1px solid #e1e5eb; border-radius: 16px; background: #fff; color: #68717d; font: inherit; font-size: 12px; cursor: pointer; }
 .ingredient-allergen-row button.is-none { border-color: #31734a; background: #e1f4e7; color: #28633e; }
-.ingredient-allergen-row button.is-traces { border-color: #edaa38; background: #fff3d4; color: #775a19; }
 .ingredient-allergen-row button.is-contains { border-color: #c84c3a; background: #fde9e5; color: #9c3427; }
+.allergen-completion-hint { margin: 12px 0 0; padding: 10px 12px; border-radius: 7px; background: #eef5ff; color: #20589a; font-size: 13px; line-height: 1.45; }
 .allergen-warning { margin: 16px 0 0; padding: 12px; border-radius: 7px; background: #fff8e9; color: #775a19; font-size: 13px; line-height: 1.5; }
 .ingredient-error { margin: 14px 0 0; color: #a52b20; font-size: 14px; }
 .ingredients-page-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding-top: 14px; border-top: 1px solid #e4e7ec; color: #7c838c; font-size: 13px; }
@@ -811,28 +834,26 @@ html, body { margin: 0; min-height: 100%; }
 .ingredients-preview-dialog h2 { margin: 0 28px 8px 0; color: #30343a; font-size: 20px; }
 .ingredients-preview-dialog p, .ingredients-preview-dialog li { color: #667386; font-size: 14px; line-height: 1.5; }
 .ingredients-preview-dialog ul { display: grid; gap: 8px; padding-left: 20px; }
-.ingredients-preview-dialog.mobile-preview-dialog { width: min(260px, calc(100vw - 32px)); overflow: hidden; padding: 0; }
-.ingredients-app-preview { display: grid; gap: 16px; padding: 22px 14px 14px; }
-.ingredients-app-preview-header h2 { margin-bottom: 2px; font-size: 11px; }
-.ingredients-app-preview-header p { margin: 0; color: #5e6267; font-size: 7px; }
-.ingredients-app-preview-card { padding: 10px 9px; border: 1px solid #ffad52; border-radius: 8px; }
-.ingredients-app-preview-card > h3 { font-size: 8px; }
-.ingredients-app-preview-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.ingredients-app-preview-list li { display: grid; grid-template-columns: 7px minmax(0, 1fr); gap: 4px; color: #282828; font-size: 8px; }
-.ingredients-app-preview-list li > span { color: #ff9500; }
-.ingredients-app-preview-list li > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; }
-.ingredients-app-preview-list strong { font-size: 8px; font-weight: 500; }
-.ingredients-app-preview-list button { border: 0; border-radius: 9px; padding: 3px 6px; background: #fff6df; color: #383838; font: inherit; font-size: 6px; cursor: pointer; }
-.ingredients-app-preview-list small { grid-column: 1 / -1; color: #69717a; font-size: 7px; line-height: 1.4; }
-.mobile-preview-screen .ingredients-app-preview-note { margin: 12px 0 0; color: #424242; font-size: 7px; }
-.ingredients-app-preview-card > h3 { margin: 0 0 9px; }
-.allergens-app-preview-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.allergens-app-preview-list li { display: flex; align-items: center; gap: 6px; color: #292929; font-size: 7px; }
-.allergens-app-preview-list strong { padding: 3px 7px; border-radius: 10px; font-size: 6px; font-weight: 500; white-space: nowrap; }
+.ingredients-preview-dialog.mobile-preview-dialog { width: min(390px, calc(100vw - 32px)); }
+.ingredients-app-preview { display: grid; gap: 14px; padding: 22px 18px 18px; }
+.ingredients-app-preview-header h2 { margin-bottom: 4px; font-size: 20px; }
+.ingredients-app-preview-header p { margin: 0; color: #4f5965; font-size: 13px; line-height: 1.45; }
+.ingredients-app-preview-card { padding: 14px; border: 1px solid #ffad52; border-radius: 10px; }
+.ingredients-app-preview-card > h3 { font-size: 16px; }
+.ingredients-app-preview-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ingredients-app-preview-list li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: start; gap: 8px; color: #282828; font-size: 14px; }
+.ingredients-app-preview-list li > span { color: #b85200; font-size: 18px; line-height: 1; }
+.ingredients-app-preview-list strong { color: #292929; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.ingredients-app-preview-list small { color: #34383e; font-size: 12px; line-height: 1.4; text-align: right; }
+.ingredients-app-preview-empty { margin: 0; color: #4f5965; font-size: 13px; }
+.mobile-preview-screen .ingredients-app-preview-note { margin: 12px 0 0; color: #424242; font-size: 13px; line-height: 1.5; }
+.ingredients-app-preview-card > h3 { margin: 0 0 10px; }
+.allergens-app-preview-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.allergens-app-preview-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #292929; font-size: 13px; }
+.allergens-app-preview-list strong { padding: 4px 9px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .allergens-app-preview-list .is-none { background: #d7f8e4; color: #1c5635; }
-.allergens-app-preview-list .is-traces { background: #fff0c8; color: #6a4b00; }
-.allergens-app-preview-list .is-contains { background: #ff9800; color: #222; }
-.mobile-preview-screen .allergens-app-preview-note { margin: 9px 0 0; color: #81868c; font-size: 6px; line-height: 1.35; }
+.allergens-app-preview-list .is-contains { background: #fde9e5; color: #9c3427; }
+.mobile-preview-screen .allergens-app-preview-note { margin: 10px 0 0; color: #4f5965; font-size: 12px; line-height: 1.5; }
 .ingredients-app-preview .mobile-preview-actions { margin-top: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 @media (max-width: 1250px) {
@@ -928,25 +949,23 @@ html, body { margin: 0; min-height: 100%; }
 .technical-preview-dialog p, .technical-preview-dialog li { color: #667386; font-size: 14px; line-height: 1.5; }
 .technical-preview-dialog > strong { color: #30343a; font-size: 28px; }
 .technical-preview-dialog ul { display: grid; gap: 8px; padding-left: 20px; }
-.technical-preview-dialog.mobile-preview-dialog { width: min(210px, calc(100vw - 32px)); overflow: hidden; padding: 0; }
-.technical-app-preview { display: grid; gap: 7px; padding: 15px 12px 13px; }
-.technical-app-preview header h2 { margin-bottom: 2px; font-size: 11px; }
-.technical-app-preview header p { margin: 0; color: #5d6268; font-size: 7px; }
-.technical-app-energy { display: grid; gap: 3px; padding: 9px 8px; border: 1px solid #ffad52; border-radius: 7px; }
-.technical-app-energy span { color: #444; font-size: 7px; }
-.technical-app-energy strong { color: #303030; font-size: 16px; line-height: 1.15; }
-.technical-app-energy small { font-size: 7px; }
-.technical-app-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.technical-app-macros > div { display: grid; gap: 2px; padding: 6px 5px; border: 1px solid #ffad52; border-radius: 6px; }
-.technical-app-macros strong { font-size: 9px; }
-.technical-app-macros span { color: #62676d; font-size: 6px; }
-.technical-app-nutrients { min-height: 205px; padding: 7px; border: 1px solid #ffad52; border-radius: 7px; }
-.technical-app-nutrients table { width: 100%; border-collapse: collapse; color: #333; font-size: 6px; }
-.technical-app-nutrients th { padding: 3px 0 6px; text-align: left; }
+.technical-preview-dialog.mobile-preview-dialog { width: min(390px, calc(100vw - 32px)); }
+.technical-app-preview { display: grid; gap: 12px; padding: 22px 18px 18px; }
+.technical-app-preview header h2 { margin-bottom: 4px; font-size: 20px; }
+.technical-app-preview header p { margin: 0; color: #4f5965; font-size: 13px; line-height: 1.45; }
+.technical-app-ingredient-list, .technical-app-nutrients { padding: 14px; border: 1px solid #ffad52; border-radius: 10px; }
+.technical-app-ingredient-list h3 { margin: 0 0 10px; font-size: 16px; }
+.technical-app-ingredient-list ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.technical-app-ingredient-list li { display: flex; justify-content: space-between; gap: 10px; color: #292929; font-size: 13px; line-height: 1.45; }
+.technical-app-ingredient-list li strong { flex: 0 0 auto; }
+.technical-app-ingredient-list p { margin: 10px 0 0; color: #4f5965; font-size: 12px; line-height: 1.45; }
+.technical-app-nutrients table { width: 100%; border-collapse: collapse; color: #333; font-size: 13px; }
+.technical-app-nutrients th { padding: 5px 0 9px; text-align: left; }
 .technical-app-nutrients th:last-child, .technical-app-nutrients td:last-child { text-align: right; white-space: nowrap; }
-.technical-app-nutrients td { padding: 5px 0; vertical-align: top; }
-.technical-app-nutrients p { margin: 7px 0 0; color: #929292; font-size: 6px; line-height: 1.35; }
-.technical-app-preview .mobile-preview-actions { margin-top: 7px; }
+.technical-app-nutrients td { padding: 7px 0; vertical-align: top; }
+.technical-app-nutrients tbody tr + tr td { border-top: 1px solid #edf0f3; }
+.technical-app-nutrients p { margin: 10px 0 0; color: #4f5965; font-size: 12px; line-height: 1.45; }
+.technical-app-preview .mobile-preview-actions { margin-top: 0; }
 @media (max-width: 1250px) {
   .technical-page { margin-left: 245px; padding: 30px 30px 32px 28px; }
   .technical-workspace { grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; }
@@ -1114,9 +1133,6 @@ html, body { margin: 0; min-height: 100%; }
 
   .ingredient-register-link { display: inline-flex; min-height: 40px; align-items: center; margin: 12px 0 16px; padding: 0 14px; border-radius: 7px; background: #20589a; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
   .ingredient-register-link:hover { background: #17487f; }
-  .ingredient-allergen-row button.is-unknown { border-color: #9aa2ac; background: #f0f2f4; color: #59616c; }
-  .allergens-app-preview-list .is-unknown { background: #edf0f3; color: #59616c; }
-
   .technical-summary-table { margin-bottom: 18px; }
   .technical-summary-table h2 { margin: 0; color: #30343a; font-size: 17px; }
   .technical-demo-note { display: inline-flex; margin-top: 5px; padding: 3px 8px; border-radius: 999px; background: #fff; color: #727983; font-size: 10px; }
@@ -1695,4 +1711,95 @@ html, body { margin: 0; min-height: 100%; }
   }
   @media (min-width: 901px) and (max-height: 680px) {
     .orders-page .ticket-action { margin-top: 6px; font-size: 12px; }
+  }
+
+  .utensil-page,
+  .ingredients-page,
+  .technical-page,
+  .tbca-page {
+    padding-bottom: 112px;
+  }
+  .utensil-page-footer,
+  .ingredients-page-footer,
+  .technical-page-footer,
+  .tbca-page-footer {
+    position: fixed;
+    z-index: 10;
+    right: 0;
+    bottom: 0;
+    left: clamp(210px, 19vw, 280px);
+    align-items: center;
+    margin: 0;
+    padding: 10px 24px;
+    border-top: 1px solid #dfe4ea;
+    background: rgb(255 255 255 / 96%);
+    box-shadow: 0 -4px 16px rgb(22 37 52 / 8%);
+  }
+  .utensil-page-footer button,
+  .ingredients-page-footer button,
+  .technical-page-footer button,
+  .technical-page-footer a,
+  .tbca-page-footer a {
+    min-height: 44px;
+  }
+  .ingredients-page-footer > div,
+  .technical-page-footer > div,
+  .tbca-page-footer > div {
+    gap: 12px;
+  }
+  @media (max-width: 900px) {
+    .utensil-page-footer,
+    .ingredients-page-footer,
+    .technical-page-footer,
+    .tbca-page-footer {
+      left: 220px;
+    }
+  }
+  @media (max-width: 560px) {
+    .utensil-page,
+    .ingredients-page,
+    .technical-page,
+    .tbca-page {
+      padding-bottom: 104px;
+    }
+    .utensil-page-footer,
+    .ingredients-page-footer,
+    .technical-page-footer,
+    .tbca-page-footer {
+      left: 130px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      padding: 8px 10px;
+    }
+    .utensil-page-footer > span,
+    .ingredients-page-footer > span,
+    .technical-page-footer > span,
+    .tbca-page-footer > span {
+      overflow: hidden;
+      font-size: 11px;
+      line-height: 1.25;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .utensil-page-footer > button {
+      justify-self: end;
+      min-height: 42px;
+    }
+    .ingredients-page-footer > div,
+    .technical-page-footer > div,
+    .tbca-page-footer > div {
+      width: 100%;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ingredients-page-footer button,
+    .technical-page-footer button,
+    .technical-page-footer a,
+    .tbca-page-footer a {
+      min-height: 42px;
+      padding-right: 12px;
+      padding-left: 12px;
+      font-size: 12px;
+    }
   }

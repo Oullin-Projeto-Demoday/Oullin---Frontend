@@ -62,11 +62,6 @@ const ROUTES = {
   summary: 'summary',
 };
 
-const PAYMENT_METHOD_LABELS = {
-  apple: 'Apple Pay',
-  nupay: 'NuPay',
-  pix: 'Pix',
-};
 const PROFILE_PREFERENCES_STORAGE_KEY = '@oullin/profile-preferences';
 
 const TAB_ROUTES = {
@@ -437,7 +432,9 @@ function AppContent() {
   const cartTotal = `R$ ${(cartTotalCents / 100).toFixed(2).replace('.', ',')}`;
   const statusBarBackground = currentRoute === ROUTES.search
     ? searchStatusBarBackground
-    : COLORS.white;
+    : currentRoute === ROUTES.payment || currentRoute === ROUTES.delivery
+      ? '#FF8500'
+      : COLORS.white;
 
   useEffect(() => {
     let active = true;
@@ -566,7 +563,8 @@ function AppContent() {
     const priceCents = getProductPriceInCents(product);
     if (!name || !image || priceCents === null) return false;
 
-    const id = `${product.restaurantName || product.seller || 'home'}:${name}`
+    const restaurantName = product.restaurantName || product.seller || '';
+    const id = `${restaurantName || 'home'}:${name}`
       .toLocaleLowerCase('pt-BR');
     setCartItems((current) => {
       const alreadyAdded = current.some((item) => item.id === id);
@@ -582,6 +580,7 @@ function AppContent() {
         name,
         priceCents,
         quantity: 1,
+        restaurantName,
       }];
     });
     return true;
@@ -667,12 +666,11 @@ function AppContent() {
                   ].filter(Boolean).join(' • ')
                 : ''
             }
+            restaurantName={cartItems[0]?.restaurantName}
             itemCount={cartItemCount}
             onBack={goBack}
             onSelectTab={(tab) => resetNavigation(TAB_ROUTES[tab])}
             onViewOrders={() => resetNavigation(ROUTES.orders)}
-            paymentMethod={PAYMENT_METHOD_LABELS[selectedPaymentMethod]}
-            total={cartTotal}
           />
         ) : currentRoute === ROUTES.payment ? (
           <PayScreen

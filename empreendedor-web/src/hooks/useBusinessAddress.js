@@ -10,8 +10,37 @@ const addressFieldNames = [
   'street',
   'streetNumber',
 ];
-const geoapifyCache = new Map();
+const photonCache = new Map();
 const viaCepCache = new Map();
+const BRAZIL_STATE_NAMES = {
+  AC: 'Acre',
+  AL: 'Alagoas',
+  AP: 'Amapá',
+  AM: 'Amazonas',
+  BA: 'Bahia',
+  CE: 'Ceará',
+  DF: 'Distrito Federal',
+  ES: 'Espírito Santo',
+  GO: 'Goiás',
+  MA: 'Maranhão',
+  MT: 'Mato Grosso',
+  MS: 'Mato Grosso do Sul',
+  MG: 'Minas Gerais',
+  PA: 'Pará',
+  PB: 'Paraíba',
+  PR: 'Paraná',
+  PE: 'Pernambuco',
+  PI: 'Piauí',
+  RJ: 'Rio de Janeiro',
+  RN: 'Rio Grande do Norte',
+  RS: 'Rio Grande do Sul',
+  RO: 'Rondônia',
+  RR: 'Roraima',
+  SC: 'Santa Catarina',
+  SP: 'São Paulo',
+  SE: 'Sergipe',
+  TO: 'Tocantins',
+};
 
 function normalizeStreetName(value) {
   return String(value)
@@ -41,140 +70,162 @@ function normalizePostalCode(value) {
   return String(value || '').replace(/\D/g, '');
 }
 
+function getPhotonCity(place) {
+  return (
+    place.city ||
+    place.town ||
+    place.village ||
+    place.municipality ||
+    place.locality ||
+    place.county ||
+    ''
+  );
+}
+
+function getPhotonStateCode(place) {
+  const stateCode = String(place.statecode || place.state_code || '')
+    .split('-')
+    .pop()
+    .toUpperCase();
+  if (/^[A-Z]{2}$/.test(stateCode)) return stateCode;
+
+  return Object.entries(BRAZIL_STATE_NAMES).find(
+    ([, name]) => normalizeLocationName(name) === normalizeLocationName(place.state),
+  )?.[0] || '';
+}
+
 function matchesAddressLocation(place, address) {
   const expectedCity = normalizeLocationName(address.city);
-  const actualCity = normalizeLocationName(
-    place.city ||
-      place.town ||
-      place.village ||
-      place.municipality ||
-      place.locality ||
-      place.county,
-  );
+  const actualCity = normalizeLocationName(getPhotonCity(place));
   if (expectedCity && actualCity !== expectedCity) return false;
 
   const expectedStateCode = /^[a-z]{2}$/i.test(address.state)
     ? address.state.toUpperCase()
     : '';
-  const actualStateCode = String(place.state_code || '')
-    .split('-')
-    .pop()
-    .toUpperCase();
+  const actualStateCode = getPhotonStateCode(place);
   if (
     expectedStateCode &&
-    /^[A-Z]{2}$/.test(actualStateCode) &&
+    actualStateCode &&
     actualStateCode !== expectedStateCode
+  ) {
+    return false;
+  }
+  if (
+    !expectedStateCode &&
+    address.state &&
+    normalizeLocationName(address.state) !== normalizeLocationName(place.state)
   ) {
     return false;
   }
 
   const expectedPostalCode = normalizePostalCode(address.postalCode);
-  if (
-    expectedPostalCode &&
-    normalizePostalCode(place.postcode) !== expectedPostalCode
-  ) {
-    return false;
+  if (expectedPostalCode) {
+    const actualPostalCode = normalizePostalCode(place.postcode);
+    if (actualPostalCode && actualPostalCode !== expectedPostalCode) return false;
+    if (!actualPostalCode && !address.city && !address.state) return false;
   }
 
   return true;
 }
 
-function createGeoapifyParams(address, apiKey, useTextSearch = false) {
-  const params = new URLSearchParams({
-    apiKey,
-    format: 'json',
-    lang: 'pt',
-    limit: '10',
-    filter: 'countrycode:br',
-  });
+function createPhotonQuery(address, includeStreetNumber = true) {
+  const street = [
+    address.street,
+    includeStreetNumber ? address.streetNumber : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const state = /^[a-z]{2}$/i.test(address.state)
+    ? BRAZIL_STATE_NAMES[address.state.toUpperCase()] || address.state
+    : address.state;
 
-  if (useTextSearch) {
-    params.set(
-      'text',
-      [
-        [address.streetNumber, address.street].filter(Boolean).join(' '),
-        address.neighborhood,
-        address.city,
-        address.state,
-        address.postalCode,
-        'Brasil',
-      ]
-        .filter(Boolean)
-        .join(', '),
-    );
-    return params;
-  }
-
-  if (address.streetNumber) params.set('housenumber', address.streetNumber);
-  if (address.street) params.set('street', address.street);
-  if (address.postalCode) params.set('postcode', address.postalCode);
-  if (address.city) params.set('city', address.city);
-  if (address.state) params.set('state', address.state);
-  params.set('country', 'Brasil');
-  return params;
+  return [
+    street,
+    address.neighborhood,
+    address.city,
+    state,
+    address.postalCode,
+    'Brasil',
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
 
-async function searchGeoapify(params, address) {
-  const cacheKey = params.toString();
-  if (geoapifyCache.has(cacheKey)) return geoapifyCache.get(cacheKey);
+async function searchPhoton(query) {
+  const cacheKey = normalizeLocationName(query);
+  if (photonCache.has(cacheKey)) return photonCache.get(cacheKey);
 
+  const params = new URLSearchParams({ q: query, limit: '10' });
   const response = await fetch(
-    `https://api.geoapify.com/v1/geocode/search?${cacheKey}`,
+    `https://photon.komoot.io/api/?${params.toString()}`,
     { headers: { Accept: 'application/json' } },
   );
+  if (response.status === 429) {
+    throw new Error('A busca está temporariamente limitada (429).');
+  }
   if (!response.ok) {
-    throw new Error(`Geoapify respondeu com o status (${response.status}).`);
+    throw new Error(`A busca de endereços falhou (${response.status}).`);
   }
 
   const data = await response.json();
-  if (!data || !Array.isArray(data.results)) {
-    throw new Error('A resposta da Geoapify está em um formato inválido.');
+  if (!data || !Array.isArray(data.features)) {
+    throw new Error('A resposta do serviço de busca está em um formato inválido.');
   }
 
-  const normalizedExpectedStreet = normalizeStreetName(address.street);
-  const requestedNumber = normalizeHouseNumber(address.streetNumber);
-  const places = data.results.filter((result) => {
-    const latitude = Number(result.lat);
-    const longitude = Number(result.lon);
-    const countryCode = String(result.country_code || '').toLowerCase();
-    const road = result.street || result.address_line1 || result.name || '';
-    const normalizedRoad = normalizeStreetName(road);
-
-    const matchesStreet =
-      !normalizedExpectedStreet ||
-      (normalizedRoad && normalizedRoad === normalizedExpectedStreet);
-    const hasReliableNumberMatch =
-      !requestedNumber ||
-      (
-        normalizeHouseNumber(result.housenumber) === requestedNumber &&
-        ['full_match', 'inner_part'].includes(result.rank?.match_type) &&
-        Number(result.rank.confidence_building_level) >= 0.8 - Number.EPSILON
-      );
-
-    return (
-      Number.isFinite(latitude) &&
-      Number.isFinite(longitude) &&
-      countryCode === 'br' &&
-      matchesStreet &&
-      hasReliableNumberMatch &&
-      matchesAddressLocation(result, address)
-    );
-  }).sort(
-    (first, second) =>
-      Number(second.result_type === 'building') -
-      Number(first.result_type === 'building'),
-  );
-
-  geoapifyCache.set(cacheKey, places);
-  return places;
+  photonCache.set(cacheKey, data.features);
+  return data.features;
 }
 
-async function findAddressOnMap(address, apiKey, requestVersion, versionRef, setStatus) {
-  const queries = [
-    createGeoapifyParams(address, apiKey),
-    createGeoapifyParams(address, apiKey, true),
-  ];
+function isBrazilianPhotonFeature(feature) {
+  return ['br', 'brazil', 'brasil'].includes(
+    String(
+      feature.properties?.countrycode ||
+        feature.properties?.country_code ||
+        feature.properties?.country ||
+        '',
+    ).toLowerCase(),
+  );
+}
+
+function mapPhotonFeature(feature) {
+  const [longitudeValue, latitudeValue] = feature.geometry?.coordinates || [];
+  return {
+    ...feature.properties,
+    lat: Number(latitudeValue),
+    lon: Number(longitudeValue),
+  };
+}
+
+function searchPhotonPlaces(features, address) {
+  const expectedStreet = normalizeStreetName(address.street);
   const requestedNumber = normalizeHouseNumber(address.streetNumber);
+  return features
+    .filter(isBrazilianPhotonFeature)
+    .map(mapPhotonFeature)
+    .filter((place) => {
+      const actualStreet = normalizeStreetName(place.street || place.name);
+      const resultNumber = normalizeHouseNumber(place.housenumber);
+      return (
+        Number.isFinite(place.lat) &&
+        Number.isFinite(place.lon) &&
+        (!expectedStreet || actualStreet === expectedStreet) &&
+        (!requestedNumber || !resultNumber || resultNumber === requestedNumber) &&
+        matchesAddressLocation(place, address)
+      );
+    })
+    .sort(
+      (first, second) =>
+        Number(Boolean(normalizeHouseNumber(second.housenumber))) -
+        Number(Boolean(normalizeHouseNumber(first.housenumber))),
+    );
+}
+
+async function findAddressOnMap(address, requestVersion, versionRef, setStatus) {
+  const requestedNumber = normalizeHouseNumber(address.streetNumber);
+  const queries = [
+    createPhotonQuery(address),
+    ...(requestedNumber ? [createPhotonQuery(address, false)] : []),
+  ];
   let approximateResult = null;
 
   for (let index = 0; index < queries.length; index += 1) {
@@ -183,53 +234,43 @@ async function findAddressOnMap(address, apiKey, requestVersion, versionRef, set
       setStatus('Ainda não encontramos. Tentando outra forma de busca...');
     }
 
-    const params = queries[index];
-    if (
-      !params.get('text') &&
-      !address.street &&
-      !address.postalCode &&
-      !address.city
-    ) {
-      continue;
-    }
+    const query = queries[index];
+    if (!query.replace(/,\s*Brasil$/, '').trim()) continue;
 
-    const places = await searchGeoapify(params, address);
+    const places = searchPhotonPlaces(await searchPhoton(query), address);
     if (!places.length) continue;
 
     if (requestedNumber) {
       const exactPlace = places.find(
-        (place) =>
-          normalizeHouseNumber(place.housenumber) === requestedNumber,
+        (place) => normalizeHouseNumber(place.housenumber) === requestedNumber,
       );
       if (exactPlace) return { place: exactPlace, approximate: false };
+      const streetPlace = places.find(
+        (place) => !normalizeHouseNumber(place.housenumber),
+      );
+      if (streetPlace && !approximateResult) {
+        approximateResult = { place: streetPlace, approximate: true };
+      }
       continue;
     }
 
-    const fallbackPlace = requestedNumber
-      ? places.find((place) => !normalizeHouseNumber(place.housenumber)) ||
-        places[0]
-      : places[0];
-    if (
-      !approximateResult ||
-      (requestedNumber &&
-        approximateResult.place.housenumber &&
-        !fallbackPlace.housenumber)
-    ) {
+    const fallbackPlace = places[0];
+    if (!approximateResult) {
       approximateResult = {
         place: fallbackPlace,
-        approximate: !address.street || index > 0 || Boolean(requestedNumber),
+        approximate: !address.street || index > 0,
       };
     }
 
-    if (!requestedNumber && address.street) {
+    if (address.street) {
       return { place: fallbackPlace, approximate: false };
     }
   }
 
-  return requestedNumber ? null : approximateResult;
+  return approximateResult;
 }
 
-function makeOpenStreetMapUrl(latitude, longitude) {
+function makeOpenStreetMapUrl(latitude, longitude, showMarker = true) {
   const margin = 0.003;
   const bounds = [
     longitude - margin,
@@ -237,13 +278,14 @@ function makeOpenStreetMapUrl(latitude, longitude) {
     longitude + margin,
     latitude + margin,
   ].join(',');
-  const params = new URLSearchParams({
-    bbox: bounds,
-    layer: 'mapnik',
-    marker: `${latitude},${longitude}`,
-  });
+  const params = new URLSearchParams({ bbox: bounds, layer: 'mapnik' });
+  if (showMarker) params.set('marker', `${latitude},${longitude}`);
   return `https://www.openstreetmap.org/export/embed.html?${params}`;
 }
+
+const DEFAULT_MAP_URL = makeOpenStreetMapUrl(-23.5505, -46.6333, false);
+const DEFAULT_MAP_STATUS =
+  'Mapa de referência em São Paulo. Busque o endereço para centralizar o marcador.';
 
 export default function useBusinessAddress() {
   const [fields, setFields] = useState(() => {
@@ -254,9 +296,9 @@ export default function useBusinessAddress() {
     };
   });
   const [cepStatus, setCepStatus] = useState('');
-  const [mapStatus, setMapStatus] = useState('');
+  const [mapStatus, setMapStatus] = useState(DEFAULT_MAP_STATUS);
   const [mapPlaceholder, setMapPlaceholder] = useState(initialMapPlaceholder);
-  const [mapUrl, setMapUrl] = useState('');
+  const [mapUrl, setMapUrl] = useState(DEFAULT_MAP_URL);
   const [mapLink, setMapLink] = useState('');
   const [isLookingUpCep, setIsLookingUpCep] = useState(false);
   const [isSearchingMap, setIsSearchingMap] = useState(false);
@@ -268,12 +310,10 @@ export default function useBusinessAddress() {
   const cepRequestIdRef = useRef(0);
   const mapSearchVersionRef = useRef(0);
   const mapWasFoundRef = useRef(false);
-  const apiKey = String(window.OULLIN_GEOAPIFY_API_KEY || '').trim();
-
   const invalidateMapPreview = useCallback(() => {
     mapSearchVersionRef.current += 1;
     setIsSearchingMap(false);
-    setMapUrl('');
+    setMapUrl(DEFAULT_MAP_URL);
     setMapLink('');
 
     if (mapWasFoundRef.current) {
@@ -285,7 +325,7 @@ export default function useBusinessAddress() {
       );
     } else {
       setMapPlaceholder(initialMapPlaceholder);
-      setMapStatus('');
+      setMapStatus(DEFAULT_MAP_STATUS);
     }
 
     mapWasFoundRef.current = false;
@@ -442,25 +482,17 @@ export default function useBusinessAddress() {
       return;
     }
 
-    if (!apiKey) {
-      setMapStatus(
-        'A busca do mapa ainda não foi configurada. O preenchimento do endereço pelo CEP continua disponível.',
-      );
-      return;
-    }
-
     const requestVersion = mapSearchVersionRef.current;
     setIsSearchingMap(true);
     setMapStatus('Buscando endereço no mapa...');
     setMapPlaceholder('');
-    setMapUrl('');
+    setMapUrl(DEFAULT_MAP_URL);
     setMapLink('');
     mapWasFoundRef.current = false;
 
     try {
       const searchResult = await findAddressOnMap(
         address,
-        apiKey,
         requestVersion,
         mapSearchVersionRef,
         setMapStatus,
@@ -475,8 +507,8 @@ export default function useBusinessAddress() {
         );
         setMapPlaceholder(
           address.streetNumber
-            ? 'A Geoapify não confirmou o número informado. Confira a rua, número, cidade e CEP.'
-            : 'A Geoapify pode não ter esse endereço cadastrado. Revise os dados e tente uma busca mais ampla.',
+            ? 'O número informado não foi confirmado. Confira a rua, número, cidade e CEP.'
+            : 'O endereço não foi encontrado. Revise os dados e tente uma busca mais ampla.',
         );
         return;
       }
@@ -499,18 +531,16 @@ export default function useBusinessAddress() {
     } catch (error) {
       if (requestVersion !== mapSearchVersionRef.current) return;
 
-      console.error('Não foi possível localizar o endereço na Geoapify.', error);
+      console.error('Não foi possível localizar o endereço no Photon.', error);
       if (error.message.includes('(429)')) {
         setMapStatus(
           'A busca está temporariamente ocupada. Aguarde um instante e tente novamente.',
         );
       } else if (
-        error.message.includes('(401)') ||
-        error.message.includes('(403)')
+        error.message.startsWith('A busca de endereços falhou') ||
+        error.message.startsWith('A resposta do serviço de busca')
       ) {
-        setMapStatus(
-          'A chave da Geoapify não foi autorizada. Verifique a chave e as restrições de domínio.',
-        );
+        setMapStatus(error.message);
       } else {
         setMapStatus(
           'Não foi possível buscar o endereço agora. Confira sua conexão e tente novamente.',
@@ -524,7 +554,7 @@ export default function useBusinessAddress() {
         window.setTimeout(() => setIsSearchingMap(false), 1100);
       }
     }
-  }, [apiKey, fields]);
+  }, [fields]);
 
   return {
     fields,
